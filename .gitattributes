@@ -1,0 +1,11 @@
+# Keep Unix line endings everywhere, so files behave the same on Windows and inside Linux containers
+* text=auto eol=lf
+
+# Data files: store exactly as provided
+database/** -text
+assets/** -text
+
+# Binary files
+*.png binary
+*.jpg binary
+*.pdf binary
