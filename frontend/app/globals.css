@@ -123,6 +123,46 @@ body {
     color 200ms ease;
 }
 
+/* Scrollbars: a thin rounded bar without arrows that only stands out when used.
+   The colours come from the theme, so it fits light and dark mode. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  /* The transparent border makes the bar look thinner and leaves air around it. */
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-color: var(--border);
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--muted);
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Firefox has no such parts; it gets its own thin bar in the same colours. */
+@supports (-moz-appearance: none) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+}
+
 @keyframes orb-drift {
   0%,
   100% {
