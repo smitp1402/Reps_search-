@@ -1,5 +1,6 @@
 "use client";
 
+import { LogOut } from "lucide-react";
 import Link from "next/link";
 
 import { initials } from "@/lib/people";
@@ -7,6 +8,7 @@ import type { SelectedUser } from "@/lib/session";
 import type { Me } from "@/lib/types";
 import { CARD, OUTLINE_BUTTON } from "@/lib/ui";
 import type { Loadable } from "@/lib/useLoad";
+import { useLogOut } from "@/lib/useLogOut";
 
 import { LoadError, SkeletonRows } from "./LoadStates";
 
@@ -21,6 +23,7 @@ const LABEL = "text-muted";
 
 /** Who is using the app: name, company, assigned Plays and practice. Read-only. */
 export function ProfileCard({ user, me, onRetry }: ProfileCardProps) {
+  const logOutNow = useLogOut(user ? user.id : null);
   return (
     <section
       aria-labelledby="profile-title"
@@ -94,12 +97,25 @@ export function ProfileCard({ user, me, onRetry }: ProfileCardProps) {
               These details come from your company&apos;s Reps account and
               cannot be changed here.
             </p>
-            <Link
-              href="/onboarding"
-              className={`${OUTLINE_BUTTON} h-10 w-fit px-4 text-sm`}
-            >
-              Change user
-            </Link>
+            <div className="flex flex-wrap gap-2.5">
+              <Link
+                href="/onboarding"
+                className={`${OUTLINE_BUTTON} h-10 px-4 text-sm`}
+              >
+                Change user
+              </Link>
+              <button
+                type="button"
+                onClick={logOutNow}
+                className={`${OUTLINE_BUTTON} group h-10 px-4 text-sm hover:border-danger hover:text-danger`}
+              >
+                <LogOut
+                  className="size-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+                Log out
+              </button>
+            </div>
           </div>
         </>
       )}

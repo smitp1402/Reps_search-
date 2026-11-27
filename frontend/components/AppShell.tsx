@@ -13,11 +13,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { forgetHistory, setPendingQuestion } from "@/lib/history";
+import { setPendingQuestion } from "@/lib/history";
 import { initials } from "@/lib/people";
-import { logOut, type SelectedUser } from "@/lib/session";
-import { clearThread } from "@/lib/thread";
+import type { SelectedUser } from "@/lib/session";
 import { CARD, FOCUS_RING, INK_BUTTON } from "@/lib/ui";
+import { useLogOut } from "@/lib/useLogOut";
 
 import { BackButton } from "./BackButton";
 import { Logo } from "./Logo";
@@ -61,15 +61,7 @@ export function AppShell({
   const router = useRouter();
   const newQuestionClass = `${INK_BUTTON} group h-11 w-full justify-start px-4 text-sm`;
 
-  /** A mock log out: forget this tab's user, questions and answers, then go to the landing page. */
-  function handleLogOut() {
-    if (user) {
-      forgetHistory(user.id);
-    }
-    clearThread();
-    logOut();
-    router.push("/");
-  }
+  const handleLogOut = useLogOut(user ? user.id : null);
 
   function ask(question: string) {
     if (onAsk) {

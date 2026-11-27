@@ -1,5 +1,6 @@
 "use client";
 
+import { Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import type { AnswerAction } from "@/lib/answerState";
@@ -7,7 +8,7 @@ import { ApiError, getMe, isAbortError, streamSearch } from "@/lib/api";
 import { rememberQuestion, takePendingQuestion } from "@/lib/history";
 import { firstName } from "@/lib/people";
 import type { SelectedUser } from "@/lib/session";
-import { starterQuestions } from "@/lib/starters";
+import { starterQuestions, suggestedQuestions } from "@/lib/starters";
 import {
   addTurn,
   clearThread,
@@ -174,6 +175,15 @@ export function ChatWorkspace({ user }: ChatWorkspaceProps) {
     inputRef.current?.focus();
   }
 
+  // Offered under the newest answer once it is complete. Nothing already asked here is repeated.
+  const suggestions =
+    me && latest && !isBusy
+      ? suggestedQuestions(
+          me,
+          turns.map((turn) => turn.question),
+        )
+      : [];
+
   const scopeLine = me
     ? me.plays.length > 0
       ? `Searching in ${me.plays.join(", ")} and your own practice history.`
@@ -258,6 +268,36 @@ export function ChatWorkspace({ user }: ChatWorkspaceProps) {
                     />
                   </section>
                 ))}
+                {suggestions.length > 0 && (
+                  <section
+                    aria-labelledby="suggested-title"
+                    className="flex animate-fade-up flex-col gap-2 sm:pl-12"
+                  >
+                    <h2
+                      id="suggested-title"
+                      className="text-xs font-semibold uppercase tracking-widest text-muted"
+                    >
+                      Suggested questions
+                    </h2>
+                    <ul className="flex flex-wrap gap-2">
+                      {suggestions.map((question) => (
+                        <li key={question}>
+                          <button
+                            type="button"
+                            onClick={() => submit(question)}
+                            className={`group inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-2 text-left text-sm transition-colors duration-150 hover:border-primary hover:text-primary active:opacity-80 ${FOCUS_RING}`}
+                          >
+                            <Sparkles
+                              className="size-3.5 shrink-0 text-primary transition-transform duration-200 group-hover:rotate-12 group-hover:scale-125"
+                              aria-hidden="true"
+                            />
+                            {question}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
                 <div ref={endRef} aria-hidden="true" />
               </>
             )}

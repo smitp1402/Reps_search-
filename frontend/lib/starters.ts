@@ -37,3 +37,53 @@ export function starterQuestions(
   }
   return questions.slice(0, MAX_STARTERS);
 }
+
+export const MAX_SUGGESTIONS = 3;
+
+const MORE_GENERAL: readonly string[] = [
+  "How do I keep a customer's attention in the first minute?",
+  "How do I close a meeting with a clear next step?",
+];
+
+/**
+ * Questions offered under an answer. Like the starters, they are built by code from
+ * what the user may see (their Plays, their practice) and are not written by the AI.
+ * Questions that were already asked are left out; when nothing is left, the list is empty.
+ */
+export function suggestedQuestions(
+  me: Pick<Me, "plays" | "submissions">,
+  asked: readonly string[],
+): string[] {
+  const pool: string[] = [];
+  for (const title of me.plays) {
+    pool.push(`What are the key selling points of ${shortName(title)}?`);
+  }
+  if (me.submissions > 0) {
+    pool.push("What's my average score?");
+    pool.push("What feedback did my coach give me?");
+  }
+  for (const title of me.plays) {
+    pool.push(`What numbers should I remember about ${shortName(title)}?`);
+  }
+  if (me.plays.length > 0) {
+    pool.push("What Plays am I assigned?");
+  }
+  if (me.submissions > 0) {
+    pool.push("What should I improve in my next pitch?");
+  }
+  pool.push(...GENERAL_STARTERS, ...MORE_GENERAL);
+
+  const seen = new Set(asked.map((question) => question.trim().toLowerCase()));
+  const suggestions: string[] = [];
+  for (const question of pool) {
+    const key = question.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      suggestions.push(question);
+    }
+    if (suggestions.length >= MAX_SUGGESTIONS) {
+      break;
+    }
+  }
+  return suggestions;
+}
