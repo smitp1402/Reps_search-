@@ -42,6 +42,8 @@ services:
       AI_MODE: ${AI_MODE:-live}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
+      CLASSIFIER_MODEL: ${CLASSIFIER_MODEL:-gpt-6-luna}
+      ANSWER_MODEL: ${ANSWER_MODEL:-gpt-6.1-terra}
       GROUNDING_THRESHOLD: ${GROUNDING_THRESHOLD:-0.35}
       TOP_SOURCES: ${TOP_SOURCES:-5}
       # Inside Docker the services reach each other by name, on their own ports.

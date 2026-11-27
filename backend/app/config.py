@@ -43,6 +43,11 @@ class Settings(BaseSettings):
     qdrant_collection: str = "pieces"
 
     embedding_model: str = "text-embedding-3-small"
+    # The classifier labels a question; the answer model writes the answer.
+    classifier_model: str = "gpt-6-luna"
+    answer_model: str = "gpt-6.1-terra"
+    classifier_timeout_seconds: float = Field(default=10, gt=0, le=120)
+    answer_timeout_seconds: float = Field(default=30, gt=0, le=300)
     embedding_dimensions: int = Field(default=1536, ge=8, le=4096)
 
     # Folder with database/, assets/ and raw_assets/.
