@@ -36,6 +36,8 @@ describe("answerReducer", () => {
         kind: "pdf_page",
         asset_id: null,
         has_file: false,
+        has_thumbnail: false,
+        label: "[a.pdf: Page 1]",
       },
     ]);
 
@@ -46,7 +48,7 @@ describe("answerReducer", () => {
   it("is done after the done event", () => {
     const state = run([
       { type: "token", text: "x" },
-      { type: "done", outcome: "answered" },
+      { type: "done", outcome: "answered", tier: "grounded" },
     ]);
 
     expect(state.status).toBe("done");
@@ -56,7 +58,7 @@ describe("answerReducer", () => {
     const state = run([
       { type: "token", text: "partial" },
       { type: "error", message: "The answer was interrupted." },
-      { type: "done", outcome: "error" },
+      { type: "done", outcome: "error", tier: null },
     ]);
 
     expect(state.status).toBe("error");
@@ -67,7 +69,7 @@ describe("answerReducer", () => {
   it("clears the previous answer when a new one starts", () => {
     const previous = run([
       { type: "token", text: "old answer" },
-      { type: "done", outcome: "answered" },
+      { type: "done", outcome: "answered", tier: "grounded" },
     ]);
 
     const next = answerReducer(previous, { kind: "start" });
@@ -97,5 +99,36 @@ describe("answerReducer", () => {
 
     expect(answerReducer(running, { kind: "stop" }).status).toBe("done");
     expect(answerReducer(failed, { kind: "stop" }).status).toBe("error");
+  });
+
+  it("remembers which path produced the answer", () => {
+    const state = run([
+      { type: "token", text: "x" },
+      { type: "done", outcome: "refused", tier: "search_boundary" },
+    ]);
+
+    expect(state.tier).toBe("search_boundary");
+  });
+
+  it("replace swaps the text and drops the sources", () => {
+    const state = run([
+      { type: "token", text: "The rate is 99%." },
+      {
+        type: "citation",
+        index: 1,
+        file_name: "a.pdf",
+        location: "Page 1",
+        kind: "pdf",
+        asset_id: null,
+        has_file: false,
+        has_thumbnail: false,
+        label: "[a.pdf: Page 1]",
+      },
+      { type: "replace", text: "" },
+      { type: "token", text: "I cannot find this." },
+    ]);
+
+    expect(state.text).toBe("I cannot find this.");
+    expect(state.citations).toEqual([]);
   });
 });

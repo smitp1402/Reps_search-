@@ -2,7 +2,14 @@
 
 import type { StreamEvent } from "./types";
 
-const EVENT_TYPES: ReadonlySet<string> = new Set(["token", "citation", "trace", "error", "done"]);
+const EVENT_TYPES: ReadonlySet<string> = new Set([
+  "token",
+  "citation",
+  "trace",
+  "replace",
+  "error",
+  "done",
+]);
 
 const DATA_PREFIX = "data:";
 const EVENT_SEPARATOR = "\n\n";

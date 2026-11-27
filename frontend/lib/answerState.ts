@@ -1,7 +1,7 @@
 // State of one answer on screen, and how each stream event changes it.
 // Every update returns a new object; nothing is changed in place.
 
-import type { CitationEvent, StreamEvent, TraceEvent } from "./types";
+import type { CitationEvent, StreamEvent, Tier, TraceEvent } from "./types";
 
 export type AnswerStatus = "idle" | "waiting" | "streaming" | "done" | "error";
 
@@ -11,6 +11,8 @@ export interface AnswerState {
   citations: CitationEvent[];
   trace: TraceEvent[];
   error: string | null;
+  /** Which path produced the answer. Known only when the stream is done. */
+  tier: Tier | null;
 }
 
 export type AnswerAction =
@@ -26,6 +28,7 @@ export const INITIAL_ANSWER: AnswerState = {
   citations: [],
   trace: [],
   error: null,
+  tier: null,
 };
 
 function applyEvent(state: AnswerState, event: StreamEvent): AnswerState {
@@ -36,11 +39,16 @@ function applyEvent(state: AnswerState, event: StreamEvent): AnswerState {
       return { ...state, citations: [...state.citations, event] };
     case "trace":
       return { ...state, trace: [...state.trace, event] };
+    case "replace":
+      // A check failed after the text was shown: drop the text and its sources.
+      return { ...state, text: event.text, citations: [] };
     case "error":
       return { ...state, status: "error", error: event.message };
     case "done":
       // An error event may come just before "done"; keep the error state then.
-      return state.status === "error" ? state : { ...state, status: "done" };
+      return state.status === "error"
+        ? state
+        : { ...state, status: "done", tier: event.tier };
   }
 }
 
