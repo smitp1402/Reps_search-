@@ -1,10 +1,7 @@
-"use client";
-
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 import { INK_BUTTON } from "@/lib/ui";
-import { useSelectedUser } from "@/lib/useSelectedUser";
 
 interface StartLinkProps {
   /** Classes for look and size. The dark button is the default. */
@@ -13,16 +10,15 @@ interface StartLinkProps {
 }
 
 /**
- * "Start searching". Leads to the chat page when a user is already chosen in this tab,
- * otherwise to onboarding, where a user is chosen.
+ * "Start searching". Always opens onboarding, so the company and the person are chosen
+ * (or confirmed) every time someone starts from the landing page.
  */
 export function StartLink({
   className = `${INK_BUTTON} group h-12 px-6 text-base`,
   withArrow = true,
 }: StartLinkProps) {
-  const { user } = useSelectedUser();
   return (
-    <Link href={user ? "/search" : "/onboarding"} className={className}>
+    <Link href="/onboarding" className={className}>
       Start searching
       {withArrow && (
         <ArrowRight
