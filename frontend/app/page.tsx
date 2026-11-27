@@ -11,7 +11,7 @@ import {
 import Link from "next/link";
 
 import { Logo } from "@/components/Logo";
-import { OrbGlow } from "@/components/Orb";
+import { OrbWave } from "@/components/Orb";
 import { ProductPreview } from "@/components/ProductPreview";
 import { StartLink } from "@/components/StartLink";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -127,7 +127,7 @@ export default function LandingPage() {
             </div>
           </div>
           <div className="hidden justify-center lg:flex">
-            <OrbGlow className="size-96" />
+            <OrbWave className="w-[30rem] max-w-full" />
           </div>
         </section>
 

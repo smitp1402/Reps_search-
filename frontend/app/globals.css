@@ -24,6 +24,7 @@
   --orb-a: #8b5cf6;
   --orb-b: #3b82f6;
   --orb-c: #fb923c;
+  --orb-d: #f0abfc;
 }
 
 /* The small script in the layout sets data-theme to "light" or "dark". */
@@ -83,6 +84,8 @@
   --animate-orb-drift: orb-drift 9s ease-in-out infinite;
   --animate-orb-think: orb-drift 1.6s ease-in-out infinite;
   --animate-orb-speak: orb-speak 0.9s ease-in-out infinite;
+  --animate-wave-a: wave-a 7s ease-in-out infinite;
+  --animate-wave-b: wave-b 9s ease-in-out infinite;
   --animate-fade-up: fade-up 0.25s ease both;
 }
 
@@ -134,6 +137,27 @@ body {
   }
   50% {
     transform: scale(1.06, 1.15);
+  }
+}
+
+/* A ribbon of the wave flips through flat and back, which reads as a slow twist. */
+@keyframes wave-a {
+  0%,
+  100% {
+    transform: scaleY(1) translateX(0);
+  }
+  50% {
+    transform: scaleY(-0.75) translateX(2%);
+  }
+}
+
+@keyframes wave-b {
+  0%,
+  100% {
+    transform: scaleY(-0.8) translateX(1.5%);
+  }
+  50% {
+    transform: scaleY(1) translateX(-1.5%);
   }
 }
 

@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 export type OrbState = "idle" | "thinking" | "speaking";
 
 interface OrbProps {
@@ -15,6 +17,7 @@ const MOTION: Record<OrbState, string> = {
 /**
  * The glowing "AI orb": three soft colour blobs that drift.
  * It moves faster while an answer is written and pulses while it is read aloud.
+ * This small round form is for the logo and next to an answer.
  * Decoration only, so screen readers skip it.
  */
 export function Orb({ className = "size-9", state = "idle" }: OrbProps) {
@@ -51,33 +54,106 @@ export function Orb({ className = "size-9", state = "idle" }: OrbProps) {
   );
 }
 
-/** The large, blurred version for the landing page and the empty chat page. */
-export function OrbGlow({ className = "size-72", state = "idle" }: OrbProps) {
-  const motion = MOTION[state];
+const WAVE_SPEED: Record<OrbState, number> = {
+  idle: 1,
+  thinking: 0.3,
+  speaking: 0.14,
+};
+
+// Each ribbon is a thin lens shape: pointed at both ends, curved in the middle.
+const RIBBONS = [
+  {
+    d: "M10 100 C90 5 190 195 310 100 C200 152 110 58 10 100 Z",
+    color: "var(--orb-a)",
+    motion: "animate-wave-a",
+    seconds: 7,
+    blur: 7,
+    opacity: 0.9,
+  },
+  {
+    d: "M18 100 C110 190 200 10 302 100 C210 58 120 148 18 100 Z",
+    color: "var(--orb-b)",
+    motion: "animate-wave-b",
+    seconds: 9,
+    blur: 8,
+    opacity: 0.85,
+  },
+  {
+    d: "M50 100 C130 25 215 145 300 100 C225 124 140 66 50 100 Z",
+    color: "var(--orb-c)",
+    motion: "animate-wave-a",
+    seconds: 11,
+    blur: 9,
+    opacity: 0.8,
+  },
+  {
+    d: "M24 100 C110 50 190 145 296 100 C200 124 115 78 24 100 Z",
+    color: "var(--orb-d)",
+    motion: "animate-wave-b",
+    seconds: 6,
+    blur: 3,
+    opacity: 0.95,
+  },
+] as const;
+
+/**
+ * The large "AI wave" of the landing page and the empty chat page: a few glowing
+ * ribbons that slowly twist. Give it a width; the height follows (8:5).
+ */
+export function OrbWave({ className = "w-72", state = "idle" }: OrbProps) {
+  const id = useId();
+  const speed = WAVE_SPEED[state];
   return (
-    <span
+    <svg
       aria-hidden="true"
-      className={`relative inline-block shrink-0 ${className}`}
+      viewBox="0 0 320 200"
+      className={`shrink-0 overflow-visible ${className}`}
     >
-      <span
-        className={`absolute inset-[8%] rounded-full opacity-80 blur-3xl ${motion}`}
-        style={{
-          background:
-            "conic-gradient(from 200deg, var(--orb-a), var(--orb-b), var(--orb-c), var(--orb-a))",
-        }}
+      <defs>
+        <radialGradient id={`${id}-halo`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="var(--orb-a)" stopOpacity="0.45" />
+          <stop offset="55%" stopColor="var(--orb-b)" stopOpacity="0.2" />
+          <stop offset="100%" stopColor="var(--orb-b)" stopOpacity="0" />
+        </radialGradient>
+        <filter id={`${id}-soft`} x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="16" />
+        </filter>
+        {RIBBONS.map((ribbon, position) => (
+          <filter
+            key={position}
+            id={`${id}-blur-${position}`}
+            x="-20%"
+            y="-200%"
+            width="140%"
+            height="500%"
+          >
+            <feGaussianBlur stdDeviation={ribbon.blur} />
+          </filter>
+        ))}
+      </defs>
+      {/* The soft diamond of light behind the ribbons. */}
+      <path
+        d="M160 -10 L330 100 L160 210 L-10 100 Z"
+        fill={`url(#${id}-halo)`}
+        filter={`url(#${id}-soft)`}
+        className="animate-orb-drift"
+        style={{ transformBox: "fill-box", transformOrigin: "center" }}
       />
-      <span
-        className={`absolute inset-[26%] rounded-full blur-2xl ${motion}`}
-        style={{
-          background:
-            "radial-gradient(circle at 40% 35%, var(--orb-c) 0%, var(--orb-a) 55%, transparent 75%)",
-          animationDelay: "-4s",
-        }}
-      />
-      <span
-        className="absolute inset-[40%] rounded-full blur-xl"
-        style={{ background: "rgb(255 255 255 / 0.7)" }}
-      />
-    </span>
+      {RIBBONS.map((ribbon, position) => (
+        <path
+          key={position}
+          d={ribbon.d}
+          fill={ribbon.color}
+          opacity={ribbon.opacity}
+          filter={`url(#${id}-blur-${position})`}
+          className={ribbon.motion}
+          style={{
+            transformBox: "fill-box",
+            transformOrigin: "center",
+            animationDuration: `${ribbon.seconds * speed}s`,
+          }}
+        />
+      ))}
+    </svg>
   );
 }

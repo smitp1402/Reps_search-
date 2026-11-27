@@ -20,7 +20,7 @@ import {
 import { AnswerPanel, type ListenControl } from "./AnswerPanel";
 import { AppShell } from "./AppShell";
 import { Composer } from "./Composer";
-import { OrbGlow } from "./Orb";
+import { OrbWave } from "./Orb";
 import { SourcesPanel } from "./SourcesPanel";
 
 const MAX_QUERY_CHARS = 500;
@@ -165,7 +165,7 @@ export function ChatWorkspace({ user }: ChatWorkspaceProps) {
           <div className="flex min-h-0 flex-1 flex-col gap-5 px-1 pt-2 lg:overflow-y-auto lg:pb-2">
             {asked === null ? (
               <div className="flex flex-1 flex-col items-center justify-center gap-5 py-8">
-                <OrbGlow className="size-28 sm:size-40" />
+                <OrbWave className="w-44 sm:w-64" />
                 <div className="flex flex-col items-center gap-1.5 text-center">
                   <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
                     Hi {firstName(user.displayName)}. What do you want to know?
