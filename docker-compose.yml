@@ -44,8 +44,15 @@ services:
       # Inside Docker the services reach each other by name, on their own ports.
       POSTGRES_HOST: postgres
       POSTGRES_PORT: "5432"
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
       QDRANT_URL: http://qdrant:6333
       FRONTEND_ORIGIN: http://localhost:${FRONTEND_PORT:-3000}
+      DATA_DIR: /data
+    volumes:
+      # The provided data, read-only.
+      - ./data:/data:ro
     depends_on:
       postgres:
         condition: service_healthy

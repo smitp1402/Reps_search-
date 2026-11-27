@@ -36,7 +36,13 @@ class Settings(BaseSettings):
 
     postgres_host: str = "127.0.0.1"
     postgres_port: int = Field(default=5432, ge=1, le=65535)
+    postgres_user: str = "reps"
+    postgres_password: SecretStr | None = None
+    postgres_db: str = "reps"
     qdrant_url: str = "http://127.0.0.1:6333"
+
+    # Folder with database/, assets/ and raw_assets/.
+    data_dir: Path = PROJECT_ROOT / "data"
 
     # The only browser origin allowed to call the API (CORS).
     frontend_origin: str = "http://localhost:3000"

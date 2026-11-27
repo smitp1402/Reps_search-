@@ -27,12 +27,14 @@ Grounded, cited answers that respect tenant, Play and user boundaries by constru
 
 ### Existing Context (data provided with the brief)
 - 5 companies, 224 users (6 inactive), 15 Plays, 37 Reps (21 watch, 16 practice), 94 assignments, 42 submissions, 42 feedback rows, 63 asset rows.
-- 142 active users have no assignments; for them every company question must return the "cannot find" response.
+- 142 active users have no assignment row at all, and 10 more lose every assignment when the bad rows below are rejected. For these 152 active users every company question must return the "cannot find" response.
 - Content is pre-converted to JSON in four shapes: PDF pages (text, sections, tables), video/audio (full transcript plus timestamped segments), image (alt text, OCR, tags, visual elements), text submission (`full_text`). Flashcard is in the schema but absent from the data.
 - Known data defects (handled by FR-07 to FR-09):
-  - 11 Sentivue users are assigned to Hexaloom Plays (cross-company)
-  - 5 assignments point to Plays that do not exist (`play-hex-006`…`010`)
-  - 1 submission belongs to a user that does not exist (`j0i9-305`); 3 submissions point to a Rep that does not exist (`rep-hex-024`)
+  - 18 of the 94 assignments are invalid (measured 2026-11-26):
+    - 6 give 5 Sentivue users a Hexaloom Play (cross-company)
+    - 11 point to 5 Plays that do not exist (`play-hex-006`…`010`); 5 Sentivue users and 4 Hexaloom users are affected
+    - 1 belongs to a user that does not exist (`j0i9-305`)
+  - 1 submission belongs to a user that does not exist (`j0i9-305`); 3 submissions point to a Rep that does not exist (`rep-hex-024`); their 4 feedback rows are rejected with them
   - 2 training PDFs have no JSON but their raw PDF exists (`zaloric_moa`, `what_is_hexenon`)
   - 11 submission transcripts are missing with no source (Hexaloom 016–021, Veldra 001–005); their feedback rows exist
   - assignment status is spelled two ways (`in_progress`, `in-progress`); `rep.csv` uses `prompt_title/prompt_type` where the schema says `rep_title/rep_type`
