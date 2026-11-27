@@ -30,5 +30,5 @@ npm test
 
 `NEXT_PUBLIC_API_URL` (in `.env.local`) is the address of the API as the browser sees it.
 
-"Log out" is a stand-in, because the demo has no sign-in: it forgets the chosen user, the question list and
+"Log out" (on the Settings page) is a stand-in, because the demo has no sign-in: it forgets the chosen user, the question list and
 the answers of this tab and opens the landing page.

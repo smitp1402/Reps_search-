@@ -3,7 +3,6 @@
 import {
   BookOpen,
   History,
-  LogOut,
   Plus,
   Search,
   Settings,
@@ -17,7 +16,6 @@ import { setPendingQuestion } from "@/lib/history";
 import { initials } from "@/lib/people";
 import type { SelectedUser } from "@/lib/session";
 import { CARD, FOCUS_RING, INK_BUTTON } from "@/lib/ui";
-import { useLogOut } from "@/lib/useLogOut";
 
 import { BackButton } from "./BackButton";
 import { Logo } from "./Logo";
@@ -60,8 +58,6 @@ export function AppShell({
 }: AppShellProps) {
   const router = useRouter();
   const newQuestionClass = `${INK_BUTTON} group h-11 w-full justify-start px-4 text-sm`;
-
-  const handleLogOut = useLogOut(user ? user.id : null);
 
   function ask(question: string) {
     if (onAsk) {
@@ -171,7 +167,7 @@ export function AppShell({
           </ul>
         )}
 
-        {/* The profile box: who is chosen, and the way to the settings. */}
+        {/* The profile box: who is chosen, and the way to the settings (log out is there). */}
         <div className="flex items-center gap-1 rounded-xl bg-surface-soft py-2 pl-2 pr-1 lg:mt-auto">
           {/* The profile picture: the person's initials, or a plain icon when nobody is chosen. */}
           <span
@@ -225,20 +221,6 @@ export function AppShell({
               aria-hidden="true"
             />
           </Link>
-          {user && (
-            <button
-              type="button"
-              onClick={handleLogOut}
-              aria-label="Log out"
-              title="Log out"
-              className={`group inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted transition-colors duration-150 hover:bg-primary-soft hover:text-primary active:opacity-80 ${FOCUS_RING}`}
-            >
-              <LogOut
-                className="size-5 transition-transform duration-200 group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
-            </button>
-          )}
         </div>
       </aside>
 
