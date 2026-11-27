@@ -4,7 +4,7 @@ import hashlib
 from pathlib import Path
 
 # Raise this when the loader's logic changes in a way that must trigger a reload.
-LOADER_VERSION = "tables-1"
+LOADER_VERSION = "content-1"
 
 READ_BLOCK_BYTES = 1024 * 1024
 

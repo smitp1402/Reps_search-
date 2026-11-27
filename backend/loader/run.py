@@ -11,18 +11,24 @@ import logging
 import sys
 from collections.abc import Sequence
 
+import openai
 import psycopg
+from qdrant_client import QdrantClient
+from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
 
 from app.config import ConfigurationError, load_settings
 from app.db import connect
+from loader.embed import make_embedder
 from loader.files import TableFileError
 from loader.load import run_load
 from loader.report import format_report
+from loader.vector_store import VectorStore
 
 logger = logging.getLogger("loader")
 
 EXIT_OK = 0
 EXIT_FAILED = 1
+QDRANT_TIMEOUT_SECONDS = 30
 
 
 def parse_arguments(argv: Sequence[str] | None) -> argparse.Namespace:
@@ -43,8 +49,18 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     try:
         settings = load_settings()
+        vector_store = VectorStore(
+            QdrantClient(url=settings.qdrant_url, timeout=QDRANT_TIMEOUT_SECONDS),
+            settings.qdrant_collection,
+        )
         with connect(settings) as connection:
-            result = run_load(connection, settings.data_dir, force=arguments.force)
+            result = run_load(
+                connection,
+                settings.data_dir,
+                force=arguments.force,
+                vector_store=vector_store,
+                embedder=make_embedder(settings),
+            )
     except ConfigurationError as error:
         logger.error("Cannot load: the configuration is not valid.\n%s", error)
         return EXIT_FAILED
@@ -54,6 +70,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     except psycopg.Error as error:
         logger.error("Cannot load: database error (%s).", type(error).__name__)
         logger.debug("Database error detail", exc_info=error)
+        return EXIT_FAILED
+    except (openai.OpenAIError, ResponseHandlingException, UnexpectedResponse) as error:
+        logger.error(
+            "Cannot load: embedding or vector store error (%s).", type(error).__name__
+        )
+        logger.debug("Service error detail", exc_info=error)
         return EXIT_FAILED
 
     if result.status == "skipped":

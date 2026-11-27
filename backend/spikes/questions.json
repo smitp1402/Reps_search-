@@ -1,0 +1,39 @@
+{
+  "note": "Written before any search was run. 'expect' lists the sources that hold the answer: a file name, and a page for PDFs. An empty 'expect' means the user must find nothing (used for the score gap).",
+  "questions": [
+    {"id": "Q01", "type": "table_row", "user": "aaron-veldra", "query": "What is the eradication rate for Streptococcus pneumoniae?", "expect": [{"file": "amproxin_guide.json", "page": 1}]},
+    {"id": "Q02", "type": "timestamp", "user": "daphne-kyberon", "query": "When did I mention cooling energy costs?", "expect": [{"file": "kyb_user_sub_1.json"}]},
+    {"id": "Q03", "type": "table_row", "user": "daphne-kyberon", "query": "Compare my rack temperature baseline vs my GridMaster results.", "expect": [{"file": "gridmaster_blueprint.json", "page": 2}]},
+    {"id": "Q04", "type": "typo", "user": "clark-sentivue", "query": "Sentalink acceleration speed", "expect": [{"file": "sentilink_ai_speed.json"}]},
+    {"id": "Q05", "type": "table_row", "user": "belinda-veldra", "query": "What is the dosage for Lydrenex?", "expect": [{"file": "zaloric_moa.json", "page": 1}]},
+    {"id": "Q06", "type": "image", "user": "veronica-hexaloom", "query": "What are the layers in the armor plating?", "expect": [{"file": "plating_layering_schema.json"}, {"file": "ballistic_absorption_data.json", "page": 2}]},
+    {"id": "Q07", "type": "text_only", "user": "veronica-hexaloom", "query": "How many strikes can one panel take within a 50mm radius?", "expect": [{"file": "ballistic_absorption_data.json", "page": 3}]},
+    {"id": "Q08", "type": "table_row", "user": "veronica-hexaloom", "query": "What is the V50 velocity of Hexenon-X?", "expect": [{"file": "ballistic_absorption_data.json", "page": 1}]},
+    {"id": "Q09", "type": "table_row", "user": "veronica-hexaloom", "query": "back face deformation for .30-06 AP rounds", "expect": [{"file": "ballistic_absorption_data.json", "page": 2}]},
+    {"id": "Q10", "type": "table_row", "user": "daphne-kyberon", "query": "What PUE does GridMaster achieve?", "expect": [{"file": "gridmaster_blueprint.json", "page": 2}]},
+    {"id": "Q11", "type": "paraphrase", "user": "daphne-kyberon", "query": "How much money do we save on cooling each month?", "expect": [{"file": "gridmaster_blueprint.json", "page": 2}]},
+    {"id": "Q12", "type": "text_only", "user": "belinda-veldra", "query": "What is the primary target of Zaloric in the body?", "expect": [{"file": "zaloric_moa.json", "page": 2}]},
+    {"id": "Q13", "type": "table_row", "user": "sophie-aetheris", "query": "What dose of Nuvia is used for social anxiety?", "expect": [{"file": "nuvia_lowdose.json", "page": 1}]},
+    {"id": "Q14", "type": "table_row", "user": "leo-aetheris", "query": "Which ingredient in Somnirel reduces sleep latency?", "expect": [{"file": "somnirel_benefits.json", "page": 1}]},
+    {"id": "Q15", "type": "typo", "user": "aaron-veldra", "query": "erradication rate strep pneumonia", "expect": [{"file": "amproxin_guide.json", "page": 1}]},
+    {"id": "Q16", "type": "timestamp", "user": "clark-sentivue", "query": "How much faster is the time to first insight?", "expect": [{"file": "sentilink_ai_speed.json"}]},
+    {"id": "Q17", "type": "history", "user": "frank-hexaloom", "query": "What did my coach say about my drone pitch?", "expect": [{"kind": "feedback", "contains": "Drone Pitch"}]},
+    {"id": "Q18", "type": "text_only", "user": "aaron-veldra", "query": "What delivery strengths does Amproxin come in?", "expect": [{"file": "amproxin_guide.json", "page": 2}]},
+    {"id": "Q19", "type": "paraphrase", "user": "harvey-kyberon", "query": "What engine powers the K-Stream traffic shield?", "expect": [{"file": "kstream_v_vorex.json"}]},
+    {"id": "Q20", "type": "typo", "user": "veronica-hexaloom", "query": "hexanon x balistic limit vs steel", "expect": [{"file": "ballistic_absorption_data.json", "page": 1}]},
+
+    {"id": "M01", "type": "multi", "user": "daphne-kyberon", "query": "Did my pitch quote the right cooling cost saving?", "expect": [{"file": "kyb_user_sub_1.json"}, {"file": "gridmaster_blueprint.json", "page": 2}]},
+    {"id": "M02", "type": "multi", "user": "belinda-veldra", "query": "Compare the dosage strength and the intended effect of Zaloric.", "expect": [{"file": "zaloric_moa.json", "page": 1}, {"file": "zaloric_moa.json", "page": 2}]},
+    {"id": "M03", "type": "multi", "user": "veronica-hexaloom", "query": "For Level IV protection, what layering is recommended and what is the V50 limit of Hexenon-X?", "expect": [{"file": "ballistic_absorption_data.json", "page": 2}, {"file": "ballistic_absorption_data.json", "page": 1}]},
+    {"id": "M04", "type": "multi", "user": "aaron-veldra", "query": "Give me the E. coli eradication rate and the onset time of Amproxin.", "expect": [{"file": "amproxin_guide.json", "page": 2}, {"file": "amproxin_guide.json", "page": 1}]},
+
+    {"id": "U01", "type": "unanswerable", "user": "sophie-aetheris", "query": "Show me the GridMaster PUE efficiency table.", "expect": []},
+    {"id": "U02", "type": "unanswerable", "user": "leo-aetheris", "query": "How does Lydrenex protect the amygdala?", "expect": []},
+    {"id": "U03", "type": "unanswerable", "user": "aaron-veldra", "query": "What is the dosage for Lydrenex?", "expect": []},
+    {"id": "U04", "type": "unanswerable", "user": "daphne-kyberon", "query": "What is the V50 ballistic limit of Hexenon-X?", "expect": []},
+    {"id": "U05", "type": "unanswerable", "user": "clark-sentivue", "query": "What is the eradication rate for Streptococcus pneumoniae?", "expect": []},
+    {"id": "U06", "type": "unanswerable", "user": "veronica-hexaloom", "query": "What is the mortality rate for Vax-Alpha?", "expect": []},
+    {"id": "U07", "type": "unanswerable", "user": "daphne-kyberon", "query": "Show me Harvey's GridMaster pitch.", "expect": []},
+    {"id": "U08", "type": "unanswerable", "user": "frank-hexaloom", "query": "What is the recommended dose of Somnirel?", "expect": []}
+  ]
+}

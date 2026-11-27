@@ -40,12 +40,22 @@ class Settings(BaseSettings):
     postgres_password: SecretStr | None = None
     postgres_db: str = "reps"
     qdrant_url: str = "http://127.0.0.1:6333"
+    qdrant_collection: str = "pieces"
+
+    embedding_model: str = "text-embedding-3-small"
+    embedding_dimensions: int = Field(default=1536, ge=8, le=4096)
 
     # Folder with database/, assets/ and raw_assets/.
     data_dir: Path = PROJECT_ROOT / "data"
 
     # The only browser origin allowed to call the API (CORS).
     frontend_origin: str = "http://localhost:3000"
+
+    # Retrieval, set from the measured retrieval experiment.
+    # Below this similarity score a search counts as "nothing found" (first, coarse check).
+    grounding_threshold: float = Field(default=0.35, ge=0, le=1)
+    # How many distinct sources the answer writer receives.
+    top_sources: int = Field(default=5, ge=1, le=20)
 
     max_query_chars: int = Field(default=500, ge=1, le=5000)
     fake_token_delay_seconds: float = Field(default=0.05, ge=0, le=2)

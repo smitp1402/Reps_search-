@@ -1,7 +1,8 @@
-"""One full load: read, check, save and record. All-or-nothing.
+"""One full load: read, check, save tables, build and store pieces, record. All-or-nothing.
 
-If anything fails, the transaction is rolled back and the previously loaded data
-stays in place.
+Order matters: the pieces are written to Qdrant before the table transaction is
+committed. If anything fails, the tables roll back to the previous data, and the next
+run notices that the stored pieces do not match the last successful run and loads again.
 """
 
 import logging
@@ -14,11 +15,14 @@ from psycopg.types.json import Jsonb
 
 from app.db import apply_schema
 from loader.asset_files import find_asset_files
-from loader.fingerprint import fingerprint_of
-from loader.report import Report, build_report
+from loader.content import build_content, payload_of, point_id
+from loader.embed import MAX_EMBED_CHARS, Embedder
+from loader.fingerprint import LOADER_VERSION, fingerprint_of
+from loader.report import Report, build_report, content_report
 from loader.store import save_tables
 from loader.tables import read_tables
 from loader.validate import validate_tables
+from loader.vector_store import StoredPoint, VectorStore
 
 logger = logging.getLogger("loader")
 
@@ -56,27 +60,68 @@ def record_failure(connection: psycopg.Connection, fingerprint: str) -> None:
         logger.warning("Could not record the failed load run.")
 
 
+def is_up_to_date(
+    previous: tuple[str, Report] | None,
+    fingerprint: str,
+    vector_store: VectorStore | None,
+) -> bool:
+    """True when the last successful run used the same input and its pieces are still stored."""
+    if previous is None or previous[0] != fingerprint:
+        return False
+    if vector_store is None:
+        return True
+    expected = (previous[1].get("content") or {}).get("pieces")
+    return expected is not None and vector_store.count() == expected
+
+
 def run_load(
-    connection: psycopg.Connection, data_dir: Path, force: bool = False
+    connection: psycopg.Connection,
+    data_dir: Path,
+    force: bool = False,
+    vector_store: VectorStore | None = None,
+    embedder: Embedder | None = None,
 ) -> LoadResult:
-    """Load the tables from `data_dir`. Skips the work when the files did not change."""
+    """Load tables and, when a vector store and embedder are given, the searchable pieces."""
+    with_content = vector_store is not None and embedder is not None
     apply_schema(connection)
     connection.commit()
 
-    fingerprint = fingerprint_of(data_dir)
+    version = LOADER_VERSION
+    if with_content:
+        version = f"{LOADER_VERSION}|{embedder.model_name}|{embedder.dimensions}"
+    fingerprint = fingerprint_of(data_dir, version=version)
+
     previous = last_successful_run(connection)
-    if not force and previous is not None and previous[0] == fingerprint:
+    if not force and is_up_to_date(
+        previous, fingerprint, vector_store if with_content else None
+    ):
         return LoadResult(status="skipped", fingerprint=fingerprint, report=previous[1])
 
     try:
         parsed = read_tables(data_dir / DATABASE_FOLDER)
         valid = validate_tables(parsed)
-        asset_files = find_asset_files(
-            valid.assets, data_dir / ASSETS_FOLDER, data_dir / RAW_ASSETS_FOLDER
-        )
+        assets_dir, raw_dir = data_dir / ASSETS_FOLDER, data_dir / RAW_ASSETS_FOLDER
+        asset_files = find_asset_files(valid.assets, assets_dir, raw_dir)
         report = build_report(parsed, valid, asset_files)
 
         save_tables(connection, valid, asset_files)
+
+        if with_content:
+            content = build_content(valid, asset_files, assets_dir, raw_dir)
+            vectors = embedder.embed(
+                [item.piece.text[:MAX_EMBED_CHARS] for item in content.pieces]
+            )
+            points = [
+                StoredPoint(
+                    point_id(item.piece.key),
+                    vector,
+                    payload_of(item, embedder.model_name),
+                )
+                for item, vector in zip(content.pieces, vectors, strict=True)
+            ]
+            vector_store.replace_all(points, embedder.dimensions)
+            report = {**report, "content": content_report(content, embedder)}
+
         connection.execute(
             "INSERT INTO load_run (input_fingerprint, status, finished_at, report)"
             " VALUES (%s, 'succeeded', now(), %s)",

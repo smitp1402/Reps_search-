@@ -41,6 +41,9 @@ services:
     environment: &backend-environment
       AI_MODE: ${AI_MODE:-live}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
+      GROUNDING_THRESHOLD: ${GROUNDING_THRESHOLD:-0.35}
+      TOP_SOURCES: ${TOP_SOURCES:-5}
       # Inside Docker the services reach each other by name, on their own ports.
       POSTGRES_HOST: postgres
       POSTGRES_PORT: "5432"

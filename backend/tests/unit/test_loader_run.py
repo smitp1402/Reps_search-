@@ -65,7 +65,7 @@ def test_unchanged_files_exit_with_zero_and_say_so(monkeypatch, caplog):
 def test_force_is_passed_to_the_load(monkeypatch):
     seen = {}
 
-    def load(_connection, _data_dir, force):
+    def load(_connection, _data_dir, force, **_kwargs):
         seen["force"] = force
         return LoadResult("loaded", "abc", EMPTY_REPORT)
 
