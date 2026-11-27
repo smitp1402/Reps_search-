@@ -1,13 +1,11 @@
 "use client";
 
-import { ArrowLeftRight, Settings, X } from "lucide-react";
+import { Settings } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 import { SearchSession } from "@/components/SearchSession";
-import { UserPicker } from "@/components/UserPicker";
-import { saveSelectedUser, type SelectedUser } from "@/lib/session";
 import { useSelectedUser } from "@/lib/useSelectedUser";
 
 const BUTTON_CLASS =
@@ -18,7 +16,6 @@ const BUTTON_CLASS =
 export default function SearchPage() {
   const router = useRouter();
   const { ready, user } = useSelectedUser();
-  const [switching, setSwitching] = useState(false);
 
   // Nobody selected (for example the address was opened directly): go to the start page.
   useEffect(() => {
@@ -26,13 +23,6 @@ export default function SearchPage() {
       router.replace("/");
     }
   }, [ready, user, router]);
-
-  function handlePicked(next: SelectedUser | null) {
-    if (next) {
-      saveSelectedUser(next);
-      setSwitching(false);
-    }
-  }
 
   if (!user) {
     return (
@@ -50,48 +40,22 @@ export default function SearchPage() {
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6 sm:py-10">
       <header className="flex flex-col gap-4 border-b border-border pb-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
+          {/* The start page is the one place where a user is chosen. */}
           <Link
             href="/"
             className="rounded-sm text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             Reps Search
           </Link>
-          <div className="flex flex-wrap items-center gap-2">
-            <Link href="/settings" className={BUTTON_CLASS}>
-              <Settings className="size-4" aria-hidden="true" />
-              Settings
-            </Link>
-            <button
-              type="button"
-              onClick={() => setSwitching((open) => !open)}
-              aria-expanded={switching}
-              aria-controls="switch-user"
-              className={BUTTON_CLASS}
-            >
-              {switching ? (
-                <X className="size-4" aria-hidden="true" />
-              ) : (
-                <ArrowLeftRight className="size-4" aria-hidden="true" />
-              )}
-              {switching ? "Cancel" : "Switch user"}
-            </button>
-          </div>
+          <Link href="/settings" className={BUTTON_CLASS}>
+            <Settings className="size-4" aria-hidden="true" />
+            Settings
+          </Link>
         </div>
         <div>
           <h1 className="text-xl font-semibold">{user.displayName}</h1>
           <p className="text-sm text-muted">{user.companyName}</p>
         </div>
-        {switching && (
-          <div
-            id="switch-user"
-            className="rounded-xl border border-border bg-surface p-4"
-          >
-            <UserPicker
-              onChange={handlePicked}
-              initialCompanyId={user.companyId}
-            />
-          </div>
-        )}
       </header>
 
       {/* A new key per user: the old session, its stream and its answer are thrown away. */}

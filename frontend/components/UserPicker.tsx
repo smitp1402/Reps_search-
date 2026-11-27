@@ -11,8 +11,6 @@ const LOAD_FAILED = "The list could not be loaded. Please try again.";
 interface UserPickerProps {
   /** Called with the chosen user, or null when the choice is cleared. */
   onChange: (user: SelectedUser | null) => void;
-  /** The company to show first, for example when switching user on the search page. */
-  initialCompanyId?: string;
 }
 
 type Loadable<T> =
@@ -30,16 +28,13 @@ const FIELD_CLASS =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary " +
   "disabled:cursor-not-allowed disabled:opacity-50";
 
-export function UserPicker({
-  onChange,
-  initialCompanyId = "",
-}: UserPickerProps) {
+export function UserPicker({ onChange }: UserPickerProps) {
   const companyFieldId = useId();
   const userFieldId = useId();
   const [companies, setCompanies] = useState<Loadable<Company>>({
     status: "loading",
   });
-  const [companyId, setCompanyId] = useState(initialCompanyId);
+  const [companyId, setCompanyId] = useState("");
   const [users, setUsers] = useState<Loadable<UserItem>>({
     status: "ready",
     items: [],
