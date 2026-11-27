@@ -203,10 +203,10 @@ export default function LandingPage() {
           </ul>
         </section>
 
-        {/* A dark box in both themes, so its colours are fixed on purpose. */}
+        {/* A dark box in both themes: navy in light mode, near-black in dark mode. */}
         <section
           aria-labelledby="start-title"
-          className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-white/10 bg-[#0f1430] p-8 text-white sm:p-14 md:flex-row md:items-center"
+          className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-feature-border bg-[#0f1430] dark-box p-8 text-white sm:p-14 md:flex-row md:items-center"
         >
           <div className="flex flex-col gap-2">
             <h2

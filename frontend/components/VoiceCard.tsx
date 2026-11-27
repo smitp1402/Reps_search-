@@ -49,7 +49,7 @@ export function VoiceCard() {
                   enabled: event.target.checked,
                 });
               }}
-              className={`relative h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full bg-border transition-colors duration-200 before:absolute before:left-0.5 before:top-0.5 before:size-5 before:rounded-full before:bg-white before:transition-transform before:duration-200 checked:bg-primary checked:before:translate-x-5 ${FOCUS_RING}`}
+              className={`relative h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full bg-border transition-colors duration-200 before:absolute before:left-0.5 before:top-0.5 before:size-5 before:rounded-full before:bg-white before:transition-transform checked:before:bg-primary-foreground before:duration-200 checked:bg-primary checked:before:translate-x-5 ${FOCUS_RING}`}
             />
           </label>
 

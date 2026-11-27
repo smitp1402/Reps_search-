@@ -103,9 +103,9 @@ export function ProductPreview() {
         role="region"
         aria-label={`Example: ${active.tab}`}
         aria-live="polite"
-        className="flex flex-col gap-4 rounded-2xl bg-primary p-5 sm:p-8"
+        className="flex flex-col gap-4 rounded-2xl border border-feature-border bg-feature p-5 sm:p-8"
       >
-        <p className="w-fit max-w-full rounded-xl bg-primary-foreground/15 px-4 py-2 text-sm font-medium text-primary-foreground">
+        <p className="w-fit max-w-full rounded-xl bg-feature-foreground/15 px-4 py-2 text-sm font-medium text-feature-foreground">
           {active.question}
         </p>
         <div
@@ -132,7 +132,7 @@ export function ProductPreview() {
             </p>
           )}
         </div>
-        <p className="text-xs text-primary-foreground/80">
+        <p className="text-xs text-feature-foreground/80">
           An example of the answer format, not a live result.
         </p>
       </div>

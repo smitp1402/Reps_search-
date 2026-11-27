@@ -17,6 +17,10 @@
   --danger: #c0271d;
   --success: #15803d;
   --shadow: 0 12px 32px -16px rgb(79 70 229 / 0.25);
+  /* The two large coloured boxes of the landing page (example panel, last call to action). */
+  --feature: #4f46e5;
+  --feature-foreground: #ffffff;
+  --feature-border: transparent;
   --orb-a: #8b5cf6;
   --orb-b: #3b82f6;
   --orb-c: #fb923c;
@@ -24,21 +28,25 @@
 
 /* The small script in the layout sets data-theme to "light" or "dark". */
 :root[data-theme="dark"] {
-  --background: #0a0b0f;
-  --background-end: #0f1017;
-  --surface: #15161c;
-  --surface-soft: #1d1f27;
-  --foreground: #ececf1;
-  --muted: #a3a7b8;
-  --border: #2a2c37;
-  --primary: #9d9bff;
-  --primary-foreground: #0a0b0f;
-  --primary-soft: #23244a;
-  --ink: #ececf1;
-  --ink-foreground: #0a0b0f;
+  /* Black and white. The only colour left in dark mode is the orb. */
+  --background: #000000;
+  --background-end: #000000;
+  --surface: #0a0a0b;
+  --surface-soft: #151517;
+  --foreground: #f5f5f5;
+  --muted: #a1a1a6;
+  --border: #27272b;
+  --primary: #ffffff;
+  --primary-foreground: #000000;
+  --primary-soft: #1f1f22;
+  --ink: #f5f5f5;
+  --ink-foreground: #000000;
   --danger: #ff9a8f;
   --success: #6ee7a0;
-  --shadow: 0 12px 32px -16px rgb(0 0 0 / 0.7);
+  --shadow: none;
+  --feature: #101012;
+  --feature-foreground: #f5f5f5;
+  --feature-border: #27272b;
 }
 
 @theme inline {
@@ -55,6 +63,9 @@
   --color-ink-foreground: var(--ink-foreground);
   --color-danger: var(--danger);
   --color-success: var(--success);
+  --color-feature: var(--feature);
+  --color-feature-foreground: var(--feature-foreground);
+  --color-feature-border: var(--feature-border);
 
   --shadow-card: var(--shadow);
 
@@ -96,6 +107,11 @@ body {
   transition:
     background-color 200ms ease,
     color 200ms ease;
+}
+
+/* The last call-to-action box of the landing page in dark mode. */
+:root[data-theme="dark"] .dark-box {
+  background: var(--feature);
 }
 
 @keyframes orb-drift {
