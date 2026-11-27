@@ -5,9 +5,9 @@ import logging
 
 import pytest
 
-from app.access import load_scope
-from app.prompts import answer_v1
-from app.router import FAILURE_MESSAGE, answer_events
+from app.access.scope import load_scope
+from app.llm.prompts import answer_v1
+from app.pipeline.orchestrator import FAILURE_MESSAGE, answer_events
 from tests.pipeline_helpers import (
     CountingEmbedder,
     ScriptedClassifier,

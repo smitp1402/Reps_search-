@@ -8,8 +8,8 @@ import asyncio
 from collections.abc import Awaitable, Callable
 from urllib.parse import urlparse
 
-from app.config import Settings
-from app.schemas import DependencyStatus
+from app.core.config import Settings
+from app.core.schemas import DependencyStatus
 
 CONNECT_TIMEOUT_SECONDS = 2.0
 DEFAULT_QDRANT_PORT = 6333

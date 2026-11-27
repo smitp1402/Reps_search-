@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from app.access import Scope, load_scope
-from app.user_data import load_profile
+from app.access.scope import Scope, load_scope
+from app.db.user_data import load_profile
 from loader.load import run_load
 
 DATA = Path(__file__).resolve().parents[3] / "data"

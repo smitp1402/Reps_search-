@@ -14,10 +14,10 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from app.config import Settings, load_settings
-from app.directory import list_users
+from app.access.directory import list_users
+from app.core.config import Settings, load_settings
 from app.engine import build_engine
-from app.router import Engine
+from app.pipeline.orchestrator import Engine
 from evals.harness import Outcome, ask, leaked_citations, scope_of
 
 SCENARIOS_FILE = Path(__file__).resolve().parent / "golden.json"

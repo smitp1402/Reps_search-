@@ -1,4 +1,4 @@
-"""Only app/retriever.py may read pieces from the vector store.
+"""Only app/pipeline/retriever.py may read pieces from the vector store.
 
 This test reads the source code. It fails if any other application or loader file
 calls a Qdrant method that returns stored pieces, so a second search path without
@@ -10,7 +10,7 @@ from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parents[2]
 CHECKED_FOLDERS = ("app", "loader")
-ALLOWED_FILE = BACKEND / "app" / "retriever.py"
+ALLOWED_FILE = BACKEND / "app" / "pipeline" / "retriever.py"
 
 # Qdrant client methods that return stored pieces.
 READ_METHODS = frozenset(
@@ -71,7 +71,7 @@ def test_only_the_retriever_reads_pieces() -> None:
         for call in read_calls(path)
     ]
 
-    assert found == [], "search outside app/retriever.py: " + "; ".join(found)
+    assert found == [], "search outside app/pipeline/retriever.py: " + "; ".join(found)
 
 
 def test_the_check_finds_the_calls_in_the_retriever() -> None:

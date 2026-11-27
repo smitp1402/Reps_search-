@@ -2,15 +2,15 @@
 
 from types import SimpleNamespace
 
-from app.answer import FakeWriter
-from app.classifier import ClassifierResult, FakeClassifier, LlmClassifier
-from app.config import Settings
-from app.llm import (
+from app.core.config import Settings
+from app.llm.clients import (
     OpenAIWriter,
     classifier_completer,
     make_classifier,
     make_writer,
 )
+from app.pipeline.answer import FakeWriter
+from app.pipeline.classifier import ClassifierResult, FakeClassifier, LlmClassifier
 
 
 def settings(**overrides) -> Settings:

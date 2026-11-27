@@ -11,8 +11,8 @@ import psycopg
 import pytest
 from qdrant_client import QdrantClient
 
-from app.config import load_settings
-from app.db import connect
+from app.core.config import load_settings
+from app.db.connection import connect
 from loader.vector_store import VectorStore
 from tests.services import unreachable
 

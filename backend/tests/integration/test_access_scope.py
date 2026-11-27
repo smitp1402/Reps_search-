@@ -2,8 +2,8 @@
 
 import pytest
 
-from app.access import Scope, load_scope
-from app.db import apply_schema
+from app.access.scope import Scope, load_scope
+from app.db.connection import apply_schema
 
 NOW = "2026-01-01T00:00:00Z"
 

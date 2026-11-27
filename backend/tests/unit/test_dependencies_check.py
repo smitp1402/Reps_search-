@@ -3,8 +3,8 @@
 import asyncio
 import socket
 
-from app.config import Settings
-from app.dependencies_check import can_connect, check_dependencies
+from app.core.config import Settings
+from app.core.dependencies_check import can_connect, check_dependencies
 
 
 def free_port() -> int:

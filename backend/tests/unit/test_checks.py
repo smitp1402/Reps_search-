@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.checks import (
+from app.pipeline.checks import (
     cited_indices,
     invalid_citations,
     missing_names,

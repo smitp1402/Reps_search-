@@ -10,11 +10,11 @@ import uuid
 import psycopg
 import pytest
 
-from app.access import load_scope
-from app.db import connect_app
-from app.directory import load_me
-from app.rls import apply_rls, set_current_user
-from app.structured import load_scores
+from app.access.directory import load_me
+from app.access.scope import load_scope
+from app.db.connection import connect_app
+from app.db.rls import apply_rls, set_current_user
+from app.pipeline.structured import load_scores
 from loader.load import run_load
 from loader.run import secure_database
 from tests.conftest import DATA

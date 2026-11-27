@@ -7,15 +7,15 @@ from collections.abc import Iterator
 
 from openai import OpenAI
 
-from app.answer import FakeWriter, Writer
-from app.classifier import (
+from app.core.config import Settings
+from app.pipeline.answer import FakeWriter, Writer
+from app.pipeline.classifier import (
     Classifier,
     ClassifierResult,
     Complete,
     FakeClassifier,
     LlmClassifier,
 )
-from app.config import Settings
 
 MAX_RETRIES = 2
 CLASSIFIER_MAX_OUTPUT_TOKENS = 300

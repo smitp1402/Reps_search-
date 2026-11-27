@@ -6,10 +6,10 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 
-from app.access import Scope, load_scope
-from app.db import connect
-from app.router import Engine, answer_events
-from app.schemas import CitationEvent
+from app.access.scope import Scope, load_scope
+from app.core.schemas import CitationEvent
+from app.db.connection import connect
+from app.pipeline.orchestrator import Engine, answer_events
 
 
 @dataclass(frozen=True, slots=True)

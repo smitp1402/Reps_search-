@@ -2,8 +2,8 @@
 
 import json
 
-from app.schemas import DoneEvent, ReplaceEvent, TokenEvent
-from app.sse import format_sse
+from app.api.sse import format_sse
+from app.core.schemas import DoneEvent, ReplaceEvent, TokenEvent
 
 
 def test_format_sse_writes_event_name_and_json_data():

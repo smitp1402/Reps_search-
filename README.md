@@ -123,7 +123,7 @@ The AI is used for two narrow jobs: labelling the question and writing an answer
 This is the part that must not fail, so it is built in layers.
 
 - **One entry for identity.** The user ID comes only from the `X-User-Id` request header. One dependency turns it into a `Scope` (company, assigned active Plays) by reading PostgreSQL. A user ID in a request body or in the question text is ignored. Unknown and inactive users get no scope.
-- **One search function.** `app/retriever.py` is the only code that reads pieces from the vector store. It takes a `Scope`, not a filter, and builds the filter itself:
+- **One search function.** `app/pipeline/retriever.py` is the only code that reads pieces from the vector store. It takes a `Scope`, not a filter, and builds the filter itself:
   `(knowledge AND my company AND one of my Plays) OR (history AND my company AND my user ID)`.
   A test scans the source code and fails if any other file reads from the vector store.
 - **Company named twice.** Both branches of the filter name the company, so a wrong Play ID still cannot match another company's piece.
@@ -358,20 +358,37 @@ Some of the brief's cases name users or expect answers that the provided data do
 ```
 backend/
   app/
-    access.py        who may see what; builds the search filter
-    retriever.py     the one search function
-    classifier.py    labels a question (fixed form, safe default)
-    router.py        the pipeline: one fixed path per question type
-    answer.py        text for the writer; holds back the refusal signal
-    checks.py        number, name and citation checks
-    citations.py     citation labels
-    structured.py    scores and Plays from SQL
-    directory.py     selection lists; files behind citations
-    rls.py           row-level security: policies and the limited account
-    live_settings.py values changed on the Settings page
-    llm.py           the only place that calls the OpenAI text models
-    prompts/         classifier and answer prompts (versioned)
-    api/routes.py    HTTP routes
+    main.py                  application factory
+    engine.py                wires the real parts together
+    core/                    shared basics
+      config.py              settings from the environment
+      schemas.py             API and stream event shapes
+      errors.py              error types and handlers
+    api/                     HTTP layer
+      routes.py              routes
+      sse.py                 stream format
+      rate_limit.py          per-user search limit
+    access/                  who may see what
+      scope.py               a user's scope; builds the search filter
+      directory.py           selection lists; files behind citations
+    db/                      database
+      connection.py          owner and limited connections
+      schema.sql             tables
+      rls.py                 row-level security: policies, limited account
+      user_data.py           a user's name, known terms, asset info
+      live_settings.py       values changed on the Settings page
+    llm/                     model access
+      clients.py             the only place that calls the OpenAI text models
+      prompts/               classifier and answer prompts (versioned)
+    pipeline/                one question, step by step
+      orchestrator.py        the flow: one fixed path per question type
+      classifier.py          labels a question (fixed form, safe default)
+      retriever.py           the one search function
+      structured.py          scores and Plays from SQL
+      answer.py              text for the writer; holds back the refusal signal
+      checks.py              number, name and citation checks
+      citations.py           citation labels
+      query_log.py           one JSON line per question
   loader/            validate, chunk, embed, store (one-time job)
   evals/             acceptance and refusal runs with the real models
   spikes/            retrieval and classifier measurements

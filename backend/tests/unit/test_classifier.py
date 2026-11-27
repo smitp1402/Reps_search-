@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from app.classifier import (
+from app.pipeline.classifier import (
     SAFE_DEFAULT,
     ClassifierResult,
     FakeClassifier,

@@ -8,8 +8,8 @@ from pathlib import Path
 
 import psycopg
 
-from app.access import Scope
-from app.schemas import FrozenModel
+from app.access.scope import Scope
+from app.core.schemas import FrozenModel
 
 RAW_FOLDER = "raw_assets"
 

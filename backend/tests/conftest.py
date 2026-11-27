@@ -15,8 +15,8 @@ import psycopg
 import pytest
 from qdrant_client import QdrantClient
 
-from app.config import load_settings
-from app.db import connect
+from app.core.config import load_settings
+from app.db.connection import connect
 from loader.embed import FakeEmbedder
 from loader.load import run_load
 from loader.vector_store import VectorStore

@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from app.schemas import ApiEnvelope
+from app.core.schemas import ApiEnvelope
 
 logger = logging.getLogger(__name__)
 

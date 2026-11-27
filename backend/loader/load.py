@@ -13,7 +13,7 @@ from typing import Literal
 import psycopg
 from psycopg.types.json import Jsonb
 
-from app.db import apply_schema
+from app.db.connection import apply_schema
 from loader.asset_files import find_asset_files
 from loader.content import build_content, payload_of, point_id
 from loader.embed import MAX_EMBED_CHARS, Embedder

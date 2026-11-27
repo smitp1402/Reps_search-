@@ -6,20 +6,21 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Header
 from fastapi.responses import FileResponse, StreamingResponse
 
-from app import directory, live_settings
-from app.access import Scope, load_scope
-from app.config import Settings
-from app.dependencies_check import DependencyChecker
-from app.errors import (
+from app.access import directory
+from app.access.scope import Scope, load_scope
+from app.api.rate_limit import RateLimiter
+from app.api.sse import SSE_HEADERS, SSE_MEDIA_TYPE, format_sse
+from app.core.config import Settings
+from app.core.dependencies_check import DependencyChecker
+from app.core.errors import (
     AccessError,
     InvalidQueryError,
     NotFoundError,
     TooManyRequestsError,
 )
-from app.rate_limit import RateLimiter
-from app.router import Engine, answer_events
-from app.schemas import ApiEnvelope, HealthData, SearchRequest
-from app.sse import SSE_HEADERS, SSE_MEDIA_TYPE, format_sse
+from app.core.schemas import ApiEnvelope, HealthData, SearchRequest
+from app.db import live_settings
+from app.pipeline.orchestrator import Engine, answer_events
 
 MISSING_USER_MESSAGE = "Select a user first."
 UNKNOWN_USER_MESSAGE = "This user does not exist or is not active."

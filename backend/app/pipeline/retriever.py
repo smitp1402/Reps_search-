@@ -13,7 +13,7 @@ from typing import Any
 
 from qdrant_client import QdrantClient, models
 
-from app.access import Scope, build_filter
+from app.access.scope import Scope, build_filter
 from loader.content import point_id
 
 DEFAULT_LIMIT = 5

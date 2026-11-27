@@ -10,8 +10,8 @@ from typing import Any
 
 import pytest
 
-from app.access import build_filter, load_scope
-from app.retriever import search
+from app.access.scope import build_filter, load_scope
+from app.pipeline.retriever import search
 from tests.conftest import StoredPiece, World
 
 ACTIVE_USERS = 218

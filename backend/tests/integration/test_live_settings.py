@@ -4,8 +4,8 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from app.db import apply_schema
-from app.live_settings import (
+from app.db.connection import apply_schema
+from app.db.live_settings import (
     LiveSettings,
     current_values,
     defaults_of,
@@ -15,7 +15,7 @@ from app.live_settings import (
     view,
 )
 from app.main import create_app
-from app.router import answer_events
+from app.pipeline.orchestrator import answer_events
 from tests.integration.test_api import all_up, as_user, parse_sse
 from tests.integration.test_router import scope_of
 from tests.pipeline_helpers import (

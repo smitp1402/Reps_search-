@@ -14,7 +14,7 @@ from typing import Protocol
 
 from openai import OpenAI
 
-from app.config import Settings
+from app.core.config import Settings
 
 WORD = re.compile(r"[a-z0-9]+")
 

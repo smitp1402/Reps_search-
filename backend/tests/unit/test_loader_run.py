@@ -4,7 +4,7 @@ import logging
 from pathlib import Path
 
 import loader.run as run_module
-from app.config import ConfigurationError, Settings
+from app.core.config import ConfigurationError, Settings
 from loader.files import TableFileError
 from loader.load import LoadResult
 from loader.run import main, parse_arguments

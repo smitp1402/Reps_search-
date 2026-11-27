@@ -1,7 +1,7 @@
 """Label a question so that fixed code paths can handle it.
 
 The classifier decides the route only. It can never widen access: what a user may
-see is decided in code from the user ID (see app/access.py).
+see is decided in code from the user ID (see app/access/scope.py).
 """
 
 import logging
@@ -11,8 +11,8 @@ from typing import Literal, Protocol
 
 from pydantic import ValidationError
 
-from app.prompts import classifier_v1
-from app.schemas import FrozenModel
+from app.core.schemas import FrozenModel
+from app.llm.prompts import classifier_v1
 
 logger = logging.getLogger(__name__)
 

@@ -10,12 +10,12 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from app.access import load_scope
-from app.classifier import ClassifierResult
-from app.config import load_settings
-from app.db import connect
-from app.llm import make_classifier
-from app.user_data import load_profile
+from app.access.scope import load_scope
+from app.core.config import load_settings
+from app.db.connection import connect
+from app.db.user_data import load_profile
+from app.llm.clients import make_classifier
+from app.pipeline.classifier import ClassifierResult
 
 QUESTIONS_FILE = Path(__file__).resolve().parent / "classifier_questions.json"
 

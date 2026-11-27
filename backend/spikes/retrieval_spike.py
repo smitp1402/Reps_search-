@@ -18,8 +18,8 @@ from typing import Any
 
 from qdrant_client import QdrantClient, models
 
-from app.config import load_settings
-from app.db import connect
+from app.core.config import load_settings
+from app.db.connection import connect
 from loader.embed import make_embedder
 
 QUESTIONS_FILE = Path(__file__).resolve().parent / "questions.json"

@@ -9,8 +9,8 @@ import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from app.checks import WORD, numbers_in
-from app.retriever import Match, Source
+from app.pipeline.checks import WORD, numbers_in
+from app.pipeline.retriever import Match, Source
 
 TABLE_NUMBER = re.compile(r"^(Table \d+)")
 FEEDBACK_TITLE = re.compile(r'^Coach feedback on "([^"]+)"')

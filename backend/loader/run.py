@@ -16,9 +16,9 @@ import psycopg
 from qdrant_client import QdrantClient
 from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
 
-from app.config import ConfigurationError, Settings, load_settings
-from app.db import connect
-from app.rls import apply_rls, ensure_app_role
+from app.core.config import ConfigurationError, Settings, load_settings
+from app.db.connection import connect
+from app.db.rls import apply_rls, ensure_app_role
 from loader.embed import make_embedder
 from loader.files import TableFileError
 from loader.load import run_load

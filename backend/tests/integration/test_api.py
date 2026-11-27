@@ -5,9 +5,9 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from app.config import Settings
+from app.core.config import Settings
+from app.core.schemas import DependencyStatus
 from app.main import create_app
-from app.schemas import DependencyStatus
 from tests.pipeline_helpers import ScriptedClassifier, classified, make_engine
 
 FRONTEND_ORIGIN = "http://localhost:3000"

@@ -4,8 +4,8 @@ from pathlib import Path
 
 import psycopg
 
-from app.config import ConfigurationError, Settings
-from app.rls import set_current_user
+from app.core.config import ConfigurationError, Settings
+from app.db.rls import set_current_user
 
 SCHEMA_FILE = Path(__file__).resolve().parent / "schema.sql"
 CONNECT_TIMEOUT_SECONDS = 5

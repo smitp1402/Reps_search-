@@ -1,7 +1,7 @@
 """Citation labels in the form the brief asks for."""
 
-from app.citations import AssetInfo, citation_of
-from app.retriever import Match, Source
+from app.pipeline.citations import AssetInfo, citation_of
+from app.pipeline.retriever import Match, Source
 
 
 def source(kind: str, file_name: str | None = None, **extra) -> Source:

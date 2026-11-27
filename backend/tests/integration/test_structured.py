@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from app.access import load_scope
-from app.structured import (
+from app.access.scope import load_scope
+from app.pipeline.structured import (
     PlayRow,
     ScoreRow,
     count_submissions,

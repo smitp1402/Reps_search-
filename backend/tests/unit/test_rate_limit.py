@@ -1,6 +1,6 @@
 """The per-user search limit."""
 
-from app.rate_limit import RateLimiter
+from app.api.rate_limit import RateLimiter
 
 
 class Clock:

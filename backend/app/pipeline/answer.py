@@ -1,14 +1,14 @@
 """Build what the answer writer reads, and guard what it writes.
 
 The writer is any object with `stream(instructions, user_text)` that yields text
-chunks. The real one calls OpenAI (see app/llm.py); tests and fake mode use fakes.
+chunks. The real one calls OpenAI (see app/llm/clients.py); tests and fake mode use fakes.
 """
 
 from collections.abc import Iterable, Iterator, Sequence
 from typing import Protocol
 
-from app.prompts import answer_v1
-from app.retriever import Source
+from app.llm.prompts import answer_v1
+from app.pipeline.retriever import Source
 
 SENTINEL = answer_v1.SENTINEL
 

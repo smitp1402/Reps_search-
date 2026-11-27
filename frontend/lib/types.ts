@@ -1,4 +1,4 @@
-// Shapes shared with the backend. They mirror `backend/app/schemas.py`; change both together.
+// Shapes shared with the backend. They mirror `backend/app/core/schemas.py`; change both together.
 
 export type TokenEvent = { type: "token"; text: string };
 

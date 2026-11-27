@@ -11,7 +11,7 @@ import json
 import sys
 from pathlib import Path
 
-from app.config import load_settings
+from app.core.config import load_settings
 from app.engine import build_engine
 from evals.harness import ask, leaked_citations, scope_of
 

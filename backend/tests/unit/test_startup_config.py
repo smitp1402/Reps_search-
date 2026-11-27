@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.config import ConfigurationError, get_settings, load_settings
+from app.core.config import ConfigurationError, get_settings, load_settings
 from app.main import settings_or_exit
 
 

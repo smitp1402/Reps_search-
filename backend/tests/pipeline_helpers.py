@@ -2,10 +2,10 @@
 
 from collections.abc import Iterator, Sequence
 
-from app.classifier import ClassifierResult
-from app.config import Settings, load_settings
-from app.db import connect
-from app.router import Engine
+from app.core.config import Settings, load_settings
+from app.db.connection import connect
+from app.pipeline.classifier import ClassifierResult
+from app.pipeline.orchestrator import Engine
 from loader.embed import FakeEmbedder
 from tests.conftest import DIMENSIONS, World
 

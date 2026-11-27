@@ -10,11 +10,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import build_router
-from app.config import ConfigurationError, Settings, get_settings
-from app.dependencies_check import DependencyChecker, check_dependencies
+from app.core.config import ConfigurationError, Settings, get_settings
+from app.core.dependencies_check import DependencyChecker, check_dependencies
+from app.core.errors import register_error_handlers
 from app.engine import build_engine
-from app.errors import register_error_handlers
-from app.router import Engine
+from app.pipeline.orchestrator import Engine
 
 ALLOWED_METHODS = ["GET", "POST", "PUT"]
 ALLOWED_HEADERS = ["Content-Type", "X-User-Id"]

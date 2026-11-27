@@ -1,7 +1,7 @@
 """The scenario checker itself. A wrong checker would give false confidence."""
 
-from app.config import Settings
-from app.schemas import CitationEvent
+from app.core.config import Settings
+from app.core.schemas import CitationEvent
 from evals.harness import Outcome
 from evals.run_golden import _has_groups, check
 

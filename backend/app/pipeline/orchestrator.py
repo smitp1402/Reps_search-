@@ -18,23 +18,9 @@ from typing import Any, Protocol
 import psycopg
 from qdrant_client import QdrantClient
 
-from app import structured
-from app.access import SOURCE_HISTORY, SOURCE_KNOWLEDGE, Scope
-from app.answer import SentinelGuard, Writer, sources_block, texts_of
-from app.checks import (
-    cited_indices,
-    invalid_citations,
-    missing_names,
-    unsupported_numbers,
-)
-from app.citations import AssetInfo, Citation, citation_of
-from app.classifier import Classifier, ClassifierResult
-from app.config import Settings
-from app.live_settings import effective_settings
-from app.prompts import answer_v1, classifier_v1
-from app.query_log import write_query_log
-from app.retriever import Source, search
-from app.schemas import (
+from app.access.scope import SOURCE_HISTORY, SOURCE_KNOWLEDGE, Scope
+from app.core.config import Settings
+from app.core.schemas import (
     CitationEvent,
     DoneEvent,
     ErrorEvent,
@@ -43,7 +29,21 @@ from app.schemas import (
     TokenEvent,
     TraceEvent,
 )
-from app.user_data import UserProfile, load_asset_info, load_profile
+from app.db.live_settings import effective_settings
+from app.db.user_data import UserProfile, load_asset_info, load_profile
+from app.llm.prompts import answer_v1, classifier_v1
+from app.pipeline import structured
+from app.pipeline.answer import SentinelGuard, Writer, sources_block, texts_of
+from app.pipeline.checks import (
+    cited_indices,
+    invalid_citations,
+    missing_names,
+    unsupported_numbers,
+)
+from app.pipeline.citations import AssetInfo, Citation, citation_of
+from app.pipeline.classifier import Classifier, ClassifierResult
+from app.pipeline.query_log import write_query_log
+from app.pipeline.retriever import Source, search
 from loader.embed import Embedder
 
 logger = logging.getLogger(__name__)

@@ -2,7 +2,8 @@
 
 import pytest
 
-from app.answer import (
+from app.llm.prompts import answer_v1
+from app.pipeline.answer import (
     SENTINEL,
     FakeWriter,
     SentinelGuard,
@@ -10,8 +11,7 @@ from app.answer import (
     sources_block,
     texts_of,
 )
-from app.prompts import answer_v1
-from app.retriever import Match, Source
+from app.pipeline.retriever import Match, Source
 
 
 def source(**extra) -> Source:

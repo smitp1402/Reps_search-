@@ -1,6 +1,6 @@
 """Server-Sent Events formatting."""
 
-from app.schemas import StreamEvent
+from app.core.schemas import StreamEvent
 
 SSE_MEDIA_TYPE = "text/event-stream"
 

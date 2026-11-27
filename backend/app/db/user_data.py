@@ -7,8 +7,8 @@ from dataclasses import dataclass
 
 import psycopg
 
-from app.access import Scope
-from app.citations import AssetInfo
+from app.access.scope import Scope
+from app.pipeline.citations import AssetInfo
 
 NAME_QUERY = "SELECT display_name FROM users WHERE id = %s"
 

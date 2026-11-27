@@ -4,7 +4,7 @@ import psycopg
 import pytest
 from psycopg import errors
 
-from app.db import apply_schema
+from app.db.connection import apply_schema
 
 EXPECTED_TABLES = {
     "company",

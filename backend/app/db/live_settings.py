@@ -14,8 +14,8 @@ from typing import Annotated
 import psycopg
 from pydantic import BeforeValidator, Field, ValidationError
 
-from app.config import Settings
-from app.schemas import FrozenModel
+from app.core.config import Settings
+from app.core.schemas import FrozenModel
 
 logger = logging.getLogger(__name__)
 

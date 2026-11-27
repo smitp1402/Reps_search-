@@ -2,7 +2,7 @@
 
 from qdrant_client import models
 
-from app.access import Scope, build_filter
+from app.access.scope import Scope, build_filter
 
 
 def conditions(search_filter: models.Filter) -> dict[str, object]:

@@ -8,8 +8,8 @@ from typing import Any
 
 import pytest
 
-from app.access import Scope
-from app.retriever import search
+from app.access.scope import Scope
+from app.pipeline.retriever import search
 from loader.content import point_id
 from loader.vector_store import StoredPoint, VectorStore
 

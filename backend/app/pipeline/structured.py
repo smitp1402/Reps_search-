@@ -9,7 +9,7 @@ from datetime import date
 
 import psycopg
 
-from app.access import Scope
+from app.access.scope import Scope
 
 SCORES_QUERY = """
     SELECT r.rep_title, f.score, s.submitted_at::date, s.id, s.asset_id
