@@ -1,11 +1,19 @@
 "use client";
 
-import { Plus, Search, Settings } from "lucide-react";
+import {
+  BookOpen,
+  History,
+  Plus,
+  Search,
+  Settings,
+  UserRound,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { setPendingQuestion } from "@/lib/history";
+import { initials } from "@/lib/people";
 import type { SelectedUser } from "@/lib/session";
 import { CARD, FOCUS_RING, INK_BUTTON } from "@/lib/ui";
 
@@ -33,8 +41,9 @@ const NAV = [
   { id: "search", href: "/search", label: "Search", icon: Search },
 ] as const;
 
-const SECTION_TITLE =
-  "text-xs font-semibold uppercase tracking-widest text-muted";
+// The small label beside a row that says what the row is.
+const ROW_TAG =
+  "shrink-0 rounded-full border border-border px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wide text-muted";
 
 /** The frame of the app pages: the menu on the left, the page on the right. */
 export function AppShell({
@@ -113,66 +122,79 @@ export function AppShell({
           ))}
         </nav>
 
-        {plays && plays.length > 0 && (
-          <section
-            aria-labelledby="shell-plays"
-            className="hidden flex-col gap-2 lg:flex"
+        {/* One list. Each row says beside its name what it is: a Play or an earlier question. */}
+        {((plays && plays.length > 0) || history.length > 0) && (
+          <ul
+            aria-label="Your Plays and earlier questions"
+            className="-mx-1 hidden min-h-0 flex-col gap-0.5 lg:flex"
           >
-            <h2 id="shell-plays" className={SECTION_TITLE}>
-              My Plays
-            </h2>
-            <ul className="flex flex-col gap-1.5">
-              {plays.map((title) => (
-                <li key={title} className="text-sm">
+            {(plays ?? []).map((title) => (
+              <li
+                key={`play-${title}`}
+                className="group flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm"
+              >
+                <BookOpen
+                  className="size-4 shrink-0 text-primary transition-transform duration-200 group-hover:scale-125"
+                  aria-hidden="true"
+                />
+                <span className="min-w-0 flex-1 truncate" title={title}>
                   {title}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {history.length > 0 && (
-          <section
-            aria-labelledby="shell-history"
-            className="hidden min-h-0 flex-col gap-2 lg:flex"
-          >
-            <h2 id="shell-history" className={SECTION_TITLE}>
-              History · this tab
-            </h2>
-            <ul className="-mx-1 flex flex-col gap-0.5">
-              {history.map((question) => (
-                <li key={question}>
-                  <button
-                    type="button"
-                    onClick={() => ask(question)}
-                    title={`Ask again: ${question}`}
-                    className={`w-full truncate rounded-lg px-2.5 py-1.5 text-left text-sm transition-colors duration-150 ${FOCUS_RING} ${
-                      question === currentQuestion
-                        ? "bg-primary-soft font-medium text-foreground"
-                        : "text-muted hover:bg-surface-soft hover:text-foreground"
-                    }`}
-                  >
-                    {question}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
+                </span>
+                <span className={ROW_TAG}>My Play</span>
+              </li>
+            ))}
+            {history.map((question) => (
+              <li key={`asked-${question}`}>
+                <button
+                  type="button"
+                  onClick={() => ask(question)}
+                  title={`Ask again: ${question}`}
+                  className={`group flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm transition-colors duration-150 ${FOCUS_RING} ${
+                    question === currentQuestion
+                      ? "bg-primary-soft font-medium text-foreground"
+                      : "text-muted hover:bg-surface-soft hover:text-foreground"
+                  }`}
+                >
+                  <History
+                    className="size-4 shrink-0 transition-transform duration-300 group-hover:-rotate-45"
+                    aria-hidden="true"
+                  />
+                  <span className="min-w-0 flex-1 truncate">{question}</span>
+                  <span className={ROW_TAG}>History</span>
+                </button>
+              </li>
+            ))}
+          </ul>
         )}
 
         {/* The profile box: who is chosen, and the way to the settings. */}
-        <div className="flex items-center gap-2 rounded-xl bg-surface-soft py-2 pl-3 pr-2 lg:mt-auto">
+        <div className="flex items-center gap-2 rounded-xl bg-surface-soft py-2 pl-2 pr-2 lg:mt-auto">
+          {/* The profile picture: the person's initials, or a plain icon when nobody is chosen. */}
+          <span
+            aria-hidden="true"
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground transition-transform duration-200 hover:scale-110"
+          >
+            {user ? (
+              initials(user.displayName)
+            ) : (
+              <UserRound className="size-4" />
+            )}
+          </span>
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             {user ? (
               <>
                 <p className="truncate text-sm font-semibold">
                   {user.displayName}
                 </p>
-                <p className="truncate text-xs text-muted">
-                  <span>{user.companyName} · </span>
+                {/* The company name gives way first, so "Change user" always stays readable. */}
+                <p className="flex items-center gap-1 text-xs text-muted">
+                  <span className="min-w-0 truncate" title={user.companyName}>
+                    {user.companyName}
+                  </span>
+                  <span aria-hidden="true">·</span>
                   <Link
                     href="/onboarding"
-                    className={`rounded-sm underline underline-offset-2 hover:text-primary hover:no-underline ${FOCUS_RING}`}
+                    className={`shrink-0 rounded-sm underline underline-offset-2 hover:text-primary hover:no-underline ${FOCUS_RING}`}
                   >
                     Change user
                   </Link>

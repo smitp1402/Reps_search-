@@ -103,6 +103,7 @@ class DoneEvent(FrozenModel):
             "search_boundary",
             "proprietary_guardrail",
             "no_submissions",
+            "greeting",
         ]
         | None
     ) = None

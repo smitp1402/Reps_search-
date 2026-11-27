@@ -140,6 +140,8 @@ Proof is in [Test results](#8-test-results): the filter was compared against an 
 
 **Search Boundary Guardrail.** An off-topic question returns the fixed text, with no search and no AI-written answer.
 
+**A plain greeting is not treated as off-topic.** "Hello" or "Good morning" (and nothing else) gets one fixed, friendly sentence. Code recognises it before the classifier runs, so no model is called and nothing is searched. A greeting followed by a question ("Hi, tell me a joke") takes the normal path and is judged as a question. This is a deliberate small step beyond the brief, which does not mention greetings; the Search Boundary text itself is unchanged.
+
 **General Professional Knowledge Fallback.** A general sales question first searches the user's Plays. If that gives a grounded answer, it is used. Otherwise the model gives general advice, with the disclaimer placed first.
 
 **Proprietary Data Guardrail.** A company-specific question with no grounding returns the fixed refusal. The model's own knowledge is never used for it.

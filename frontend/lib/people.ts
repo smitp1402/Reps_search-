@@ -22,3 +22,14 @@ export function filterPeople(
 export function firstName(displayName: string): string {
   return displayName.trim().split(/\s+/)[0] ?? "";
 }
+
+/** "Daphne Blake" -> "DB", "Cher" -> "C". At most two letters, for the profile picture. */
+export function initials(displayName: string): string {
+  const words = displayName.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) {
+    return "";
+  }
+  const first = words[0][0];
+  const last = words.length > 1 ? words[words.length - 1][0] : "";
+  return (first + last).toUpperCase();
+}

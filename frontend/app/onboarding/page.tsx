@@ -9,10 +9,8 @@ import { LoadError, SkeletonRows } from "@/components/LoadStates";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { getCompanies, getMe, getUsers } from "@/lib/api";
-import { setPendingQuestion } from "@/lib/history";
 import { filterPeople } from "@/lib/people";
 import { saveSelectedUser } from "@/lib/session";
-import { starterQuestions } from "@/lib/starters";
 import type { Company, UserItem } from "@/lib/types";
 import {
   CARD,
@@ -90,7 +88,7 @@ export default function OnboardingPage() {
   }
 
   /** The user is saved only here, at the very end. Leaving earlier changes nothing. */
-  function start(question?: string) {
+  function start() {
     if (!company || !person) {
       return;
     }
@@ -100,9 +98,6 @@ export default function OnboardingPage() {
       companyId: company.id,
       companyName: company.name,
     });
-    if (question) {
-      setPendingQuestion(person.id, question);
-    }
     router.push("/search");
   }
 
@@ -310,26 +305,6 @@ export default function OnboardingPage() {
                   </>
                 )}
               </div>
-              {me.state.status === "ready" && (
-                <div className="flex flex-col gap-2.5">
-                  <h2 className="text-xs font-semibold uppercase tracking-widest text-muted">
-                    Try asking
-                  </h2>
-                  <ul className="flex flex-col gap-2.5">
-                    {starterQuestions(me.state.data).map((question) => (
-                      <li key={question}>
-                        <button
-                          type="button"
-                          onClick={() => start(question)}
-                          className={`${OPTION} ${OPTION_IDLE} hover:text-primary`}
-                        >
-                          {question}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
               <div className="flex gap-2.5">
                 <button
                   type="button"
@@ -340,7 +315,7 @@ export default function OnboardingPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => start()}
+                  onClick={start}
                   className={`${PRIMARY_BUTTON} h-12 flex-1 text-base`}
                 >
                   Start searching

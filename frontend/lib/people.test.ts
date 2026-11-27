@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { filterPeople, firstName } from "./people";
+import { filterPeople, firstName, initials } from "./people";
 import type { UserItem } from "./types";
 
 const PEOPLE: UserItem[] = [
@@ -42,5 +42,18 @@ describe("firstName", () => {
     expect(firstName("Daphne Blake")).toBe("Daphne");
     expect(firstName("  Cher ")).toBe("Cher");
     expect(firstName("")).toBe("");
+  });
+});
+
+describe("initials", () => {
+  it("takes the first letter of the first and the last word", () => {
+    expect(initials("Daphne Blake")).toBe("DB");
+    expect(initials("Iris West-Allen")).toBe("IW");
+    expect(initials("ana maria de souza")).toBe("AS");
+  });
+
+  it("handles one word and empty text", () => {
+    expect(initials("Cher")).toBe("C");
+    expect(initials("   ")).toBe("");
   });
 });

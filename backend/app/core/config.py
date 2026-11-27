@@ -82,6 +82,11 @@ class Settings(BaseSettings):
     )
     no_submissions_text: str = "You have no practice submissions yet."
     mixed_note_text: str = "The rest of your query is outside your professional scope."
+    # The reply to a plain greeting such as "Hello". Nothing is searched for it.
+    greeting_text: str = (
+        "Hello! I can answer questions about your assigned training materials "
+        "and your own practice. What would you like to know?"
+    )
 
     # Checks after retrieval and after the answer is written.
     # off = do not run, log = run and record only, block = replace the answer by a refusal.

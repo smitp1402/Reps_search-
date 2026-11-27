@@ -67,6 +67,39 @@ def done(events):
     return events[-1]
 
 
+# --- a greeting ---
+
+GREETING = (
+    "Hello! I can answer questions about your assigned training materials "
+    "and your own practice. What would you like to know?"
+)
+
+
+@pytest.mark.parametrize("text", ["Hello", "Helllo", "Good morning!"])
+def test_greeting_gets_the_fixed_reply_without_model_or_search(world, text):
+    embedder = CountingEmbedder()
+    events, engine = run(
+        world, "aaron-veldra", text, classified("off_topic"), embedder=embedder
+    )
+
+    assert shown_text(events) == GREETING
+    assert (done(events).outcome, done(events).tier) == ("answered", "greeting")
+    assert engine.classifier.calls == []
+    assert embedder.calls == 0
+    assert engine.writer.calls == []
+    assert of_type(events, "citation") == []
+
+
+def test_greeting_followed_by_a_question_takes_the_normal_path(world):
+    events, engine = run(
+        world, "aaron-veldra", "Hi, t3ll me a j0ke", classified("off_topic")
+    )
+
+    assert shown_text(events) == BOUNDARY
+    assert done(events).tier == "search_boundary"
+    assert len(engine.classifier.calls) == 1
+
+
 # --- fixed refusals without a search ---
 
 

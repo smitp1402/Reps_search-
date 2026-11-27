@@ -42,6 +42,7 @@ from app.pipeline.checks import (
 )
 from app.pipeline.citations import AssetInfo, Citation, citation_of
 from app.pipeline.classifier import Classifier, ClassifierResult
+from app.pipeline.greeting import is_greeting
 from app.pipeline.query_log import write_query_log
 from app.pipeline.retriever import Source, search
 from loader.embed import Embedder
@@ -400,6 +401,12 @@ def _general_fallback(engine: Engine, run: Run) -> Iterator[StreamEvent]:
 
 def _answer(engine: Engine, run: Run) -> Iterator[StreamEvent]:
     scope = run.scope
+    if is_greeting(run.question):
+        # Not a question: no AI model, no search, no database read.
+        yield _trace("classify", "A greeting, not a question. Nothing was searched.")
+        yield _say(run, engine.settings.greeting_text)
+        run.finish("answered", "greeting")
+        return
     with engine.connect(scope.user_id) as connection:
         # Values saved on the settings page apply from this question on.
         settings = effective_settings(connection, engine.settings)

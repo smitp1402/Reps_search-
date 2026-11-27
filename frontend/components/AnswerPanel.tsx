@@ -4,6 +4,7 @@ import {
   BookOpenCheck,
   Check,
   CircleSlash,
+  Hand,
   Copy,
   Lightbulb,
   PanelRight,
@@ -50,6 +51,7 @@ const TIER_BADGES: Record<Tier, { label: string; icon: typeof BookOpenCheck }> =
       icon: CircleSlash,
     },
     no_submissions: { label: "No practice submissions", icon: CircleSlash },
+    greeting: { label: "Hello", icon: Hand },
   };
 
 const ICON_BUTTON = `inline-flex size-9 items-center justify-center rounded-lg text-muted transition-colors duration-150 hover:bg-surface-soft hover:text-foreground active:opacity-80 ${FOCUS_RING}`;

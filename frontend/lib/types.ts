@@ -28,7 +28,8 @@ export type Tier =
   | "general_fallback"
   | "search_boundary"
   | "proprietary_guardrail"
-  | "no_submissions";
+  | "no_submissions"
+  | "greeting";
 
 export type DoneEvent = {
   type: "done";
