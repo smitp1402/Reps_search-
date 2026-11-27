@@ -1,0 +1,86 @@
+"""Application settings, read from environment variables and the project's .env file.
+
+Settings are validated once at startup. A missing required value stops the start
+with a clear message instead of failing later on the first request.
+"""
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal, Self
+
+from pydantic import Field, SecretStr, ValidationError, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+MISSING_KEY_MESSAGE = (
+    "OPENAI_API_KEY is missing. Add it to the .env file, "
+    "or set AI_MODE=fake to run without AI."
+)
+
+
+class Settings(BaseSettings):
+    """All configuration in one immutable object."""
+
+    model_config = SettingsConfigDict(
+        env_file=PROJECT_ROOT / ".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        frozen=True,
+    )
+
+    # "live" calls OpenAI and needs a key. "fake" sends a canned answer and needs none;
+    # it is used for the skeleton and for tests.
+    ai_mode: Literal["fake", "live"] = "live"
+    openai_api_key: SecretStr | None = None
+
+    postgres_host: str = "127.0.0.1"
+    postgres_port: int = Field(default=5432, ge=1, le=65535)
+    qdrant_url: str = "http://127.0.0.1:6333"
+
+    # The only browser origin allowed to call the API (CORS).
+    frontend_origin: str = "http://localhost:3000"
+
+    max_query_chars: int = Field(default=500, ge=1, le=5000)
+    fake_token_delay_seconds: float = Field(default=0.05, ge=0, le=2)
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+
+    @model_validator(mode="after")
+    def require_key_in_live_mode(self) -> Self:
+        if self.ai_mode == "live":
+            key = (
+                self.openai_api_key.get_secret_value().strip()
+                if self.openai_api_key
+                else ""
+            )
+            if not key:
+                raise ValueError(MISSING_KEY_MESSAGE)
+        return self
+
+
+class ConfigurationError(Exception):
+    """Settings are missing or wrong. The message lists each problem without any values."""
+
+
+def describe_problems(error: ValidationError) -> str:
+    """One short line per problem: the setting name and what is wrong. Never the value."""
+    lines = []
+    for problem in error.errors(include_input=False, include_url=False):
+        name = ".".join(str(part) for part in problem["loc"]).upper()
+        message = problem["msg"].removeprefix("Value error, ")
+        lines.append(f"{name}: {message}" if name else message)
+    return "\n".join(lines)
+
+
+def load_settings() -> Settings:
+    """Load and validate settings, turning a validation failure into one clear message."""
+    try:
+        return Settings()
+    except ValidationError as error:
+        raise ConfigurationError(describe_problems(error)) from None
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    """Load and validate settings once per process."""
+    return load_settings()

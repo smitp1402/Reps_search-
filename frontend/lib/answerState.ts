@@ -1,0 +1,62 @@
+// State of one answer on screen, and how each stream event changes it.
+// Every update returns a new object; nothing is changed in place.
+
+import type { CitationEvent, StreamEvent, TraceEvent } from "./types";
+
+export type AnswerStatus = "idle" | "waiting" | "streaming" | "done" | "error";
+
+export interface AnswerState {
+  status: AnswerStatus;
+  text: string;
+  citations: CitationEvent[];
+  trace: TraceEvent[];
+  error: string | null;
+}
+
+export type AnswerAction =
+  | { kind: "start" }
+  | { kind: "event"; event: StreamEvent }
+  | { kind: "fail"; message: string }
+  | { kind: "stop" }
+  | { kind: "reset" };
+
+export const INITIAL_ANSWER: AnswerState = {
+  status: "idle",
+  text: "",
+  citations: [],
+  trace: [],
+  error: null,
+};
+
+function applyEvent(state: AnswerState, event: StreamEvent): AnswerState {
+  switch (event.type) {
+    case "token":
+      return { ...state, status: "streaming", text: state.text + event.text };
+    case "citation":
+      return { ...state, citations: [...state.citations, event] };
+    case "trace":
+      return { ...state, trace: [...state.trace, event] };
+    case "error":
+      return { ...state, status: "error", error: event.message };
+    case "done":
+      // An error event may come just before "done"; keep the error state then.
+      return state.status === "error" ? state : { ...state, status: "done" };
+  }
+}
+
+export function answerReducer(state: AnswerState, action: AnswerAction): AnswerState {
+  switch (action.kind) {
+    case "start":
+      return { ...INITIAL_ANSWER, status: "waiting" };
+    case "event":
+      return applyEvent(state, action.event);
+    case "fail":
+      return { ...state, status: "error", error: action.message };
+    case "stop":
+      return state.status === "waiting" || state.status === "streaming"
+        ? { ...state, status: "done" }
+        : state;
+    case "reset":
+      return INITIAL_ANSWER;
+  }
+}

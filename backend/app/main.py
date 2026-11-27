@@ -1,0 +1,48 @@
+"""FastAPI application factory.
+
+Run with: uvicorn app.main:create_app --factory
+"""
+
+import logging
+import sys
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.api.routes import build_router
+from app.config import ConfigurationError, Settings, get_settings
+from app.dependencies_check import DependencyChecker, check_dependencies
+from app.errors import register_error_handlers
+
+ALLOWED_METHODS = ["GET", "POST", "PUT"]
+ALLOWED_HEADERS = ["Content-Type", "X-User-Id"]
+
+CONFIG_ERROR_EXIT_CODE = 1
+
+
+def settings_or_exit() -> Settings:
+    """Stop the start with one clear message when a setting is missing or wrong."""
+    try:
+        return get_settings()
+    except ConfigurationError as error:
+        sys.stderr.write(f"Cannot start: the configuration is not valid.\n{error}\n")
+        raise SystemExit(CONFIG_ERROR_EXIT_CODE) from None
+
+
+def create_app(
+    settings: Settings | None = None,
+    dependency_checker: DependencyChecker = check_dependencies,
+) -> FastAPI:
+    resolved = settings or settings_or_exit()
+    logging.basicConfig(level=resolved.log_level)
+
+    app = FastAPI(title="Reps Knowledge-to-Action Search")
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[resolved.frontend_origin],
+        allow_methods=ALLOWED_METHODS,
+        allow_headers=ALLOWED_HEADERS,
+    )
+    register_error_handlers(app)
+    app.include_router(build_router(resolved, dependency_checker))
+    return app

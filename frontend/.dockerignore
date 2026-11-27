@@ -1,0 +1,10 @@
+node_modules/
+.next/
+out/
+.env
+.env.*
+*.test.ts
+*.test.tsx
+npm-debug.log*
+Dockerfile
+.dockerignore

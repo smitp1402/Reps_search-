@@ -10,6 +10,8 @@ DECISIONS.md
 PROJECT_PLAN.md
 CLAUDE.md
 Reps_Takehome_2026.pdf
+IMPLEMENTATION_LOG.md
+BUILD_MANIFEST.md
 
 # Python
 __pycache__/
@@ -41,3 +43,6 @@ Thumbs.db
 
 # Claude local settings
 .claude/settings.local.json
+
+# Claude tooling
+.claude/

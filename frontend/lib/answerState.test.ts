@@ -1,0 +1,101 @@
+import { describe, expect, it } from "vitest";
+
+import { answerReducer, INITIAL_ANSWER, type AnswerState } from "./answerState";
+import type { StreamEvent } from "./types";
+
+function run(events: StreamEvent[], from: AnswerState = INITIAL_ANSWER): AnswerState {
+  const started = answerReducer(from, { kind: "start" });
+  return events.reduce((state, event) => answerReducer(state, { kind: "event", event }), started);
+}
+
+describe("answerReducer", () => {
+  it("waits after start, with everything empty", () => {
+    const state = answerReducer(INITIAL_ANSWER, { kind: "start" });
+
+    expect(state).toEqual({ ...INITIAL_ANSWER, status: "waiting" });
+  });
+
+  it("adds tokens to the text in order", () => {
+    const state = run([
+      { type: "token", text: "Hello " },
+      { type: "token", text: "world" },
+    ]);
+
+    expect(state.status).toBe("streaming");
+    expect(state.text).toBe("Hello world");
+  });
+
+  it("collects citations and trace steps", () => {
+    const state = run([
+      { type: "trace", step: "mode", detail: "fake" },
+      {
+        type: "citation",
+        index: 1,
+        file_name: "a.pdf",
+        location: "Page 1",
+        kind: "pdf_page",
+        asset_id: null,
+        has_file: false,
+      },
+    ]);
+
+    expect(state.trace).toHaveLength(1);
+    expect(state.citations[0].file_name).toBe("a.pdf");
+  });
+
+  it("is done after the done event", () => {
+    const state = run([
+      { type: "token", text: "x" },
+      { type: "done", outcome: "answered" },
+    ]);
+
+    expect(state.status).toBe("done");
+  });
+
+  it("keeps the error when done follows an error", () => {
+    const state = run([
+      { type: "token", text: "partial" },
+      { type: "error", message: "The answer was interrupted." },
+      { type: "done", outcome: "error" },
+    ]);
+
+    expect(state.status).toBe("error");
+    expect(state.error).toBe("The answer was interrupted.");
+    expect(state.text).toBe("partial");
+  });
+
+  it("clears the previous answer when a new one starts", () => {
+    const previous = run([
+      { type: "token", text: "old answer" },
+      { type: "done", outcome: "answered" },
+    ]);
+
+    const next = answerReducer(previous, { kind: "start" });
+
+    expect(next.text).toBe("");
+    expect(next.citations).toEqual([]);
+  });
+
+  it("returns to the initial state on reset", () => {
+    const state = answerReducer(run([{ type: "token", text: "x" }]), { kind: "reset" });
+
+    expect(state).toEqual(INITIAL_ANSWER);
+  });
+
+  it("does not change the previous state object", () => {
+    const before = answerReducer(INITIAL_ANSWER, { kind: "start" });
+    const snapshot = structuredClone(before);
+
+    answerReducer(before, { kind: "event", event: { type: "token", text: "x" } });
+
+    expect(before).toEqual(snapshot);
+  });
+
+  it("stop ends a running answer but leaves a finished one unchanged", () => {
+    const running = run([{ type: "token", text: "x" }]);
+    const failed = answerReducer(running, { kind: "fail", message: "no" });
+
+    expect(answerReducer(running, { kind: "stop" }).status).toBe("done");
+    expect(answerReducer(failed, { kind: "stop" }).status).toBe("error");
+  });
+});

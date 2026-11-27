@@ -1,0 +1,84 @@
+"""Shared data shapes: API envelope, search request and the events of the answer stream.
+
+The frontend mirrors these in `frontend/lib/types.ts`. Change both together.
+"""
+
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict
+
+
+class FrozenModel(BaseModel):
+    """Base for immutable models."""
+
+    model_config = ConfigDict(frozen=True)
+
+
+class ApiEnvelope[T](FrozenModel):
+    """Every non-stream response has this form."""
+
+    success: bool
+    data: T | None = None
+    error: str | None = None
+
+
+class SearchRequest(FrozenModel):
+    query: str
+
+
+class DependencyStatus(FrozenModel):
+    postgres: Literal["up", "down"]
+    qdrant: Literal["up", "down"]
+
+
+class HealthData(FrozenModel):
+    status: Literal["ok", "degraded"]
+    ai_mode: Literal["fake", "live"]
+    dependencies: DependencyStatus
+
+
+# --- Stream events (one SSE event each) ---
+
+
+class TokenEvent(FrozenModel):
+    """The next piece of answer text."""
+
+    type: Literal["token"] = "token"
+    text: str
+
+
+class CitationEvent(FrozenModel):
+    """One source used by the answer."""
+
+    type: Literal["citation"] = "citation"
+    index: int
+    file_name: str
+    location: str
+    kind: str
+    asset_id: str | None = None
+    has_file: bool = False
+
+
+class TraceEvent(FrozenModel):
+    """One step the engine took, for the collapsible trace panel."""
+
+    type: Literal["trace"] = "trace"
+    step: str
+    detail: str
+
+
+class ErrorEvent(FrozenModel):
+    """A friendly error message. Technical details go to the log only."""
+
+    type: Literal["error"] = "error"
+    message: str
+
+
+class DoneEvent(FrozenModel):
+    """Always the last event of a stream."""
+
+    type: Literal["done"] = "done"
+    outcome: Literal["answered", "refused", "error"]
+
+
+type StreamEvent = TokenEvent | CitationEvent | TraceEvent | ErrorEvent | DoneEvent
