@@ -160,16 +160,20 @@ All of this is configuration (`GROUNDING_THRESHOLD`, `NAME_CHECK_MODE`, `NUMBER_
 
 ## 6. Component choices and rejected alternatives
 
+The brief names PostgreSQL and Qdrant as the databases Reps uses, so both were the starting point. The alternatives below were checked against each product's own documentation on 2026-11-27. At this size (345 pieces, 224 users) none of them would fail on performance; the differences are in access control, local setup and operations.
+
 **PostgreSQL for the tables**
-- Why: the data is relational (users, Plays, assignments, submissions, feedback) and the access decision is a join. Foreign keys and check constraints give a second layer behind the loader's validation. Scores and "my Plays" are answered with plain SQL.
-- Rejected — Oracle: nothing here needs it; it adds licence and setup cost and makes a one-command local start harder.
-- Rejected — SQLite: simplest, but no row-level security and no realistic path to several API processes.
-- Rejected — keeping everything in the vector store's payload: access rules would then live in a system with no constraints or joins.
+- Why: the data is relational (users, Plays, assignments, submissions, feedback) and the access decision is a join. Foreign keys and check constraints give a second layer behind the loader's validation. Row-level security is built in, and this project uses it. Scores and "my Plays" are answered with plain SQL.
+- Rejected — Oracle: it has the features (including row-level security), but the free edition is capped at 2 CPU cores, 2 GB of RAM and 12 GB of user data and receives no patches, and anything beyond that needs a commercial licence. That is a poor fit for a reviewer's one-command local start, and for a stack that already runs PostgreSQL.
+- Rejected — MySQL: no native row-level security; it has to be rebuilt with views, privileges and application logic. That would remove the second lock this design relies on.
+- Rejected — SQLite: simplest to run, but a single file with no user accounts and no row-level security, and no realistic path to several API processes. (Not looked up; from general knowledge.)
 
 **Qdrant for vectors, one collection**
-- Why: filtering happens inside the vector search (not after it), payload indexes exist for every filter field, and the company field is marked as the tenant key. One collection keeps operations simple at this size.
-- Rejected — pgvector: one system less, and a fair choice at 345 pieces. Qdrant was chosen for filter-aware search at larger sizes and for a clean split between "facts" and "search".
-- Rejected — one collection per company: stronger separation, but more to operate, and Play-level and user-level rules would still need payload filters.
+- Why: the filter is applied inside the vector search, not after it. Its documentation recommends exactly this layout for many small tenants: one collection, a tenant field with a payload index marked `is_tenant`, created before the data is loaded. The loader does that. It is open source and runs as one container.
+- Rejected — pgvector (vectors inside PostgreSQL): one system less, and a fair choice at this size. Its documented weakness is filtered search: the filter is applied after the index scan, so a strict filter can return too few results. Version 0.8 added iterative scans to work around this. Since every search here is filtered by company, Play and user, a store that filters during the search is the safer base.
+- Rejected — Pinecone: a managed cloud service with no self-hosted version, so `docker compose up` could not bring up the whole system as the brief asks, and training content would leave the machine. Its tenant model (one namespace per tenant, stored separately) is good, but it separates companies only; Play-level and user-level rules would still need metadata filters.
+- Rejected — Weaviate: open source and runs in Docker, with strong native multi-tenancy (one shard per tenant). The same limit applies: the isolation unit is the tenant, while access here is company and Play and user, so filters are needed in any case. It brings no gain over the store Reps already uses.
+- Rejected — one Qdrant collection per company: stronger separation, but more to operate, and Play-level and user-level rules would still need payload filters. Qdrant's own guidance reserves separate shards or collections for large or uneven tenants.
 
 **Structure-aware, hierarchical chunking**
 - Why: the provided JSON already marks the units — pages, tables, sections, timed segments. Small pieces (one table row, one section, one segment) are matched; their parent (the full page or transcript) is what the writer reads. Citations keep page, table and timestamp.
