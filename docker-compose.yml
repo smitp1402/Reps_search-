@@ -56,6 +56,9 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
+      # Optional limited account for the API (row-level security). Empty = off.
+      APP_DB_USER: ${APP_DB_USER:-}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-}
       QDRANT_URL: http://qdrant:6333
       FRONTEND_ORIGIN: http://localhost:${FRONTEND_PORT:-3000}
       DATA_DIR: /data

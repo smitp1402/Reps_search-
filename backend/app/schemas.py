@@ -35,6 +35,8 @@ class HealthData(FrozenModel):
     status: Literal["ok", "degraded"]
     ai_mode: Literal["fake", "live"]
     dependencies: DependencyStatus
+    # "on" when the API uses its own limited database account.
+    row_level_security: Literal["on", "off"] = "off"
 
 
 # --- Stream events (one SSE event each) ---

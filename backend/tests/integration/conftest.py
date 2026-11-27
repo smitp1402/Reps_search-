@@ -14,6 +14,7 @@ from qdrant_client import QdrantClient
 from app.config import load_settings
 from app.db import connect
 from loader.vector_store import VectorStore
+from tests.services import unreachable
 
 
 @pytest.fixture
@@ -21,7 +22,7 @@ def db() -> Iterator[psycopg.Connection]:
     try:
         connection = connect(load_settings())
     except psycopg.OperationalError as error:
-        pytest.skip(
+        unreachable(
             f"PostgreSQL is not reachable (start it with docker compose): {error}"
         )
 
@@ -44,7 +45,7 @@ def store() -> Iterator[VectorStore]:
     try:
         client.get_collections()
     except Exception as error:  # noqa: BLE001 - any connection problem means "skip"
-        pytest.skip(f"Qdrant is not reachable (start it with docker compose): {error}")
+        unreachable(f"Qdrant is not reachable (start it with docker compose): {error}")
     vector_store = VectorStore(client, f"test_{uuid.uuid4().hex[:12]}")
     try:
         yield vector_store

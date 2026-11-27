@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, X } from "lucide-react";
+import { ArrowLeftRight, Settings, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -37,7 +37,11 @@ export default function SearchPage() {
   if (!user) {
     return (
       <main className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
-        <div className="h-6 w-48 animate-pulse rounded-sm bg-border" role="status" aria-label="Loading" />
+        <div
+          className="h-6 w-48 animate-pulse rounded-sm bg-border"
+          role="status"
+          aria-label="Loading"
+        />
       </main>
     );
   }
@@ -52,28 +56,40 @@ export default function SearchPage() {
           >
             Reps Search
           </Link>
-          <button
-            type="button"
-            onClick={() => setSwitching((open) => !open)}
-            aria-expanded={switching}
-            aria-controls="switch-user"
-            className={BUTTON_CLASS}
-          >
-            {switching ? (
-              <X className="size-4" aria-hidden="true" />
-            ) : (
-              <ArrowLeftRight className="size-4" aria-hidden="true" />
-            )}
-            {switching ? "Cancel" : "Switch user"}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href="/settings" className={BUTTON_CLASS}>
+              <Settings className="size-4" aria-hidden="true" />
+              Settings
+            </Link>
+            <button
+              type="button"
+              onClick={() => setSwitching((open) => !open)}
+              aria-expanded={switching}
+              aria-controls="switch-user"
+              className={BUTTON_CLASS}
+            >
+              {switching ? (
+                <X className="size-4" aria-hidden="true" />
+              ) : (
+                <ArrowLeftRight className="size-4" aria-hidden="true" />
+              )}
+              {switching ? "Cancel" : "Switch user"}
+            </button>
+          </div>
         </div>
         <div>
           <h1 className="text-xl font-semibold">{user.displayName}</h1>
           <p className="text-sm text-muted">{user.companyName}</p>
         </div>
         {switching && (
-          <div id="switch-user" className="rounded-xl border border-border bg-surface p-4">
-            <UserPicker onChange={handlePicked} initialCompanyId={user.companyId} />
+          <div
+            id="switch-user"
+            className="rounded-xl border border-border bg-surface p-4"
+          >
+            <UserPicker
+              onChange={handlePicked}
+              initialCompanyId={user.companyId}
+            />
           </div>
         )}
       </header>

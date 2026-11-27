@@ -1,7 +1,8 @@
 // Split answer text into plain text and citation markers like [1].
 // The page renders markers as small links; everything else stays plain text.
 
-export type AnswerPart = { kind: "text"; text: string } | { kind: "citation"; index: number };
+export type AnswerPart =
+  { kind: "text"; text: string } | { kind: "citation"; index: number };
 
 const MARKER = /\[(\d+)\]/g;
 

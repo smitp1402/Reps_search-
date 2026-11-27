@@ -17,7 +17,9 @@ function shortName(playTitle: string): string {
   return playTitle.split(":")[0].trim();
 }
 
-export function starterQuestions(me: Pick<Me, "plays" | "submissions">): string[] {
+export function starterQuestions(
+  me: Pick<Me, "plays" | "submissions">,
+): string[] {
   const questions: string[] = me.plays
     .slice(0, 2)
     .map((title) => `What are the key selling points of ${shortName(title)}?`);

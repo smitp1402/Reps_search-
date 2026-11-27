@@ -52,7 +52,10 @@ function applyEvent(state: AnswerState, event: StreamEvent): AnswerState {
   }
 }
 
-export function answerReducer(state: AnswerState, action: AnswerAction): AnswerState {
+export function answerReducer(
+  state: AnswerState,
+  action: AnswerAction,
+): AnswerState {
   switch (action.kind) {
     case "start":
       return { ...INITIAL_ANSWER, status: "waiting" };

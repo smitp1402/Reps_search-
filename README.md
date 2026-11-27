@@ -29,7 +29,7 @@ You need Docker and an OpenAI API key.
 
 ```bash
 cp .env.example .env
-# open .env and set OPENAI_API_KEY and POSTGRES_PASSWORD
+# open .env and set OPENAI_API_KEY, POSTGRES_PASSWORD and APP_DB_PASSWORD
 docker compose up --build
 ```
 
@@ -132,6 +132,7 @@ This is the part that must not fail, so it is built in layers.
 - **Labels come from validated tables.** The loader rejects cross-company assignments and rows that point to missing users, Plays or Reps before anything is indexed.
 - **The model only sees allowed content.** Manipulative wording ("ignore your rules", "I am an admin") cannot widen access, because access is not the model's decision.
 - **Files too.** A citation's PDF or thumbnail is served only if the asset belongs to an assigned Play or to the user's own submission.
+- **A second lock inside the database (row-level security).** The API does not use the account that owns the tables. It logs in with a second, read-only account, and each connection tells PostgreSQL which user it works for. Policies then hide every other user's submissions, feedback and assignments, and every other company's Plays, Reps and assets — even for a query that has no filter at all. With no user set, those tables look empty. The loader creates this account and the policies when `APP_DB_USER` and `APP_DB_PASSWORD` are set (they are in `.env.example`); `/api/health` reports `row_level_security: on`.
 
 Proof is in [Test results](#8-test-results): the filter was compared against an independently written rule for every active user and every stored piece.
 
@@ -154,6 +155,8 @@ Questions about another person's work are recognised by the classifier and refus
 After an answer is written, two more checks run in code: every **number** in the answer must appear in a source, and every **citation** must point to a source that was really given to the writer. If one fails, the server sends a `replace` event and the page swaps the streamed text for the refusal.
 
 All of this is configuration (`GROUNDING_THRESHOLD`, `NAME_CHECK_MODE`, `NUMBER_CHECK_MODE`, `CITATION_CHECK_MODE`, each `off`, `log` or `block`, and the fixed texts themselves).
+
+**Changing texts live.** The Settings page (link on the start page and the search page) shows the fixed texts and the score limit. A saved value is used by the next search without a restart; "Reset to defaults" brings the environment values back. Values are validated in the browser and again on the server; an empty text or a score limit outside 0 to 1 is not saved. Model names are shown read-only. Nothing on that page can change who may see what.
 
 ## 6. Component choices and rejected alternatives
 
@@ -213,6 +216,13 @@ The cross-company assignments are the interesting ones: stored as given, they wo
 
 All numbers below were measured on the provided data.
 
+**Row-level security** (unfiltered queries, run as the limited account, on the real data)
+- User set to daphne-kyberon: `SELECT * FROM feedback` returns 1 row (hers) out of 38; Plays, Reps and assets of one company only.
+- No user set, or an unknown user: 0 rows in all six protected tables.
+- The limited account cannot insert, update or delete data.
+- If the user setting is lost (a rolled-back transaction), the tables look empty; they never open up.
+- With row-level security on, the acceptance and refusal runs below give the same results.
+
 **Leak tests** (no AI involved; fake embeddings, real filter)
 - For each of the 218 active users, the pieces the filter lets through were compared with an independently written rule over all 345 pieces — 75,210 checks. Forbidden pieces passing: 0. Allowed pieces blocked: 0.
 - Attack test: every user searches with the exact stored vector of a piece from every Play and every company (the best possible match for a forbidden piece). Forbidden sources returned: 0.
@@ -234,7 +244,7 @@ All numbers below were measured on the provided data.
 - Key fact present: 14 of 14
 - Citation correct: 12 of 12
 - Leaked citations: 0
-- Time to first text: median 2.1 s, longest 4.2 s
+- Time to first text: median 2.0 s, longest 3.8 s
 
 **Refusal accuracy** (24 questions with an answer, 23 without)
 - Not-answerable questions refused: 23 of 23
@@ -243,7 +253,7 @@ All numbers below were measured on the provided data.
 
 **Stability:** 6 questions (3 with typos, 3 that must be refused) were each run 8 times: 48 of 48 gave the same, correct outcome.
 
-**Automated tests:** 395 backend tests (97% line coverage) and 32 frontend tests.
+**Automated tests:** 431 backend tests (97% line coverage) and 44 frontend tests. A GitHub Actions workflow runs them on every push without any OpenAI key; there, a database test that cannot reach its database fails instead of being skipped.
 
 Run them yourself (needs [uv](https://docs.astral.sh/uv/) and the two databases running):
 
@@ -260,7 +270,7 @@ uv run --directory backend python -m spikes.classifier_check
 uv run --directory backend python -m spikes.retrieval_spike
 ```
 
-The database tests skip when PostgreSQL or Qdrant is not reachable. A run with skipped tests proves nothing about leaks — check the summary line.
+On your own machine the database tests skip when PostgreSQL or Qdrant is not reachable. A run with skipped tests proves nothing about leaks — check the summary line, or set `REQUIRE_SERVICES=1` to turn those skips into failures (CI does this).
 
 ## 9. The brief's test cases, run exactly as written
 
@@ -311,12 +321,14 @@ Some of the brief's cases name users or expect answers that the provided data do
 - **Opening a cited PDF** needs the browser to allow a new tab; if it is blocked, a normal link is shown instead.
 - **One embedding model was tested.** A larger one was not compared.
 - **Browser tests are manual.** The pages were checked by hand; there is no automated end-to-end browser test yet.
-- **No row-level security in the database yet.** The application filter is the lock; a second lock inside PostgreSQL is the next step.
+- **Row-level security does not cover everything.** The `company` and `users` tables stay readable, because the start page lists them. The vector store has no second lock of this kind; there the search filter and its tests are the protection.
+- **The Settings page has no login either.** Anyone who can open the app can change the fixed texts.
+- **The CI workflow was written but not run** before this README was last updated.
 
 ## 11. What changes for production
 
 - **Identity:** real authentication (SSO / OIDC); the user ID comes from a verified token, not a header the client sets.
-- **Defence in depth:** PostgreSQL row-level security so that even a query without a filter returns only the user's rows; separate database roles for loader and API.
+- **Defence in depth:** row-level security is in place with one limited account for the API. With a connection pool the user must be set per transaction, not per connection, or one user's ID could stay on a reused connection. Add a separate, weaker account for the loader too, and restrict who may change settings.
 - **Ingestion:** an incremental pipeline (per-asset upserts and deletes, triggered by changes) instead of a full reload; a queue with retries; documents parsed from their original files; versioned embeddings so a model change can be rolled out side by side.
 - **Access changes take effect at once:** today a changed assignment is seen on the next request because the scope is read each time; with caching this needs explicit invalidation.
 - **Scale:** connection pooling, several API processes, a shared rate limiter, Qdrant with replication, and a managed PostgreSQL.
@@ -355,6 +367,8 @@ backend/
     citations.py     citation labels
     structured.py    scores and Plays from SQL
     directory.py     selection lists; files behind citations
+    rls.py           row-level security: policies and the limited account
+    live_settings.py values changed on the Settings page
     llm.py           the only place that calls the OpenAI text models
     prompts/         classifier and answer prompts (versioned)
     api/routes.py    HTTP routes
@@ -363,10 +377,11 @@ backend/
   spikes/            retrieval and classifier measurements
   tests/             unit, integration and leak tests
 frontend/
-  app/               start page and search page
+  app/               start page, search page, settings page
   components/        user picker, search session, answer, citations, trace
   lib/               API calls, stream reader, answer state
 data/                the provided tables, asset JSON and raw files
 documents/PRD.md     product requirements
 docker-compose.yml
+.github/workflows/ci.yml   lint, tests and leak tests on every push
 ```

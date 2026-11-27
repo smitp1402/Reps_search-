@@ -34,6 +34,15 @@ class TooManyRequestsError(Exception):
     """The user sent too many searches in a short time."""
 
 
+def describe_validation(error: RequestValidationError) -> str:
+    """One short line per wrong field: its name and what is wrong. Never the value."""
+    problems = []
+    for problem in error.errors():
+        name = str(problem["loc"][-1]) if problem["loc"] else "request"
+        problems.append(f"{name}: {problem['msg']}")
+    return "Not saved. " + "; ".join(problems) + "."
+
+
 def envelope_response(status_code: int, message: str) -> JSONResponse:
     body = ApiEnvelope[None](success=False, data=None, error=message)
     return JSONResponse(status_code=status_code, content=body.model_dump())
@@ -64,8 +73,10 @@ def register_error_handlers(app: FastAPI) -> None:
     async def handle_validation(
         _request: Request, error: RequestValidationError
     ) -> JSONResponse:
-        logger.info("Rejected request: %s", error.errors())
-        return envelope_response(422, INVALID_REQUEST_MESSAGE)
+        logger.info("Rejected request: %s", describe_validation(error))
+        if _request.url.path.endswith("/search"):
+            return envelope_response(422, INVALID_REQUEST_MESSAGE)
+        return envelope_response(422, describe_validation(error))
 
     @app.exception_handler(Exception)
     async def handle_unexpected(_request: Request, error: Exception) -> JSONResponse:

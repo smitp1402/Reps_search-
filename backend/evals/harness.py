@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from app.access import Scope, load_scope
+from app.db import connect
 from app.router import Engine, answer_events
 from app.schemas import CitationEvent
 
@@ -33,11 +34,15 @@ class _Capture(logging.Handler):
 
 
 def scope_of(engine: Engine, username: str) -> Scope | None:
+    """Find the user by name, then load the scope the way the API does: as that user."""
     with engine.connect() as connection:
         row = connection.execute(
             "SELECT id FROM users WHERE username = %s", [username]
         ).fetchone()
-        return load_scope(connection, row[0]) if row else None
+    if row is None:
+        return None
+    with engine.connect(row[0]) as connection:
+        return load_scope(connection, row[0])
 
 
 def ask(engine: Engine, scope: Scope, question: str) -> Outcome:
@@ -104,7 +109,9 @@ OWN_FEEDBACK_TITLES = """
 def leaked_citations(engine: Engine, scope: Scope, outcome: Outcome) -> list[str]:
     """Citations that point to something this user may not see. Must be empty."""
     leaks = []
-    with engine.connect() as connection:
+    # The owner connection on purpose: this check must not depend on the same
+    # row-level security rules that it helps to verify.
+    with connect(engine.settings) as connection:
         own_titles = {
             row[0] for row in connection.execute(OWN_FEEDBACK_TITLES, [scope.user_id])
         }

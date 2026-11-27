@@ -6,7 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Header
 from fastapi.responses import FileResponse, StreamingResponse
 
-from app import directory
+from app import directory, live_settings
 from app.access import Scope, load_scope
 from app.config import Settings
 from app.dependencies_check import DependencyChecker
@@ -51,8 +51,9 @@ def build_router(
         """The only place a user ID enters the system. Everything else gets a Scope."""
         if not x_user_id or not x_user_id.strip():
             raise AccessError(401, MISSING_USER_MESSAGE)
-        with engine.connect() as connection:
-            scope = load_scope(connection, x_user_id.strip())
+        user_id = x_user_id.strip()
+        with engine.connect(user_id) as connection:
+            scope = load_scope(connection, user_id)
         if scope is None:
             raise AccessError(403, UNKNOWN_USER_MESSAGE)
         return scope
@@ -67,6 +68,7 @@ def build_router(
             status="ok" if all_up else "degraded",
             ai_mode=settings.ai_mode,
             dependencies=dependencies,
+            row_level_security="on" if settings.uses_app_role else "off",
         )
         return ApiEnvelope[HealthData](success=True, data=data)
 
@@ -84,14 +86,14 @@ def build_router(
 
     @router.get("/me")
     def me(scope: current) -> ApiEnvelope[directory.MeData]:
-        with engine.connect() as connection:
+        with engine.connect(scope.user_id) as connection:
             return ApiEnvelope(success=True, data=directory.load_me(connection, scope))
 
     @router.get("/assets/{asset_id}/file")
     def asset_file(
         asset_id: str, scope: current, thumbnail: bool = False
     ) -> FileResponse:
-        with engine.connect() as connection:
+        with engine.connect(scope.user_id) as connection:
             found = directory.find_asset_file(
                 connection, scope, asset_id, settings.data_dir, thumbnail
             )
@@ -102,6 +104,33 @@ def build_router(
             filename=found.download_name,
             content_disposition_type="inline",
         )
+
+    @router.get("/settings")
+    def read_settings() -> ApiEnvelope[live_settings.SettingsView]:
+        with engine.connect() as connection:
+            return ApiEnvelope(
+                success=True, data=live_settings.view(connection, settings)
+            )
+
+    @router.put("/settings")
+    def save_settings(
+        values: live_settings.LiveSettings,
+    ) -> ApiEnvelope[live_settings.SettingsView]:
+        with engine.connect() as connection:
+            live_settings.save(connection, values)
+            connection.commit()
+            return ApiEnvelope(
+                success=True, data=live_settings.view(connection, settings)
+            )
+
+    @router.post("/settings/reset")
+    def reset_settings() -> ApiEnvelope[live_settings.SettingsView]:
+        with engine.connect() as connection:
+            live_settings.reset(connection)
+            connection.commit()
+            return ApiEnvelope(
+                success=True, data=live_settings.view(connection, settings)
+            )
 
     @router.post("/search")
     def search(body: SearchRequest, scope: current) -> StreamingResponse:

@@ -16,8 +16,9 @@ import psycopg
 from qdrant_client import QdrantClient
 from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
 
-from app.config import ConfigurationError, load_settings
+from app.config import ConfigurationError, Settings, load_settings
 from app.db import connect
+from app.rls import apply_rls, ensure_app_role
 from loader.embed import make_embedder
 from loader.files import TableFileError
 from loader.load import run_load
@@ -43,6 +44,22 @@ def parse_arguments(argv: Sequence[str] | None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+def secure_database(connection: psycopg.Connection, settings: Settings) -> bool:
+    """Create the API's limited account and switch row-level security on.
+
+    Runs on every start, also when the data load itself is skipped, so a password
+    changed in the settings takes effect. Returns False when no app account is set.
+    """
+    if not settings.uses_app_role:
+        return False
+    ensure_app_role(
+        connection, settings.app_db_user, settings.app_db_password.get_secret_value()
+    )
+    apply_rls(connection, settings.app_db_user)
+    connection.commit()
+    return True
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     arguments = parse_arguments(argv)
     logging.basicConfig(level=logging.INFO, format="%(name)s %(levelname)s %(message)s")
@@ -61,6 +78,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 vector_store=vector_store,
                 embedder=make_embedder(settings),
             )
+            secured = secure_database(connection, settings)
     except ConfigurationError as error:
         logger.error("Cannot load: the configuration is not valid.\n%s", error)
         return EXIT_FAILED
@@ -78,6 +96,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         logger.debug("Service error detail", exc_info=error)
         return EXIT_FAILED
 
+    logger.info(
+        "Row-level security: %s.",
+        "on, the API uses its own limited account"
+        if secured
+        else "off (set APP_DB_USER and APP_DB_PASSWORD to switch it on)",
+    )
     if result.status == "skipped":
         logger.info("Input files did not change since the last load. Nothing to do.")
     else:

@@ -30,12 +30,20 @@ const FIELD_CLASS =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary " +
   "disabled:cursor-not-allowed disabled:opacity-50";
 
-export function UserPicker({ onChange, initialCompanyId = "" }: UserPickerProps) {
+export function UserPicker({
+  onChange,
+  initialCompanyId = "",
+}: UserPickerProps) {
   const companyFieldId = useId();
   const userFieldId = useId();
-  const [companies, setCompanies] = useState<Loadable<Company>>({ status: "loading" });
+  const [companies, setCompanies] = useState<Loadable<Company>>({
+    status: "loading",
+  });
   const [companyId, setCompanyId] = useState(initialCompanyId);
-  const [users, setUsers] = useState<Loadable<UserItem>>({ status: "ready", items: [] });
+  const [users, setUsers] = useState<Loadable<UserItem>>({
+    status: "ready",
+    items: [],
+  });
   const [userId, setUserId] = useState("");
   const [attempt, setAttempt] = useState(0);
 
@@ -69,15 +77,22 @@ export function UserPicker({ onChange, initialCompanyId = "" }: UserPickerProps)
   function handleCompany(nextCompanyId: string) {
     setCompanyId(nextCompanyId);
     setUserId("");
-    setUsers(nextCompanyId ? { status: "loading" } : { status: "ready", items: [] });
+    setUsers(
+      nextCompanyId ? { status: "loading" } : { status: "ready", items: [] },
+    );
     onChange(null);
   }
 
   function handleUser(nextUserId: string) {
     setUserId(nextUserId);
     const company =
-      companies.status === "ready" ? companies.items.find((item) => item.id === companyId) : null;
-    const user = users.status === "ready" ? users.items.find((item) => item.id === nextUserId) : null;
+      companies.status === "ready"
+        ? companies.items.find((item) => item.id === companyId)
+        : null;
+    const user =
+      users.status === "ready"
+        ? users.items.find((item) => item.id === nextUserId)
+        : null;
     onChange(
       company && user
         ? {
@@ -99,9 +114,14 @@ export function UserPicker({ onChange, initialCompanyId = "" }: UserPickerProps)
   }
 
   const error =
-    companies.status === "error" ? companies.message : users.status === "error" ? users.message : null;
+    companies.status === "error"
+      ? companies.message
+      : users.status === "error"
+        ? users.message
+        : null;
   const userItems = users.status === "ready" ? users.items : [];
-  const noUsers = Boolean(companyId) && users.status === "ready" && userItems.length === 0;
+  const noUsers =
+    Boolean(companyId) && users.status === "ready" && userItems.length === 0;
 
   return (
     <div className="flex flex-col gap-4">
@@ -111,7 +131,10 @@ export function UserPicker({ onChange, initialCompanyId = "" }: UserPickerProps)
             Company
           </label>
           {companies.status === "loading" ? (
-            <div className="h-11 animate-pulse rounded-lg bg-border" aria-hidden="true" />
+            <div
+              className="h-11 animate-pulse rounded-lg bg-border"
+              aria-hidden="true"
+            />
           ) : (
             <select
               id={companyFieldId}
@@ -136,7 +159,10 @@ export function UserPicker({ onChange, initialCompanyId = "" }: UserPickerProps)
             User
           </label>
           {users.status === "loading" ? (
-            <div className="h-11 animate-pulse rounded-lg bg-border" aria-hidden="true" />
+            <div
+              className="h-11 animate-pulse rounded-lg bg-border"
+              aria-hidden="true"
+            />
           ) : (
             <select
               id={userFieldId}
@@ -145,7 +171,9 @@ export function UserPicker({ onChange, initialCompanyId = "" }: UserPickerProps)
               disabled={!companyId || users.status !== "ready" || noUsers}
               onChange={(event) => handleUser(event.target.value)}
             >
-              <option value="">{companyId ? "Choose a user" : "Choose a company first"}</option>
+              <option value="">
+                {companyId ? "Choose a user" : "Choose a company first"}
+              </option>
               {userItems.map((user) => (
                 <option key={user.id} value={user.id}>
                   {user.display_name} ({user.username})
@@ -156,9 +184,14 @@ export function UserPicker({ onChange, initialCompanyId = "" }: UserPickerProps)
         </div>
       </div>
 
-      {noUsers && <p className="text-sm text-muted">This company has no active users.</p>}
+      {noUsers && (
+        <p className="text-sm text-muted">This company has no active users.</p>
+      )}
       {error && (
-        <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-danger">
+        <div
+          role="alert"
+          className="flex flex-wrap items-center gap-3 text-sm text-danger"
+        >
           <span>{error}</span>
           <button
             type="button"

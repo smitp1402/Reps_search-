@@ -3,9 +3,15 @@ import { describe, expect, it } from "vitest";
 import { answerReducer, INITIAL_ANSWER, type AnswerState } from "./answerState";
 import type { StreamEvent } from "./types";
 
-function run(events: StreamEvent[], from: AnswerState = INITIAL_ANSWER): AnswerState {
+function run(
+  events: StreamEvent[],
+  from: AnswerState = INITIAL_ANSWER,
+): AnswerState {
   const started = answerReducer(from, { kind: "start" });
-  return events.reduce((state, event) => answerReducer(state, { kind: "event", event }), started);
+  return events.reduce(
+    (state, event) => answerReducer(state, { kind: "event", event }),
+    started,
+  );
 }
 
 describe("answerReducer", () => {
@@ -79,7 +85,9 @@ describe("answerReducer", () => {
   });
 
   it("returns to the initial state on reset", () => {
-    const state = answerReducer(run([{ type: "token", text: "x" }]), { kind: "reset" });
+    const state = answerReducer(run([{ type: "token", text: "x" }]), {
+      kind: "reset",
+    });
 
     expect(state).toEqual(INITIAL_ANSWER);
   });
@@ -88,7 +96,10 @@ describe("answerReducer", () => {
     const before = answerReducer(INITIAL_ANSWER, { kind: "start" });
     const snapshot = structuredClone(before);
 
-    answerReducer(before, { kind: "event", event: { type: "token", text: "x" } });
+    answerReducer(before, {
+      kind: "event",
+      event: { type: "token", text: "x" },
+    });
 
     expect(before).toEqual(snapshot);
   });

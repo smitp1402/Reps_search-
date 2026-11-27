@@ -30,7 +30,15 @@ const KIND_ICONS: Record<string, typeof FileText> = {
 };
 
 /** The provided preview picture of a video or image. Loaded with the user's header. */
-function Thumbnail({ assetId, userId, label }: { assetId: string; userId: string; label: string }) {
+function Thumbnail({
+  assetId,
+  userId,
+  label,
+}: {
+  assetId: string;
+  userId: string;
+  label: string;
+}) {
   const [url, setUrl] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -59,7 +67,12 @@ function Thumbnail({ assetId, userId, label }: { assetId: string; userId: string
     return null;
   }
   if (!url) {
-    return <div className="h-16 w-28 shrink-0 animate-pulse rounded-sm bg-border" aria-hidden="true" />;
+    return (
+      <div
+        className="h-16 w-28 shrink-0 animate-pulse rounded-sm bg-border"
+        aria-hidden="true"
+      />
+    );
   }
   return (
     // A blob URL made in the browser: the Next.js image optimizer cannot load it.
@@ -72,7 +85,13 @@ function Thumbnail({ assetId, userId, label }: { assetId: string; userId: string
   );
 }
 
-function Citation({ citation, userId }: { citation: CitationEvent; userId: string }) {
+function Citation({
+  citation,
+  userId,
+}: {
+  citation: CitationEvent;
+  userId: string;
+}) {
   const [opening, setOpening] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Set when the browser blocked the new tab: the user then gets a normal link.
@@ -112,7 +131,11 @@ function Citation({ citation, userId }: { citation: CitationEvent; userId: strin
         {citation.index}
       </span>
       {assetId && citation.has_thumbnail && (
-        <Thumbnail assetId={assetId} userId={userId} label={citation.file_name} />
+        <Thumbnail
+          assetId={assetId}
+          userId={userId}
+          label={citation.file_name}
+        />
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <p className="flex items-center gap-1.5 text-sm font-medium">
@@ -159,13 +182,19 @@ function Citation({ citation, userId }: { citation: CitationEvent; userId: strin
 }
 
 export function CitationList({ citations, userId }: CitationListProps) {
-  const ordered = [...citations].sort((first, second) => first.index - second.index);
+  const ordered = [...citations].sort(
+    (first, second) => first.index - second.index,
+  );
   return (
     <div className="flex flex-col gap-2">
       <h2 className="text-sm font-semibold">Sources</h2>
       <ul className="flex flex-col gap-2">
         {ordered.map((citation) => (
-          <Citation key={`${citation.index}-${citation.label}`} citation={citation} userId={userId} />
+          <Citation
+            key={`${citation.index}-${citation.label}`}
+            citation={citation}
+            userId={userId}
+          />
         ))}
       </ul>
     </div>

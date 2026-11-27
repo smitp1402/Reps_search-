@@ -53,7 +53,11 @@ export function SearchSession({ user }: SearchSessionProps) {
     controllerRef.current = controller;
     dispatch({ kind: "start" });
     try {
-      for await (const event of streamSearch(text, user.id, controller.signal)) {
+      for await (const event of streamSearch(
+        text,
+        user.id,
+        controller.signal,
+      )) {
         dispatch({ kind: "event", event });
       }
       // A stream that ends without "done" (connection lost) must not stay "busy".
@@ -121,7 +125,9 @@ export function SearchSession({ user }: SearchSessionProps) {
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Ask about your training content or your practice"
             aria-invalid={inputError !== null}
-            aria-describedby={inputError ? "query-error" : scopeLine ? "query-scope" : undefined}
+            aria-describedby={
+              inputError ? "query-error" : scopeLine ? "query-scope" : undefined
+            }
             className="h-11 min-w-0 flex-1 rounded-lg border border-border bg-surface px-3 text-base transition-colors duration-150 placeholder:text-muted hover:border-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-[invalid=true]:border-danger"
           />
           {isBusy ? (

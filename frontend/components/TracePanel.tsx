@@ -31,8 +31,13 @@ export function TracePanel({ trace }: TracePanelProps) {
       </summary>
       <ol className="mt-3 flex flex-col gap-2">
         {trace.map((step, position) => (
-          <li key={position} className="grid gap-x-3 text-sm sm:grid-cols-[7.5rem_1fr]">
-            <span className="font-medium">{STEP_NAMES[step.step] ?? step.step}</span>
+          <li
+            key={position}
+            className="grid gap-x-3 text-sm sm:grid-cols-[7.5rem_1fr]"
+          >
+            <span className="font-medium">
+              {STEP_NAMES[step.step] ?? step.step}
+            </span>
             <span className="text-muted">{step.detail}</span>
           </li>
         ))}

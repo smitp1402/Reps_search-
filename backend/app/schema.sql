@@ -91,6 +91,13 @@ CREATE TABLE IF NOT EXISTS load_run (
     report            jsonb
 );
 
+-- Values changed on the settings page. They override the environment defaults.
+CREATE TABLE IF NOT EXISTS app_settings (
+    name       text PRIMARY KEY,
+    value      text NOT NULL,
+    updated_at timestamptz NOT NULL DEFAULT now()
+);
+
 -- Indexes for the lookups that decide what a user may see.
 CREATE INDEX IF NOT EXISTS users_company_idx ON users (company_id);
 CREATE INDEX IF NOT EXISTS play_assignment_user_idx ON play_assignment (user_id);

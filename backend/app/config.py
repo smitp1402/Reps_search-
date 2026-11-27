@@ -39,6 +39,11 @@ class Settings(BaseSettings):
     postgres_user: str = "reps"
     postgres_password: SecretStr | None = None
     postgres_db: str = "reps"
+    # Optional second database account for the API. It can only read, and row-level
+    # security applies to it. When both values are set, the loader creates the account
+    # and the API uses it. When they are empty, the API uses the owner account.
+    app_db_user: str | None = None
+    app_db_password: SecretStr | None = None
     qdrant_url: str = "http://127.0.0.1:6333"
     qdrant_collection: str = "pieces"
 
@@ -101,6 +106,16 @@ class Settings(BaseSettings):
             if not key:
                 raise ValueError(MISSING_KEY_MESSAGE)
         return self
+
+    @property
+    def uses_app_role(self) -> bool:
+        """True when the API has its own limited database account."""
+        return bool(
+            self.app_db_user
+            and self.app_db_user.strip()
+            and self.app_db_password
+            and self.app_db_password.get_secret_value().strip()
+        )
 
 
 class ConfigurationError(Exception):

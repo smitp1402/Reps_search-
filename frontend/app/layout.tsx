@@ -4,7 +4,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Reps Search",
-  description: "Search your assigned training content and your own practice history.",
+  description:
+    "Search your assigned training content and your own practice history.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

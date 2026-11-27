@@ -20,6 +20,7 @@ from app.db import connect
 from loader.embed import FakeEmbedder
 from loader.load import run_load
 from loader.vector_store import VectorStore
+from tests.services import unreachable
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 DIMENSIONS = 64
@@ -59,7 +60,7 @@ def world() -> Iterator[World]:
     try:
         connection = connect(settings)
     except psycopg.OperationalError as error:
-        pytest.skip(
+        unreachable(
             f"PostgreSQL is not reachable (start it with docker compose): {error}"
         )
     client = QdrantClient(url=settings.qdrant_url, timeout=30)
@@ -67,7 +68,7 @@ def world() -> Iterator[World]:
         client.get_collections()
     except Exception as error:  # noqa: BLE001 - any connection problem means "skip"
         connection.close()
-        pytest.skip(f"Qdrant is not reachable (start it with docker compose): {error}")
+        unreachable(f"Qdrant is not reachable (start it with docker compose): {error}")
 
     name = f"leak_{uuid.uuid4().hex[:12]}"
     connection.execute(f'CREATE SCHEMA "{name}"')

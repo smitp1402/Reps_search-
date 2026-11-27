@@ -71,7 +71,9 @@ export async function* readSseEvents(
       if (done) {
         break;
       }
-      const parsed = parseSseBuffer(pending + decoder.decode(value, { stream: true }));
+      const parsed = parseSseBuffer(
+        pending + decoder.decode(value, { stream: true }),
+      );
       pending = parsed.rest;
       yield* parsed.events;
     }

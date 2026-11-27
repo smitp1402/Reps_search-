@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { parseSelectedUser } from "./session";
 
-const USER = { id: "u1", displayName: "Daphne Blake", companyId: "c1", companyName: "Kyberon" };
+const USER = {
+  id: "u1",
+  displayName: "Daphne Blake",
+  companyId: "c1",
+  companyName: "Kyberon",
+};
 
 describe("parseSelectedUser", () => {
   it("reads a stored user", () => {

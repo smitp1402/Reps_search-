@@ -4,7 +4,9 @@ import { splitAnswer } from "./answerParts";
 
 describe("splitAnswer", () => {
   it("returns plain text as one part", () => {
-    expect(splitAnswer("No sources here.")).toEqual([{ kind: "text", text: "No sources here." }]);
+    expect(splitAnswer("No sources here.")).toEqual([
+      { kind: "text", text: "No sources here." },
+    ]);
   });
 
   it("splits out citation markers in order", () => {

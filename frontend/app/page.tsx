@@ -1,6 +1,13 @@
 "use client";
 
-import { ArrowRight, FileText, Lock, MessageSquareText } from "lucide-react";
+import {
+  ArrowRight,
+  FileText,
+  Lock,
+  MessageSquareText,
+  Settings,
+} from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -39,19 +46,33 @@ export default function LandingPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-col gap-10 px-4 py-10 sm:px-6 sm:py-16">
-      <header className="flex max-w-2xl flex-col gap-3">
-        <p className="text-sm font-medium text-primary">Reps Search</p>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          Ask a question. Get an answer from your own materials, with the source.
+      <header className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm font-medium text-primary">Reps Search</p>
+          <Link
+            href="/settings"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-medium transition-colors duration-150 hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            <Settings className="size-4" aria-hidden="true" />
+            Settings
+          </Link>
+        </div>
+        <h1 className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
+          Ask a question. Get an answer from your own materials, with the
+          source.
         </h1>
-        <p className="text-base text-muted">
-          Every answer comes from content you are allowed to see and shows where it was found.
+        <p className="max-w-2xl text-base text-muted">
+          Every answer comes from content you are allowed to see and shows where
+          it was found.
         </p>
       </header>
 
       <ul className="grid gap-4 sm:grid-cols-3">
         {POINTS.map(({ icon: Icon, title, text }) => (
-          <li key={title} className="flex flex-col gap-2 border-l-2 border-border pl-4">
+          <li
+            key={title}
+            className="flex flex-col gap-2 border-l-2 border-border pl-4"
+          >
             <Icon className="size-5 text-primary" aria-hidden="true" />
             <p className="text-sm font-medium">{title}</p>
             <p className="text-sm text-muted">{text}</p>
@@ -68,7 +89,8 @@ export default function LandingPage() {
             Who is searching?
           </h2>
           <p className="text-sm text-muted">
-            This demo has no login. Choosing a user decides what the search may see.
+            This demo has no login. Choosing a user decides what the search may
+            see.
           </p>
         </div>
         <UserPicker onChange={setUser} />

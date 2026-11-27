@@ -11,9 +11,9 @@ The AI never decides what the user may see, and never writes a guardrail text.
 
 import logging
 import time
-from collections.abc import Callable, Iterable, Iterator
-from dataclasses import dataclass, field
-from typing import Any
+from collections.abc import Iterable, Iterator
+from dataclasses import dataclass, field, replace
+from typing import Any, Protocol
 
 import psycopg
 from qdrant_client import QdrantClient
@@ -30,6 +30,7 @@ from app.checks import (
 from app.citations import AssetInfo, Citation, citation_of
 from app.classifier import Classifier, ClassifierResult
 from app.config import Settings
+from app.live_settings import effective_settings
 from app.prompts import answer_v1, classifier_v1
 from app.query_log import write_query_log
 from app.retriever import Source, search
@@ -51,12 +52,18 @@ FAILURE_MESSAGE = "The search could not be completed. Please try again in a mome
 PARAGRAPH = "\n\n"
 
 
+class Connect(Protocol):
+    """Opens a database connection, on behalf of one user when an ID is given."""
+
+    def __call__(self, user_id: str | None = None) -> psycopg.Connection: ...
+
+
 @dataclass(frozen=True, slots=True)
 class Engine:
     """Everything the pipeline needs. Tests pass in fakes."""
 
     settings: Settings
-    connect: Callable[[], psycopg.Connection]
+    connect: Connect
     qdrant: QdrantClient
     embedder: Embedder
     classifier: Classifier
@@ -392,8 +399,11 @@ def _general_fallback(engine: Engine, run: Run) -> Iterator[StreamEvent]:
 
 
 def _answer(engine: Engine, run: Run) -> Iterator[StreamEvent]:
-    settings, scope = engine.settings, run.scope
-    with engine.connect() as connection:
+    scope = run.scope
+    with engine.connect(scope.user_id) as connection:
+        # Values saved on the settings page apply from this question on.
+        settings = effective_settings(connection, engine.settings)
+        engine = replace(engine, settings=settings)
         profile = load_profile(connection, scope)
         classified = engine.classifier.classify(
             run.question, profile.known_terms, profile.display_name

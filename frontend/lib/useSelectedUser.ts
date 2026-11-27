@@ -26,7 +26,9 @@ export function useSelectedUser(): SelectedUserState {
   );
   return useMemo(
     () =>
-      raw === NOT_READY ? { ready: false, user: null } : { ready: true, user: parseSelectedUser(raw) },
+      raw === NOT_READY
+        ? { ready: false, user: null }
+        : { ready: true, user: parseSelectedUser(raw) },
     [raw],
   );
 }

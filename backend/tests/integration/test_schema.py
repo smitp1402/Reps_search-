@@ -16,6 +16,7 @@ EXPECTED_TABLES = {
     "submission",
     "feedback",
     "load_run",
+    "app_settings",
 }
 
 NOW = "2024-01-01T00:00:00Z"

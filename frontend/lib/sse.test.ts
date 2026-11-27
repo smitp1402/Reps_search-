@@ -18,7 +18,9 @@ function streamOf(chunks: string[]): ReadableStream<Uint8Array> {
 
 describe("parseSseBuffer", () => {
   it("reads one complete event", () => {
-    const result = parseSseBuffer(sse("token", { type: "token", text: "Hello " }));
+    const result = parseSseBuffer(
+      sse("token", { type: "token", text: "Hello " }),
+    );
 
     expect(result.events).toEqual([{ type: "token", text: "Hello " }]);
     expect(result.rest).toBe("");
@@ -49,9 +51,13 @@ describe("parseSseBuffer", () => {
   });
 
   it("skips data that is not valid JSON", () => {
-    const text = "event: token\ndata: {not json\n\n" + sse("token", { type: "token", text: "ok" });
+    const text =
+      "event: token\ndata: {not json\n\n" +
+      sse("token", { type: "token", text: "ok" });
 
-    expect(parseSseBuffer(text).events).toEqual([{ type: "token", text: "ok" }]);
+    expect(parseSseBuffer(text).events).toEqual([
+      { type: "token", text: "ok" },
+    ]);
   });
 
   it("skips events with an unknown type", () => {
@@ -63,7 +69,9 @@ describe("parseSseBuffer", () => {
   it("keeps newlines that are inside the text", () => {
     const text = sse("token", { type: "token", text: "one\ntwo" });
 
-    expect(parseSseBuffer(text).events).toEqual([{ type: "token", text: "one\ntwo" }]);
+    expect(parseSseBuffer(text).events).toEqual([
+      { type: "token", text: "one\ntwo" },
+    ]);
   });
 });
 
@@ -88,7 +96,9 @@ describe("readSseEvents", () => {
   });
 
   it("handles characters that are split across chunks", async () => {
-    const bytes = new TextEncoder().encode(sse("token", { type: "token", text: "21.8°C" }));
+    const bytes = new TextEncoder().encode(
+      sse("token", { type: "token", text: "21.8°C" }),
+    );
     const cut = bytes.findIndex((byte) => byte === 0xc2) + 1; // inside the "°" character
     const stream = new ReadableStream<Uint8Array>({
       start(controller) {

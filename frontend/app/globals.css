@@ -36,8 +36,9 @@
   --color-danger: var(--danger);
 
   /* System fonts: nothing is downloaded when the app is built. */
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
-    sans-serif;
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
 
   /* One radius scale: 4 / 8 / 12 px. */
   --radius-sm: 4px;

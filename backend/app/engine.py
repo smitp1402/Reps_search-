@@ -3,7 +3,7 @@
 from qdrant_client import QdrantClient
 
 from app.config import Settings
-from app.db import connect
+from app.db import connect_app
 from app.llm import make_classifier, make_writer
 from app.router import Engine
 from loader.embed import make_embedder
@@ -15,7 +15,7 @@ def build_engine(settings: Settings) -> Engine:
     """Nothing here opens a connection yet; that happens on the first use."""
     return Engine(
         settings=settings,
-        connect=lambda: connect(settings),
+        connect=lambda user_id=None: connect_app(settings, user_id),
         qdrant=QdrantClient(url=settings.qdrant_url, timeout=QDRANT_TIMEOUT_SECONDS),
         embedder=make_embedder(settings),
         classifier=make_classifier(settings),

@@ -89,7 +89,7 @@ def make_engine(
         qdrant_collection=world.collection, **setting_overrides
     )
 
-    def open_connection():
+    def open_connection(user_id=None):
         connection = connect(settings)
         connection.execute(f'SET search_path TO "{world.collection}"')
         connection.commit()
