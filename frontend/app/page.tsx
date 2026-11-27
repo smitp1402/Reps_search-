@@ -1,111 +1,241 @@
-"use client";
-
 import {
-  ArrowRight,
-  FileText,
+  BookOpen,
+  DatabaseZap,
+  FileCheck2,
   Lock,
-  MessageSquareText,
-  Settings,
+  Mic,
+  Play,
+  ShieldCheck,
+  TextQuote,
 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
 
-import { UserPicker } from "@/components/UserPicker";
-import { saveSelectedUser, type SelectedUser } from "@/lib/session";
+import { Logo } from "@/components/Logo";
+import { OrbGlow } from "@/components/Orb";
+import { ProductPreview } from "@/components/ProductPreview";
+import { StartLink } from "@/components/StartLink";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { CARD, FOCUS_RING, INK_BUTTON } from "@/lib/ui";
 
-const POINTS = [
+const NAV_LINK = `rounded-sm text-sm font-medium text-muted transition-colors duration-150 hover:text-foreground ${FOCUS_RING}`;
+
+const SECTIONS = [
+  { href: "#how-it-works", label: "How it works" },
+  { href: "#what-it-searches", label: "What it searches" },
+  { href: "#safety", label: "Safety" },
+] as const;
+
+const SEARCHES = [
   {
-    icon: FileText,
-    title: "Your assigned training content",
+    icon: BookOpen,
+    title: "Your assigned training",
     text: "Documents, videos and images of the Plays assigned to you.",
   },
   {
-    icon: MessageSquareText,
-    title: "Your own practice history",
+    icon: Mic,
+    title: "Your own practice",
     text: "What you said in your pitches, your scores and your coach's feedback.",
   },
   {
     icon: Lock,
     title: "Nothing else",
-    text: "No other company, no unassigned Play, no colleague's submissions.",
+    text: "No other company, no unassigned content, no colleague's work.",
+  },
+] as const;
+
+const STEPS = [
+  {
+    title: "Ask",
+    text: "Type a question in your own words. Typos are fine.",
+  },
+  {
+    title: "Search",
+    text: "Only your allowed content is searched. Access is checked on every question.",
+  },
+  {
+    title: "Answer",
+    text: "A short answer with its source — or an honest “not found”. It does not guess.",
+  },
+] as const;
+
+const SAFETY = [
+  {
+    icon: DatabaseZap,
+    title: "Access is decided by the database",
+    text: "Who you are comes from the system, never from the question or from the AI model.",
+  },
+  {
+    icon: TextQuote,
+    title: "Refusals use fixed words",
+    text: "Out-of-scope questions and missing facts get one fixed sentence. Nothing is made up.",
+  },
+  {
+    icon: FileCheck2,
+    title: "Numbers and sources are checked",
+    text: "A number that is not in the source, or a source that was not found, blocks the answer.",
   },
 ] as const;
 
 export default function LandingPage() {
-  const router = useRouter();
-  const [user, setUser] = useState<SelectedUser | null>(null);
-
-  function start() {
-    if (!user) {
-      return;
-    }
-    saveSelectedUser(user);
-    router.push("/search");
-  }
-
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-col gap-10 px-4 py-10 sm:px-6 sm:py-16">
-      <header className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-sm font-medium text-primary">Reps Search</p>
-          <Link
-            href="/settings"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-medium transition-colors duration-150 hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            <Settings className="size-4" aria-hidden="true" />
-            Settings
-          </Link>
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-20 px-4 pb-10 sm:px-8 lg:gap-24">
+      <header className="flex h-20 items-center justify-between gap-4">
+        <Logo />
+        <nav
+          aria-label="Sections"
+          className="hidden items-center gap-8 md:flex"
+        >
+          {SECTIONS.map(({ href, label }) => (
+            <a key={href} href={href} className={NAV_LINK}>
+              {label}
+            </a>
+          ))}
+        </nav>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <StartLink
+            className={`${INK_BUTTON} h-11 rounded-full px-5 text-sm`}
+            withArrow={false}
+          />
         </div>
-        <h1 className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
-          Ask a question. Get an answer from your own materials, with the
-          source.
-        </h1>
-        <p className="max-w-2xl text-base text-muted">
-          Every answer comes from content you are allowed to see and shows where
-          it was found.
-        </p>
       </header>
 
-      <ul className="grid gap-4 sm:grid-cols-3">
-        {POINTS.map(({ icon: Icon, title, text }) => (
-          <li
-            key={title}
-            className="flex flex-col gap-2 border-l-2 border-border pl-4"
-          >
-            <Icon className="size-5 text-primary" aria-hidden="true" />
-            <p className="text-sm font-medium">{title}</p>
-            <p className="text-sm text-muted">{text}</p>
-          </li>
-        ))}
-      </ul>
+      <main className="flex flex-col gap-20 lg:gap-24">
+        <section className="grid items-center gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <div className="flex flex-col items-start gap-6">
+            <p className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium">
+              <ShieldCheck className="size-4 text-primary" aria-hidden="true" />
+              Answers only from what you are allowed to see
+            </p>
+            <h1 className="text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
+              Answers from your own training. With the source.
+            </h1>
+            <p className="max-w-xl text-lg leading-8 text-muted">
+              Ask a question in plain words. Reps Search answers only from the
+              content you are allowed to see, and shows exactly where it found
+              it.
+            </p>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              <StartLink />
+              <a
+                href="#how-it-works"
+                className={`inline-flex h-12 items-center gap-2 rounded-sm text-base font-semibold transition-colors duration-150 hover:text-primary ${FOCUS_RING}`}
+              >
+                <Play className="size-4" aria-hidden="true" />
+                See how it works
+              </a>
+            </div>
+          </div>
+          <div className="hidden justify-center lg:flex">
+            <OrbGlow className="size-96" />
+          </div>
+        </section>
 
-      <section
-        aria-labelledby="choose-user"
-        className="flex flex-col gap-5 rounded-xl border border-border bg-surface p-5 sm:p-6"
-      >
-        <div className="flex flex-col gap-1">
-          <h2 id="choose-user" className="text-lg font-semibold">
-            Who is searching?
-          </h2>
-          <p className="text-sm text-muted">
-            This demo has no login. Choosing a user decides what the search may
-            see.
-          </p>
-        </div>
-        <UserPicker onChange={setUser} />
-        <div>
-          <button
-            type="button"
-            onClick={start}
-            disabled={!user}
-            className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-base font-medium text-primary-foreground transition-opacity duration-150 hover:opacity-90 active:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40"
+        <section aria-label="Example questions and answers">
+          <ProductPreview />
+        </section>
+
+        <section
+          id="what-it-searches"
+          aria-labelledby="what-it-searches-title"
+          className="flex scroll-mt-8 flex-col gap-8"
+        >
+          <h2
+            id="what-it-searches-title"
+            className="text-3xl font-bold tracking-tight sm:text-4xl"
           >
-            Start searching
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </button>
-        </div>
-      </section>
-    </main>
+            What it searches
+          </h2>
+          <ul className="grid gap-5 md:grid-cols-3">
+            {SEARCHES.map(({ icon: Icon, title, text }) => (
+              <li key={title} className={`${CARD} flex flex-col gap-2 p-7`}>
+                <Icon className="mb-2 size-6 text-primary" aria-hidden="true" />
+                <h3 className="text-xl font-semibold">{title}</h3>
+                <p className="text-sm leading-6 text-muted">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section
+          id="how-it-works"
+          aria-labelledby="how-it-works-title"
+          className="flex scroll-mt-8 flex-col gap-8"
+        >
+          <h2
+            id="how-it-works-title"
+            className="text-3xl font-bold tracking-tight sm:text-4xl"
+          >
+            How it works
+          </h2>
+          <ol className="grid gap-8 md:grid-cols-3">
+            {STEPS.map(({ title, text }, position) => (
+              <li key={title} className="flex flex-col gap-2">
+                <span className="text-sm font-semibold text-primary">
+                  {String(position + 1).padStart(2, "0")}
+                </span>
+                <h3 className="text-2xl font-semibold">{title}</h3>
+                <p className="text-sm leading-6 text-muted">{text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section
+          id="safety"
+          aria-labelledby="safety-title"
+          className="flex scroll-mt-8 flex-col gap-8"
+        >
+          <h2
+            id="safety-title"
+            className="text-3xl font-bold tracking-tight sm:text-4xl"
+          >
+            Safety
+          </h2>
+          <ul className="grid gap-8 md:grid-cols-3">
+            {SAFETY.map(({ icon: Icon, title, text }) => (
+              <li key={title} className="flex flex-col gap-2">
+                <Icon className="mb-1 size-6 text-primary" aria-hidden="true" />
+                <h3 className="text-lg font-semibold">{title}</h3>
+                <p className="text-sm leading-6 text-muted">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* A dark box in both themes, so its colours are fixed on purpose. */}
+        <section
+          aria-labelledby="start-title"
+          className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-white/10 bg-[#0f1430] p-8 text-white sm:p-14 md:flex-row md:items-center"
+        >
+          <div className="flex flex-col gap-2">
+            <h2
+              id="start-title"
+              className="text-3xl font-bold tracking-tight sm:text-5xl"
+            >
+              Ask your first question.
+            </h2>
+            <p className="text-base text-white/75">
+              If the answer is not in your materials, Reps Search says so.
+            </p>
+          </div>
+          <StartLink className="inline-flex h-14 shrink-0 items-center justify-center gap-2 rounded-lg bg-white px-7 text-base font-semibold text-[#0f1430] transition duration-150 hover:opacity-90 active:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" />
+        </section>
+      </main>
+
+      <footer className="flex flex-wrap items-center justify-between gap-4 text-sm">
+        <p className="font-semibold">Reps Search</p>
+        <nav aria-label="Footer" className="flex flex-wrap items-center gap-6">
+          {SECTIONS.map(({ href, label }) => (
+            <a key={href} href={href} className={NAV_LINK}>
+              {label}
+            </a>
+          ))}
+          <Link href="/settings" className={NAV_LINK}>
+            Settings
+          </Link>
+        </nav>
+      </footer>
+    </div>
   );
 }

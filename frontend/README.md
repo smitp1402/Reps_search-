@@ -1,6 +1,17 @@
 # Frontend
 
-The start page and the search page of Reps Search (Next.js, TypeScript, Tailwind).
+The pages of Reps Search (Next.js, TypeScript, Tailwind):
+
+- `/` — landing page.
+- `/onboarding` — choose a company and a person (this stands in for sign-in).
+- `/search` — the chat page: menu and question history on the left, the answer in the middle, its sources on the right.
+- `/settings` — fixed texts, score limit, light / dark / system, and the voice for reading answers aloud.
+
+Kept in the browser only: the theme and the voice settings (`localStorage`), the chosen user and the
+questions asked in this tab (`sessionStorage`). The history keeps question text only, never an answer:
+clicking an old question asks it again, so access is checked again.
+
+Reading aloud uses the browser's built-in voice (Web Speech API). Nothing is sent to a server for it.
 See the README in the project root for how to run the whole application.
 
 For work on the pages only, with the API already running:

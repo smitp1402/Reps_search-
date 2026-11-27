@@ -12,8 +12,9 @@ import { useEffect, useState } from "react";
 
 import { ApiError, getAssetUrl, isAbortError } from "@/lib/api";
 import type { CitationEvent } from "@/lib/types";
+import { CARD, SOFT_BUTTON, TEXT_LINK } from "@/lib/ui";
 
-interface CitationListProps {
+interface SourcesPanelProps {
   citations: CitationEvent[];
   userId: string;
 }
@@ -69,7 +70,7 @@ function Thumbnail({
   if (!url) {
     return (
       <div
-        className="h-16 w-28 shrink-0 animate-pulse rounded-sm bg-border"
+        className="h-28 w-full animate-pulse rounded-lg bg-border"
         aria-hidden="true"
       />
     );
@@ -80,7 +81,7 @@ function Thumbnail({
     <img
       src={url}
       alt={`Preview of ${label}`}
-      className="h-16 w-28 shrink-0 rounded-sm border border-border object-cover"
+      className="h-28 w-full rounded-lg border border-border object-cover"
     />
   );
 }
@@ -125,11 +126,24 @@ function Citation({
   return (
     <li
       id={`source-${citation.index}`}
-      className="flex scroll-mt-4 flex-wrap items-center gap-3 rounded-lg border border-border p-3 transition-colors duration-200 target:border-primary"
+      className="flex scroll-mt-4 flex-col gap-3 rounded-xl border border-border bg-surface p-4 transition-colors duration-200 target:border-primary"
     >
-      <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-sm bg-primary text-xs font-medium text-primary-foreground">
-        {citation.index}
-      </span>
+      <div className="flex items-start gap-3">
+        <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-sm bg-primary text-xs font-semibold text-primary-foreground">
+          {citation.index}
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <p className="flex items-center gap-1.5 text-sm font-semibold">
+            <Icon className="size-4 shrink-0 text-muted" aria-hidden="true" />
+            <span className="truncate" title={citation.file_name}>
+              {citation.file_name}
+            </span>
+          </p>
+          <p className="text-xs text-muted" title={citation.label}>
+            {citation.location}
+          </p>
+        </div>
+      </div>
       {assetId && citation.has_thumbnail && (
         <Thumbnail
           assetId={assetId}
@@ -137,41 +151,30 @@ function Citation({
           label={citation.file_name}
         />
       )}
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <p className="flex items-center gap-1.5 text-sm font-medium">
-          <Icon className="size-4 shrink-0 text-muted" aria-hidden="true" />
-          <span className="truncate" title={citation.file_name}>
-            {citation.file_name}
-          </span>
+      {error && (
+        <p role="alert" className="text-sm text-danger">
+          {error}
         </p>
-        <p className="truncate text-sm text-muted" title={citation.label}>
-          {citation.location}
+      )}
+      {blockedUrl && (
+        <p className="text-sm text-muted">
+          Your browser blocked the new tab.{" "}
+          <a
+            href={blockedUrl}
+            target="_blank"
+            rel="noreferrer"
+            className={TEXT_LINK}
+          >
+            Open the file here
+          </a>
         </p>
-        {error && (
-          <p role="alert" className="text-sm text-danger">
-            {error}
-          </p>
-        )}
-        {blockedUrl && (
-          <p className="text-sm text-muted">
-            Your browser blocked the new tab.{" "}
-            <a
-              href={blockedUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="rounded-sm text-primary underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            >
-              Open the file here
-            </a>
-          </p>
-        )}
-      </div>
+      )}
       {assetId && citation.has_file && (
         <button
           type="button"
           onClick={() => void openFile()}
           disabled={opening}
-          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-medium transition-colors duration-150 hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
+          className={`${SOFT_BUTTON} h-9 w-fit px-3 text-sm`}
         >
           <ExternalLink className="size-4" aria-hidden="true" />
           {opening ? "Opening…" : "Open file"}
@@ -181,22 +184,35 @@ function Citation({
   );
 }
 
-export function CitationList({ citations, userId }: CitationListProps) {
+/** The right side of the chat page: one card per source of the answer on screen. */
+export function SourcesPanel({ citations, userId }: SourcesPanelProps) {
   const ordered = [...citations].sort(
     (first, second) => first.index - second.index,
   );
   return (
-    <div className="flex flex-col gap-2">
-      <h2 className="text-sm font-semibold">Sources</h2>
-      <ul className="flex flex-col gap-2">
-        {ordered.map((citation) => (
-          <Citation
-            key={`${citation.index}-${citation.label}`}
-            citation={citation}
-            userId={userId}
-          />
-        ))}
-      </ul>
-    </div>
+    <section
+      aria-labelledby="sources-title"
+      className={`${CARD} flex flex-col gap-4 p-5 xl:min-h-0 xl:flex-1 xl:overflow-y-auto`}
+    >
+      <h2 id="sources-title" className="text-lg font-semibold">
+        Sources
+      </h2>
+      {ordered.length === 0 ? (
+        <p className="text-sm leading-6 text-muted">
+          The sources of the answer appear here. Each one names the file and the
+          exact place, for example a page or a time.
+        </p>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {ordered.map((citation) => (
+            <Citation
+              key={`${citation.index}-${citation.label}`}
+              citation={citation}
+              userId={userId}
+            />
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

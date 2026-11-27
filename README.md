@@ -156,7 +156,7 @@ After an answer is written, two more checks run in code: every **number** in the
 
 All of this is configuration (`GROUNDING_THRESHOLD`, `NAME_CHECK_MODE`, `NUMBER_CHECK_MODE`, `CITATION_CHECK_MODE`, each `off`, `log` or `block`, and the fixed texts themselves).
 
-**Changing texts live.** The Settings page (link on the start page and the search page) shows the fixed texts and the score limit. A saved value is used by the next search without a restart; "Reset to defaults" brings the environment values back. Values are validated in the browser and again on the server; an empty text or a score limit outside 0 to 1 is not saved. Model names are shown read-only. Nothing on that page can change who may see what.
+**Changing texts live.** The Settings page (in the menu of the chat page, and in the footer of the landing page) shows the fixed texts and the score limit. A saved value is used by the next search without a restart; "Reset to defaults" brings the environment values back. Values are validated in the browser and again on the server; an empty text or a score limit outside 0 to 1 is not saved. Model names are shown read-only. Nothing on that page can change who may see what.
 
 ## 6. Component choices and rejected alternatives
 
@@ -325,7 +325,7 @@ Some of the brief's cases name users or expect answers that the provided data do
 - **Opening a cited PDF** needs the browser to allow a new tab; if it is blocked, a normal link is shown instead.
 - **One embedding model was tested.** A larger one was not compared.
 - **Browser tests are manual.** The pages were checked by hand; there is no automated end-to-end browser test yet.
-- **Row-level security does not cover everything.** The `company` and `users` tables stay readable, because the start page lists them. The vector store has no second lock of this kind; there the search filter and its tests are the protection.
+- **Row-level security does not cover everything.** The `company` and `users` tables stay readable, because the onboarding page lists them. The vector store has no second lock of this kind; there the search filter and its tests are the protection.
 - **The Settings page has no login either.** Anyone who can open the app can change the fixed texts.
 - **The CI workflow was written but not run** before this README was last updated.
 
@@ -398,9 +398,9 @@ backend/
   spikes/            retrieval and classifier measurements
   tests/             unit, integration and leak tests
 frontend/
-  app/               start page, search page, settings page
-  components/        user picker, search session, answer, citations, trace
-  lib/               API calls, stream reader, answer state
+  app/               landing page, onboarding, chat page (/search), settings page
+  components/        app frame, chat workspace, answer, sources, trace, orb, theme and voice cards
+  lib/               API calls, stream reader, answer state, theme, voice, question history
 data/                the provided tables, asset JSON and raw files
 documents/PRD.md     product requirements
 docker-compose.yml
