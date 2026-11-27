@@ -158,7 +158,7 @@ After an answer is written, two more checks run in code: every **number** in the
 
 All of this is configuration (`GROUNDING_THRESHOLD`, `NAME_CHECK_MODE`, `NUMBER_CHECK_MODE`, `CITATION_CHECK_MODE`, each `off`, `log` or `block`, and the fixed texts themselves).
 
-**Changing texts live.** The Settings page (the gear in the profile box of the chat page, and in the footer of the landing page) shows the fixed texts and the score limit. A saved value is used by the next search without a restart; "Reset to defaults" brings the environment values back. Values are validated in the browser and again on the server; an empty text or a score limit outside 0 to 1 is not saved. Model names are shown read-only. Nothing on that page can change who may see what.
+**Changing texts without a restart (for the operator, not for sales users).** The fixed texts and the score limit can also be saved in a database table; a saved value is then used by the next search without a restart. This goes through three API addresses (`GET` and `PUT /api/settings`, `POST /api/settings/reset`), and they are **switched off by default**: the app is used by sales people, and these values belong to whoever runs the product. With the switch off, the API answers 403 and nothing can be read or changed. Set `ADMIN_SETTINGS_ENABLED=true` in `.env` to switch them on; values are validated on the server (an empty text or a score limit outside 0 to 1 is not saved). There is no page for this in the app. The Settings page a sales user sees holds only their profile, light / dark mode and the voice for reading answers aloud. Nothing in either place can change who may see what.
 
 ## 6. Component choices and rejected alternatives
 
@@ -328,7 +328,7 @@ Some of the brief's cases name users or expect answers that the provided data do
 - **One embedding model was tested.** A larger one was not compared.
 - **Browser tests are manual.** The pages were checked by hand; there is no automated end-to-end browser test yet.
 - **Row-level security does not cover everything.** The `company` and `users` tables stay readable, because the onboarding page lists them. The vector store has no second lock of this kind; there the search filter and its tests are the protection.
-- **The Settings page has no login either.** Anyone who can open the app can change the fixed texts.
+- **The operator settings have a switch, not a login.** `ADMIN_SETTINGS_ENABLED` is off by default. Switched on, anyone who can reach the API can change the fixed texts and the score limit, because this demo has no sign-in. A real product needs a role check here.
 - **The CI workflow was written but not run** before this README was last updated.
 
 ## 11. What changes for production
@@ -382,7 +382,7 @@ backend/
       schema.sql             tables
       rls.py                 row-level security: policies, limited account
       user_data.py           a user's name, known terms, asset info
-      live_settings.py       values changed on the Settings page
+      live_settings.py       fixed texts and score limit saved by the operator
     llm/                     model access
       clients.py             the only place that calls the OpenAI text models
       prompts/               classifier and answer prompts (versioned)
@@ -400,7 +400,7 @@ backend/
   spikes/            retrieval and classifier measurements
   tests/             unit, integration and leak tests
 frontend/
-  app/               landing page, onboarding, chat page (/search), settings page
+  app/               landing page, onboarding, chat page (/search), user settings
   components/        app frame, chat workspace, answer, sources, trace, orb, theme and voice cards
   lib/               API calls, stream reader, answer state, theme, voice, question history
 data/                the provided tables, asset JSON and raw files

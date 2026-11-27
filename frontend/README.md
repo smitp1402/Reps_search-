@@ -5,7 +5,7 @@ The pages of Reps Search (Next.js, TypeScript, Tailwind):
 - `/` — landing page.
 - `/onboarding` — choose a company and a person (this stands in for sign-in).
 - `/search` — the chat page: menu and question history on the left, the answer in the middle, its sources on the right.
-- `/settings` — fixed texts, score limit, light / dark / system, and the voice for reading answers aloud.
+- `/settings` — the user's profile (read-only), light / dark / system, and the voice for reading answers aloud.
 
 Kept in the browser only: the theme and the voice settings (`localStorage`), the chosen user and the
 questions asked in this tab (`sessionStorage`). The history keeps question text only, never an answer:

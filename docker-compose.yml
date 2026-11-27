@@ -48,6 +48,7 @@ services:
       NUMBER_CHECK_MODE: ${NUMBER_CHECK_MODE:-block}
       CITATION_CHECK_MODE: ${CITATION_CHECK_MODE:-block}
       RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-30}
+      ADMIN_SETTINGS_ENABLED: ${ADMIN_SETTINGS_ENABLED:-false}
       GROUNDING_THRESHOLD: ${GROUNDING_THRESHOLD:-0.35}
       TOP_SOURCES: ${TOP_SOURCES:-5}
       # Inside Docker the services reach each other by name, on their own ports.

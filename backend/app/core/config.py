@@ -88,6 +88,11 @@ class Settings(BaseSettings):
         "and your own practice. What would you like to know?"
     )
 
+    # The internal settings (fixed texts, score limit) can be read and changed through
+    # the API only when this is on. Off by default: the app is used by sales people,
+    # and these values belong to whoever runs the product, not to them.
+    admin_settings_enabled: bool = False
+
     # Checks after retrieval and after the answer is written.
     # off = do not run, log = run and record only, block = replace the answer by a refusal.
     name_check_mode: Literal["off", "log", "block"] = "block"

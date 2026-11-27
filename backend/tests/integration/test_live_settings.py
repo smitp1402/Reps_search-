@@ -131,12 +131,67 @@ def test_texts_are_trimmed():
 
 @pytest.fixture
 def api(world):
-    engine = make_engine(world, ScriptedClassifier(classified("off_topic")))
+    engine = make_engine(
+        world,
+        ScriptedClassifier(classified("off_topic")),
+        admin_settings_enabled=True,
+    )
     client = TestClient(create_app(engine.settings, all_up, engine))
     try:
         yield client, engine
     finally:
         client.post("/api/settings/reset")
+
+
+@pytest.fixture
+def locked_api(world):
+    """The API as it starts by default: the admin settings are switched off."""
+    engine = make_engine(world, ScriptedClassifier(classified("off_topic")))
+    return TestClient(create_app(engine.settings, all_up, engine))
+
+
+# --- the admin switch ---
+
+
+def test_admin_settings_are_switched_off_by_default():
+    assert SETTINGS.admin_settings_enabled is False
+
+
+def test_locked_api_refuses_to_show_the_internal_settings(locked_api):
+    response = locked_api.get("/api/settings")
+
+    assert response.status_code == 403
+    body = response.json()
+    assert body["success"] is False
+    assert body["data"] is None
+    assert "switched off" in body["error"]
+
+
+def test_locked_api_refuses_to_save_and_nothing_changes(locked_api, world):
+    values = {
+        **defaults_of(SETTINGS).model_dump(),
+        "search_boundary_text": "Changed by a sales user.",
+        "grounding_threshold": 0.0,
+    }
+
+    saved = locked_api.put("/api/settings", json=values)
+    reset = locked_api.post("/api/settings/reset")
+
+    assert (saved.status_code, reset.status_code) == (403, 403)
+    assert world.db.execute("SELECT count(*) FROM app_settings").fetchone()[0] == 0
+
+
+def test_locked_api_still_answers_searches(locked_api, world):
+    user_id = world.db.execute(
+        "SELECT id FROM users WHERE username = 'aaron-veldra'"
+    ).fetchone()[0]
+
+    response = locked_api.post(
+        "/api/search", json={"query": "t3ll me a j0ke"}, headers={"X-User-Id": user_id}
+    )
+
+    assert response.status_code == 200
+    assert "specialized search engine" in response.text
 
 
 def body_with(client: TestClient, **values) -> dict:
@@ -210,7 +265,9 @@ def test_invalid_values_are_not_saved_and_the_field_is_named(api, bad, field):
 
 
 def test_raised_score_limit_turns_an_answer_into_a_refusal(world):
-    engine = make_engine(world, ScriptedClassifier(classified()))
+    engine = make_engine(
+        world, ScriptedClassifier(classified()), admin_settings_enabled=True
+    )
     client = TestClient(create_app(engine.settings, all_up, engine))
     question = {"query": "What is the eradication rate for Streptococcus pneumoniae?"}
     headers = as_user(world, "aaron-veldra")

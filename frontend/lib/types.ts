@@ -69,22 +69,3 @@ export type Me = {
   plays: string[];
   submissions: number;
 };
-
-/** The values that can be changed on the settings page. */
-export type LiveSettings = {
-  search_boundary_text: string;
-  proprietary_text: string;
-  fallback_disclaimer: string;
-  no_submissions_text: string;
-  mixed_note_text: string;
-  grounding_threshold: number;
-};
-
-export type SettingsView = {
-  values: LiveSettings;
-  defaults: LiveSettings;
-  changed: string[];
-  classifier_model: string;
-  answer_model: string;
-  embedding_model: string;
-};

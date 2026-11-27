@@ -26,6 +26,7 @@ MISSING_USER_MESSAGE = "Select a user first."
 UNKNOWN_USER_MESSAGE = "This user does not exist or is not active."
 RATE_LIMIT_MESSAGE = "Too many searches. Please wait a minute and try again."
 FILE_NOT_FOUND_MESSAGE = "This file is not available."
+ADMIN_SETTINGS_OFF = "The admin settings are switched off."
 
 
 def clean_query(raw_query: str, max_chars: int) -> str:
@@ -106,8 +107,14 @@ def build_router(
             content_disposition_type="inline",
         )
 
+    def require_admin_settings() -> None:
+        """The internal settings exist for the operator of the product only."""
+        if not settings.admin_settings_enabled:
+            raise AccessError(403, ADMIN_SETTINGS_OFF)
+
     @router.get("/settings")
     def read_settings() -> ApiEnvelope[live_settings.SettingsView]:
+        require_admin_settings()
         with engine.connect() as connection:
             return ApiEnvelope(
                 success=True, data=live_settings.view(connection, settings)
@@ -117,6 +124,7 @@ def build_router(
     def save_settings(
         values: live_settings.LiveSettings,
     ) -> ApiEnvelope[live_settings.SettingsView]:
+        require_admin_settings()
         with engine.connect() as connection:
             live_settings.save(connection, values)
             connection.commit()
@@ -126,6 +134,7 @@ def build_router(
 
     @router.post("/settings/reset")
     def reset_settings() -> ApiEnvelope[live_settings.SettingsView]:
+        require_admin_settings()
         with engine.connect() as connection:
             live_settings.reset(connection)
             connection.commit()

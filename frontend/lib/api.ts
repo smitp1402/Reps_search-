@@ -2,15 +2,7 @@
 // The selected user travels in the X-User-Id header, never in the address or the body.
 
 import { readSseEvents } from "./sse";
-import type {
-  ApiEnvelope,
-  Company,
-  LiveSettings,
-  Me,
-  SettingsView,
-  StreamEvent,
-  UserItem,
-} from "./types";
+import type { ApiEnvelope, Company, Me, StreamEvent, UserItem } from "./types";
 
 // Fixed when the frontend is built (see NEXT_PUBLIC_API_URL in the build settings).
 export const API_URL: string =
@@ -69,35 +61,6 @@ async function getData<T>(
     throw new ApiError(body.error ?? UNEXPECTED_MESSAGE);
   }
   return body.data;
-}
-
-async function sendData<T>(
-  path: string,
-  method: "PUT" | "POST",
-  body?: unknown,
-): Promise<T> {
-  const response = await request(path, {
-    method,
-    headers: { "Content-Type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  const envelope = (await response.json()) as ApiEnvelope<T>;
-  if (!envelope.success || envelope.data === null) {
-    throw new ApiError(envelope.error ?? UNEXPECTED_MESSAGE);
-  }
-  return envelope.data;
-}
-
-export function getSettings(signal?: AbortSignal): Promise<SettingsView> {
-  return getData<SettingsView>("/api/settings", undefined, signal);
-}
-
-export function saveSettings(values: LiveSettings): Promise<SettingsView> {
-  return sendData<SettingsView>("/api/settings", "PUT", values);
-}
-
-export function resetSettings(): Promise<SettingsView> {
-  return sendData<SettingsView>("/api/settings/reset", "POST");
 }
 
 export function getCompanies(signal?: AbortSignal): Promise<Company[]> {
