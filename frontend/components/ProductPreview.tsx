@@ -86,13 +86,16 @@ export function ProductPreview() {
               type="button"
               aria-pressed={selected}
               onClick={() => setActiveId(id)}
-              className={`flex min-h-14 items-center gap-3 rounded-xl px-5 text-left text-base transition-colors duration-200 ${FOCUS_RING} ${
+              className={`group flex min-h-14 items-center gap-3 rounded-xl px-5 text-left text-base transition-colors duration-200 ${FOCUS_RING} ${
                 selected
                   ? "bg-primary font-semibold text-primary-foreground"
                   : "hover:bg-primary-soft hover:text-primary"
               }`}
             >
-              <Icon className="size-5 shrink-0" aria-hidden="true" />
+              <Icon
+                className="size-5 shrink-0 transition-transform duration-200 group-hover:scale-125"
+                aria-hidden="true"
+              />
               {tab}
             </button>
           );

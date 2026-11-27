@@ -48,7 +48,7 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const router = useRouter();
-  const newQuestionClass = `${INK_BUTTON} h-11 w-full justify-start px-4 text-sm`;
+  const newQuestionClass = `${INK_BUTTON} group h-11 w-full justify-start px-4 text-sm`;
 
   function ask(question: string) {
     if (onAsk) {
@@ -76,12 +76,18 @@ export function AppShell({
               onClick={onNewQuestion}
               className={newQuestionClass}
             >
-              <Plus className="size-4" aria-hidden="true" />
+              <Plus
+                className="size-4 transition-transform duration-200 group-hover:rotate-90"
+                aria-hidden="true"
+              />
               New question
             </button>
           ) : (
             <Link href="/search" className={newQuestionClass}>
-              <Plus className="size-4" aria-hidden="true" />
+              <Plus
+                className="size-4 transition-transform duration-200 group-hover:rotate-90"
+                aria-hidden="true"
+              />
               New question
             </Link>
           ))}
@@ -92,13 +98,16 @@ export function AppShell({
               key={id}
               href={user || id === "settings" ? href : "/onboarding"}
               aria-current={id === active ? "page" : undefined}
-              className={`flex h-10 flex-1 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors duration-150 lg:flex-none ${FOCUS_RING} ${
+              className={`group flex h-10 flex-1 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors duration-150 lg:flex-none ${FOCUS_RING} ${
                 id === active
                   ? "bg-primary-soft text-primary"
                   : "text-muted hover:bg-surface-soft hover:text-foreground"
               }`}
             >
-              <Icon className="size-4" aria-hidden="true" />
+              <Icon
+                className="size-4 transition-transform duration-200 group-hover:scale-125"
+                aria-hidden="true"
+              />
               {label}
             </Link>
           ))}

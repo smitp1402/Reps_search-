@@ -17,6 +17,10 @@ import { StartLink } from "@/components/StartLink";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { CARD, FOCUS_RING, INK_BUTTON } from "@/lib/ui";
 
+// An icon in a tinted square. It turns solid and tilts when its card is hovered.
+const ICON_CHIP =
+  "inline-flex size-11 items-center justify-center rounded-xl bg-primary-soft text-primary transition duration-200 group-hover:-rotate-6 group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground";
+
 const NAV_LINK = `rounded-sm text-sm font-medium text-muted transition-colors duration-150 hover:text-foreground ${FOCUS_RING}`;
 
 const SECTIONS = [
@@ -119,9 +123,12 @@ export default function LandingPage() {
               <StartLink />
               <a
                 href="#how-it-works"
-                className={`inline-flex h-12 items-center gap-2 rounded-sm text-base font-semibold transition-colors duration-150 hover:text-primary ${FOCUS_RING}`}
+                className={`group inline-flex h-12 items-center gap-2 rounded-sm text-base font-semibold transition-colors duration-150 hover:text-primary ${FOCUS_RING}`}
               >
-                <Play className="size-4" aria-hidden="true" />
+                <Play
+                  className="size-4 transition-transform duration-200 group-hover:scale-125"
+                  aria-hidden="true"
+                />
                 See how it works
               </a>
             </div>
@@ -148,8 +155,13 @@ export default function LandingPage() {
           </h2>
           <ul className="grid gap-5 md:grid-cols-3">
             {SEARCHES.map(({ icon: Icon, title, text }) => (
-              <li key={title} className={`${CARD} flex flex-col gap-2 p-7`}>
-                <Icon className="mb-2 size-6 text-primary" aria-hidden="true" />
+              <li
+                key={title}
+                className={`${CARD} group flex flex-col gap-2 p-7 transition duration-200 hover:-translate-y-1 hover:border-primary`}
+              >
+                <span className={`mb-2 ${ICON_CHIP}`}>
+                  <Icon className="size-5" aria-hidden="true" />
+                </span>
                 <h3 className="text-xl font-semibold">{title}</h3>
                 <p className="text-sm leading-6 text-muted">{text}</p>
               </li>
@@ -194,8 +206,10 @@ export default function LandingPage() {
           </h2>
           <ul className="grid gap-8 md:grid-cols-3">
             {SAFETY.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex flex-col gap-2">
-                <Icon className="mb-1 size-6 text-primary" aria-hidden="true" />
+              <li key={title} className="group flex flex-col gap-2">
+                <span className={`mb-1 ${ICON_CHIP}`}>
+                  <Icon className="size-5" aria-hidden="true" />
+                </span>
                 <h3 className="text-lg font-semibold">{title}</h3>
                 <p className="text-sm leading-6 text-muted">{text}</p>
               </li>
@@ -206,7 +220,7 @@ export default function LandingPage() {
         {/* A dark box in both themes: navy in light mode, near-black in dark mode. */}
         <section
           aria-labelledby="start-title"
-          className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-feature-border bg-[#0f1430] dark-box p-8 text-white sm:p-14 md:flex-row md:items-center"
+          className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-feature-border bg-dark-box p-8 text-white sm:p-14 md:flex-row md:items-center"
         >
           <div className="flex flex-col gap-2">
             <h2
@@ -219,7 +233,7 @@ export default function LandingPage() {
               If the answer is not in your materials, Reps Search says so.
             </p>
           </div>
-          <StartLink className="inline-flex h-14 shrink-0 items-center justify-center gap-2 rounded-lg bg-white px-7 text-base font-semibold text-[#0f1430] transition duration-150 hover:opacity-90 active:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" />
+          <StartLink className="inline-flex h-14 shrink-0 items-center justify-center gap-2 rounded-lg bg-white px-7 text-base font-semibold text-[#0b1b3a] group transition duration-150 hover:opacity-90 active:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" />
         </section>
       </main>
 

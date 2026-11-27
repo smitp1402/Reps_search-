@@ -17,14 +17,19 @@ interface StartLinkProps {
  * otherwise to onboarding, where a user is chosen.
  */
 export function StartLink({
-  className = `${INK_BUTTON} h-12 px-6 text-base`,
+  className = `${INK_BUTTON} group h-12 px-6 text-base`,
   withArrow = true,
 }: StartLinkProps) {
   const { user } = useSelectedUser();
   return (
     <Link href={user ? "/search" : "/onboarding"} className={className}>
       Start searching
-      {withArrow && <ArrowRight className="size-4" aria-hidden="true" />}
+      {withArrow && (
+        <ArrowRight
+          className="size-4 transition-transform duration-200 group-hover:translate-x-1"
+          aria-hidden="true"
+        />
+      )}
     </Link>
   );
 }

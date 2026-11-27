@@ -2,29 +2,32 @@
 
 /* Theme tokens. Components use these names, never fixed colors. */
 :root {
-  --background: #eef2ff;
-  --background-end: #f8f5ff;
+  /* Light mode: blue and white, on a soft blue-to-white background. */
+  --background: #e9f1ff;
+  --background-end: #f8fbff;
   --surface: #ffffff;
-  --surface-soft: #f4f5fa;
-  --foreground: #0f1430;
-  --muted: #565b73;
-  --border: #e1e4ef;
-  --primary: #4f46e5;
+  --surface-soft: #f1f5fc;
+  --foreground: #0b1b3a;
+  --muted: #4b5876;
+  --border: #dae4f3;
+  --primary: #2563eb;
   --primary-foreground: #ffffff;
-  --primary-soft: #eceefe;
-  --ink: #0f1430;
+  --primary-soft: #e5eefe;
+  --ink: #0b1b3a;
   --ink-foreground: #ffffff;
   --danger: #c0271d;
   --success: #15803d;
-  --shadow: 0 12px 32px -16px rgb(79 70 229 / 0.25);
+  --shadow: 0 12px 32px -16px rgb(37 99 235 / 0.28);
   /* The two large coloured boxes of the landing page (example panel, last call to action). */
-  --feature: #4f46e5;
+  --feature: #2563eb;
   --feature-foreground: #ffffff;
   --feature-border: transparent;
-  --orb-a: #8b5cf6;
-  --orb-b: #3b82f6;
-  --orb-c: #fb923c;
-  --orb-d: #f0abfc;
+  --dark-box: #0b1b3a;
+  /* The orb and the wave: shades of blue in light mode. */
+  --orb-a: #2563eb;
+  --orb-b: #60a5fa;
+  --orb-c: #38bdf8;
+  --orb-d: #bfdbfe;
 }
 
 /* The small script in the layout sets data-theme to "light" or "dark". */
@@ -48,6 +51,12 @@
   --feature: #101012;
   --feature-foreground: #f5f5f5;
   --feature-border: #27272b;
+  --dark-box: #101012;
+  /* The orb keeps its colours here: it is the only colour on the black page. */
+  --orb-a: #8b5cf6;
+  --orb-b: #3b82f6;
+  --orb-c: #fb923c;
+  --orb-d: #f0abfc;
 }
 
 @theme inline {
@@ -67,6 +76,7 @@
   --color-feature: var(--feature);
   --color-feature-foreground: var(--feature-foreground);
   --color-feature-border: var(--feature-border);
+  --color-dark-box: var(--dark-box);
 
   --shadow-card: var(--shadow);
 
@@ -110,11 +120,6 @@ body {
   transition:
     background-color 200ms ease,
     color 200ms ease;
-}
-
-/* The last call-to-action box of the landing page in dark mode. */
-:root[data-theme="dark"] .dark-box {
-  background: var(--feature);
 }
 
 @keyframes orb-drift {
