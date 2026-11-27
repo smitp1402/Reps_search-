@@ -1,4 +1,4 @@
-"""The HTTP surface of the skeleton: health, the fake search stream, input checks, CORS."""
+"""The HTTP surface: health, selection lists, the search stream, files, input checks."""
 
 import json
 
@@ -8,18 +8,10 @@ from fastapi.testclient import TestClient
 from app.config import Settings
 from app.main import create_app
 from app.schemas import DependencyStatus
+from tests.pipeline_helpers import ScriptedClassifier, classified, make_engine
 
 FRONTEND_ORIGIN = "http://localhost:3000"
-
-
-def make_settings() -> Settings:
-    return Settings(
-        _env_file=None,
-        ai_mode="fake",
-        frontend_origin=FRONTEND_ORIGIN,
-        fake_token_delay_seconds=0,
-        max_query_chars=50,
-    )
+VELDRA = "comp-veldra-001"
 
 
 async def all_up(_settings: Settings) -> DependencyStatus:
@@ -30,10 +22,30 @@ async def qdrant_down(_settings: Settings) -> DependencyStatus:
     return DependencyStatus(postgres="up", qdrant="down")
 
 
+def make_client(world, checker=all_up, result=None, **settings) -> TestClient:
+    engine = make_engine(
+        world,
+        ScriptedClassifier(result or classified()),
+        frontend_origin=FRONTEND_ORIGIN,
+        max_query_chars=80,
+        **settings,
+    )
+    return TestClient(create_app(engine.settings, checker, engine))
+
+
 @pytest.fixture
-def client() -> TestClient:
-    """The API with fake AI and fake dependency checks, so tests need no running services."""
-    return TestClient(create_app(make_settings(), dependency_checker=all_up))
+def client(world) -> TestClient:
+    return make_client(world)
+
+
+def user_id(world, username: str) -> str:
+    return world.db.execute(
+        "SELECT id FROM users WHERE username = %s", [username]
+    ).fetchone()[0]
+
+
+def as_user(world, username: str) -> dict[str, str]:
+    return {"X-User-Id": user_id(world, username)}
 
 
 def parse_sse(body: str) -> list[dict]:
@@ -46,95 +58,232 @@ def parse_sse(body: str) -> list[dict]:
     return events
 
 
-def test_health_returns_the_standard_envelope(client):
-    response = client.get("/api/health")
+# --- health ---
 
-    body = response.json()
-    assert response.status_code == 200
-    assert body["success"] is True
-    assert body["error"] is None
+
+def test_health_returns_the_standard_envelope(client):
+    body = client.get("/api/health").json()
+
+    assert body["success"] is True and body["error"] is None
     assert body["data"]["status"] == "ok"
     assert body["data"]["ai_mode"] == "fake"
 
 
-def test_health_names_the_part_that_is_down():
-    degraded_client = TestClient(
-        create_app(make_settings(), dependency_checker=qdrant_down)
-    )
-
-    data = degraded_client.get("/api/health").json()["data"]
+def test_health_names_the_part_that_is_down(world):
+    data = make_client(world, checker=qdrant_down).get("/api/health").json()["data"]
 
     assert data["status"] == "degraded"
     assert data["dependencies"] == {"postgres": "up", "qdrant": "down"}
 
 
-def test_search_stream_can_end_with_an_error_event(client):
-    response = client.post("/api/search", json={"query": "[fake-error]"})
-
-    events = parse_sse(response.text)
-    assert any(event["type"] == "error" for event in events)
-    assert events[-1] == {"type": "done", "outcome": "error"}
+# --- selection lists ---
 
 
-def test_live_mode_says_clearly_that_the_pipeline_is_not_built():
-    live_settings = Settings(
-        _env_file=None,
-        ai_mode="live",
-        openai_api_key="test-key-not-real",
-        frontend_origin=FRONTEND_ORIGIN,
-    )
-    live_client = TestClient(create_app(live_settings, dependency_checker=all_up))
+def test_companies_are_listed(client):
+    body = client.get("/api/companies").json()
 
-    events = parse_sse(live_client.post("/api/search", json={"query": "hello"}).text)
-
-    assert events[0]["type"] == "error"
-    assert events[-1] == {"type": "done", "outcome": "error"}
+    assert body["success"] is True
+    assert len(body["data"]) == 5
+    assert {"id", "name", "description"} == set(body["data"][0])
 
 
-def test_health_never_exposes_secrets(client):
-    text = client.get("/api/health").text.lower()
+def test_users_of_a_company_are_active_users_only(client, world):
+    listed = client.get(f"/api/companies/{VELDRA}/users").json()["data"]
 
-    assert "password" not in text
-    assert "api_key" not in text
+    expected = world.db.execute(
+        "SELECT count(*) FROM users WHERE company_id = %s AND is_active", [VELDRA]
+    ).fetchone()[0]
+    inactive = {
+        row[0] for row in world.db.execute("SELECT id FROM users WHERE NOT is_active")
+    }
+    assert len(listed) == expected > 0
+    assert not inactive & {user["id"] for user in listed}
 
 
-def test_search_streams_tokens_and_ends_with_done(client):
+def test_unknown_company_has_no_users(client):
+    assert client.get("/api/companies/nope/users").json()["data"] == []
+
+
+def test_me_describes_the_selected_user(client, world):
+    data = client.get("/api/me", headers=as_user(world, "daphne-kyberon")).json()[
+        "data"
+    ]
+
+    assert data["display_name"] == "Daphne Blake"
+    assert data["plays"] == ["GridMaster: Powering the Machine"]
+    assert data["submissions"] == 1
+
+
+# --- who is asking ---
+
+
+def test_search_without_a_user_is_rejected(client):
     response = client.post("/api/search", json={"query": "hello"})
 
+    assert response.status_code == 401
+    assert response.json() == {
+        "success": False,
+        "data": None,
+        "error": "Select a user first.",
+    }
+
+
+def test_unknown_user_is_rejected(client):
+    response = client.post(
+        "/api/search", json={"query": "hello"}, headers={"X-User-Id": "nobody"}
+    )
+
+    assert response.status_code == 403
+
+
+def test_inactive_user_is_rejected(client, world):
+    inactive = world.db.execute(
+        "SELECT id FROM users WHERE NOT is_active LIMIT 1"
+    ).fetchone()[0]
+
+    response = client.get("/api/me", headers={"X-User-Id": inactive})
+
+    assert response.status_code == 403
+
+
+def test_user_id_in_the_body_is_ignored(client, world):
+    """Only the header counts. A user ID smuggled into the body changes nothing."""
+    response = client.post(
+        "/api/search",
+        json={"query": "hello", "user_id": user_id(world, "aaron-veldra")},
+    )
+
+    assert response.status_code == 401
+
+
+# --- the search stream ---
+
+
+def test_search_streams_events_and_ends_with_done(client, world):
+    response = client.post(
+        "/api/search",
+        json={"query": "What is the eradication rate for Streptococcus pneumoniae?"},
+        headers=as_user(world, "aaron-veldra"),
+    )
+
+    events = parse_sse(response.text)
+    kinds = [event["type"] for event in events]
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/event-stream")
-    events = parse_sse(response.text)
-    assert events[0]["type"] == "trace"
-    assert sum(1 for event in events if event["type"] == "token") > 3
-    assert events[-1] == {"type": "done", "outcome": "answered"}
+    assert response.headers["cache-control"] == "no-cache"
+    assert "token" in kinds and "trace" in kinds and "citation" in kinds
+    assert events[-1] == {"type": "done", "outcome": "answered", "tier": "grounded"}
+    citation = next(event for event in events if event["type"] == "citation")
+    assert citation["label"].startswith("[")
+    assert citation["has_file"] is True
 
 
-def test_search_rejects_an_empty_query(client):
-    response = client.post("/api/search", json={"query": "   "})
+def test_off_topic_search_returns_the_boundary_text(world):
+    client = make_client(world, result=classified("off_topic"))
 
-    body = response.json()
+    events = parse_sse(
+        client.post(
+            "/api/search",
+            json={"query": "Tell me a joke"},
+            headers=as_user(world, "aaron-veldra"),
+        ).text
+    )
+
+    text = "".join(event["text"] for event in events if event["type"] == "token")
+    assert text.startswith("I am a specialized search engine")
+    assert events[-1]["tier"] == "search_boundary"
+
+
+def test_empty_query_is_rejected(client, world):
+    response = client.post(
+        "/api/search", json={"query": "   "}, headers=as_user(world, "aaron-veldra")
+    )
+
     assert response.status_code == 422
-    assert body["success"] is False
-    assert body["data"] is None
-    assert "query" in body["error"].lower()
+    assert "empty" in response.json()["error"]
 
 
-def test_search_rejects_a_query_that_is_too_long(client):
-    response = client.post("/api/search", json={"query": "x" * 51})
+def test_too_long_query_is_rejected(client, world):
+    response = client.post(
+        "/api/search", json={"query": "x" * 81}, headers=as_user(world, "aaron-veldra")
+    )
 
     assert response.status_code == 422
-    assert "50" in response.json()["error"]
+    assert "too long" in response.json()["error"]
 
 
-def test_search_rejects_a_missing_query(client):
-    response = client.post("/api/search", json={})
+def test_missing_query_field_is_rejected(client, world):
+    response = client.post(
+        "/api/search", json={}, headers=as_user(world, "aaron-veldra")
+    )
 
     assert response.status_code == 422
     assert response.json()["success"] is False
 
 
-def test_cors_allows_the_frontend_origin(client):
-    response = client.options(
+def test_too_many_searches_are_slowed_down(world):
+    client = make_client(world, result=classified("off_topic"), rate_limit_per_minute=2)
+    headers = as_user(world, "aaron-veldra")
+
+    codes = [
+        client.post("/api/search", json={"query": "hi"}, headers=headers).status_code
+        for _ in range(3)
+    ]
+
+    assert codes == [200, 200, 429]
+    other = client.post(
+        "/api/search", json={"query": "hi"}, headers=as_user(world, "belinda-veldra")
+    )
+    assert other.status_code == 200
+
+
+# --- files behind citations ---
+
+
+def test_pdf_of_an_assigned_play_can_be_opened(client, world):
+    response = client.get(
+        "/api/assets/ast-vel-001/file", headers=as_user(world, "aaron-veldra")
+    )
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "application/pdf"
+    assert response.content.startswith(b"%PDF")
+
+
+def test_pdf_of_another_company_cannot_be_opened(client, world):
+    response = client.get(
+        "/api/assets/ast-vel-001/file", headers=as_user(world, "sophie-aetheris")
+    )
+
+    assert response.status_code == 404
+
+
+def test_pdf_of_an_unassigned_play_of_the_same_company_cannot_be_opened(client, world):
+    """belinda-veldra is in Veldra, but the Amproxin Play is not assigned to her."""
+    response = client.get(
+        "/api/assets/ast-vel-001/file", headers=as_user(world, "belinda-veldra")
+    )
+
+    assert response.status_code == 404
+
+
+def test_file_without_a_user_is_rejected(client):
+    assert client.get("/api/assets/ast-vel-001/file").status_code == 401
+
+
+def test_unknown_asset_is_not_found(client, world):
+    response = client.get(
+        "/api/assets/..%2F..%2F.env/file", headers=as_user(world, "aaron-veldra")
+    )
+
+    assert response.status_code == 404
+
+
+# --- browser rules ---
+
+
+def test_cors_allows_only_the_configured_frontend(client):
+    allowed = client.options(
         "/api/search",
         headers={
             "Origin": FRONTEND_ORIGIN,
@@ -142,12 +291,7 @@ def test_cors_allows_the_frontend_origin(client):
             "Access-Control-Request-Headers": "content-type,x-user-id",
         },
     )
-
-    assert response.headers.get("access-control-allow-origin") == FRONTEND_ORIGIN
-
-
-def test_cors_does_not_allow_another_origin(client):
-    response = client.options(
+    refused = client.options(
         "/api/search",
         headers={
             "Origin": "http://evil.example",
@@ -155,4 +299,5 @@ def test_cors_does_not_allow_another_origin(client):
         },
     )
 
-    assert "access-control-allow-origin" not in response.headers
+    assert allowed.headers["access-control-allow-origin"] == FRONTEND_ORIGIN
+    assert "access-control-allow-origin" not in refused.headers

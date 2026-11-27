@@ -83,3 +83,38 @@ def test_scope_cannot_be_changed_after_creation() -> None:
     except AttributeError:
         return
     raise AssertionError("Scope must be frozen")
+
+
+def test_only_history_removes_the_knowledge_branch() -> None:
+    scope = Scope(user_id="u1", company_id="c1", play_ids=frozenset({"p1"}))
+
+    found = branches(build_filter(scope, only=frozenset({"history"})))
+
+    assert list(found) == ["history"]
+
+
+def test_only_knowledge_removes_the_history_branch() -> None:
+    scope = Scope(user_id="u1", company_id="c1", play_ids=frozenset({"p1"}))
+
+    found = branches(build_filter(scope, only=frozenset({"knowledge"})))
+
+    assert list(found) == ["knowledge"]
+    assert found["knowledge"]["company_id"] == "c1"
+
+
+def test_only_knowledge_for_a_user_without_plays_matches_nothing() -> None:
+    """No branch is left. The filter must then match nothing, not everything."""
+    scope = Scope(user_id="u1", company_id="c1", play_ids=frozenset())
+
+    search_filter = build_filter(scope, only=frozenset({"knowledge"}))
+
+    assert not search_filter.should
+    assert conditions(search_filter) == {"source": "__nothing__"}
+
+
+def test_unknown_source_name_cannot_widen_the_filter() -> None:
+    scope = Scope(user_id="u1", company_id="c1", play_ids=frozenset({"p1"}))
+
+    search_filter = build_filter(scope, only=frozenset({"everything"}))
+
+    assert conditions(search_filter) == {"source": "__nothing__"}

@@ -44,6 +44,10 @@ services:
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
       CLASSIFIER_MODEL: ${CLASSIFIER_MODEL:-gpt-6-luna}
       ANSWER_MODEL: ${ANSWER_MODEL:-gpt-6.1-terra}
+      NAME_CHECK_MODE: ${NAME_CHECK_MODE:-log}
+      NUMBER_CHECK_MODE: ${NUMBER_CHECK_MODE:-log}
+      CITATION_CHECK_MODE: ${CITATION_CHECK_MODE:-log}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-30}
       GROUNDING_THRESHOLD: ${GROUNDING_THRESHOLD:-0.35}
       TOP_SOURCES: ${TOP_SOURCES:-5}
       # Inside Docker the services reach each other by name, on their own ports.
@@ -69,6 +73,9 @@ services:
     build: ./backend
     image: reps-search-backend
     environment: *backend-environment
+    volumes:
+      # Only the original files (PDFs, thumbnails) that citations link to, read-only.
+      - ./data/raw_assets:/data/raw_assets:ro
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
     depends_on:

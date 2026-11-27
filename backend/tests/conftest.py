@@ -1,4 +1,4 @@
-"""The real data, loaded once for all leak tests.
+"""The real data, loaded once for all tests that need it (leak and pipeline tests).
 
 The tables go into a private PostgreSQL schema and the pieces into a private Qdrant
 collection. Both are dropped afterwards. Embeddings are fake (no key, no network):
@@ -21,7 +21,7 @@ from loader.embed import FakeEmbedder
 from loader.load import run_load
 from loader.vector_store import VectorStore
 
-DATA = Path(__file__).resolve().parents[3] / "data"
+DATA = Path(__file__).resolve().parents[2] / "data"
 DIMENSIONS = 64
 
 

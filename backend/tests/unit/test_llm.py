@@ -2,9 +2,15 @@
 
 from types import SimpleNamespace
 
+from app.answer import FakeWriter
 from app.classifier import ClassifierResult, FakeClassifier, LlmClassifier
 from app.config import Settings
-from app.llm import classifier_completer, make_classifier
+from app.llm import (
+    OpenAIWriter,
+    classifier_completer,
+    make_classifier,
+    make_writer,
+)
 
 
 def settings(**overrides) -> Settings:
@@ -44,3 +50,38 @@ def test_completer_asks_for_the_fixed_form_and_returns_the_text() -> None:
     assert call["input"] == "the data"
     assert call["text_format"] is ClassifierResult
     assert call["store"] is False
+
+
+class StandInStreamClient:
+    def __init__(self, events) -> None:
+        self.calls: list[dict] = []
+        self.responses = SimpleNamespace(create=self._create)
+        self._events = events
+
+    def _create(self, **kwargs):
+        self.calls.append(kwargs)
+        return iter(self._events)
+
+
+def test_writer_yields_only_the_text_pieces_of_the_stream() -> None:
+    events = [
+        SimpleNamespace(type="response.created"),
+        SimpleNamespace(type="response.output_text.delta", delta="The rate "),
+        SimpleNamespace(type="response.output_text.delta", delta=""),
+        SimpleNamespace(type="response.output_text.delta", delta="is 94.2%."),
+        SimpleNamespace(type="response.completed"),
+    ]
+    client = StandInStreamClient(events)
+
+    chunks = list(OpenAIWriter(client, "answer-model").stream("rules", "data"))
+
+    assert chunks == ["The rate ", "is 94.2%."]
+    call = client.calls[0]
+    assert call["model"] == "answer-model"
+    assert call["stream"] is True and call["store"] is False
+
+
+def test_fake_mode_gives_the_fake_writer_and_live_mode_the_real_one() -> None:
+    assert isinstance(make_writer(settings(ai_mode="fake")), FakeWriter)
+    live = make_writer(settings(ai_mode="live", openai_api_key="test-key-not-real"))
+    assert isinstance(live, OpenAIWriter)

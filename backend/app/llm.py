@@ -3,8 +3,11 @@
 Everything else receives small functions from here, so tests can pass in fakes.
 """
 
+from collections.abc import Iterator
+
 from openai import OpenAI
 
+from app.answer import FakeWriter, Writer
 from app.classifier import (
     Classifier,
     ClassifierResult,
@@ -51,3 +54,36 @@ def make_classifier(settings: Settings) -> Classifier:
         return FakeClassifier()
     client = make_client(settings, settings.classifier_timeout_seconds)
     return LlmClassifier(classifier_completer(client, settings.classifier_model))
+
+
+ANSWER_MAX_OUTPUT_TOKENS = 700
+TEXT_DELTA_EVENT = "response.output_text.delta"
+
+
+class OpenAIWriter:
+    """Streams answer text from the answer model, chunk by chunk."""
+
+    def __init__(self, client: OpenAI, model: str) -> None:
+        self._client = client
+        self._model = model
+
+    def stream(self, instructions: str, user_text: str) -> Iterator[str]:
+        events = self._client.responses.create(
+            model=self._model,
+            instructions=instructions,
+            input=user_text,
+            reasoning={"effort": "none"},
+            max_output_tokens=ANSWER_MAX_OUTPUT_TOKENS,
+            store=False,
+            stream=True,
+        )
+        for event in events:
+            if event.type == TEXT_DELTA_EVENT and event.delta:
+                yield event.delta
+
+
+def make_writer(settings: Settings) -> Writer:
+    if settings.ai_mode == "fake" or settings.openai_api_key is None:
+        return FakeWriter()
+    client = make_client(settings, settings.answer_timeout_seconds)
+    return OpenAIWriter(client, settings.answer_model)

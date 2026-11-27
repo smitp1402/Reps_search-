@@ -12,7 +12,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.routes import build_router
 from app.config import ConfigurationError, Settings, get_settings
 from app.dependencies_check import DependencyChecker, check_dependencies
+from app.engine import build_engine
 from app.errors import register_error_handlers
+from app.router import Engine
 
 ALLOWED_METHODS = ["GET", "POST", "PUT"]
 ALLOWED_HEADERS = ["Content-Type", "X-User-Id"]
@@ -32,6 +34,7 @@ def settings_or_exit() -> Settings:
 def create_app(
     settings: Settings | None = None,
     dependency_checker: DependencyChecker = check_dependencies,
+    engine: Engine | None = None,
 ) -> FastAPI:
     resolved = settings or settings_or_exit()
     logging.basicConfig(level=resolved.log_level)
@@ -44,5 +47,7 @@ def create_app(
         allow_headers=ALLOWED_HEADERS,
     )
     register_error_handlers(app)
-    app.include_router(build_router(resolved, dependency_checker))
+    app.include_router(
+        build_router(resolved, dependency_checker, engine or build_engine(resolved))
+    )
     return app

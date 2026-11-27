@@ -12,8 +12,7 @@ import pytest
 
 from app.access import build_filter, load_scope
 from app.retriever import search
-
-from .conftest import StoredPiece, World
+from tests.conftest import StoredPiece, World
 
 ACTIVE_USERS = 218
 INACTIVE_USERS = 6

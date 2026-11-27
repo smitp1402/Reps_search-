@@ -1,27 +1,30 @@
-"""HTTP routes of the skeleton: health and the search stream."""
+"""HTTP routes: health, selection lists, the search stream and citation files."""
 
-from collections.abc import AsyncIterator
+from collections.abc import Iterator
+from typing import Annotated
 
-from fastapi import APIRouter, Request
-from fastapi.responses import StreamingResponse
+from fastapi import APIRouter, Depends, Header
+from fastapi.responses import FileResponse, StreamingResponse
 
+from app import directory
+from app.access import Scope, load_scope
 from app.config import Settings
 from app.dependencies_check import DependencyChecker
-from app.errors import InvalidQueryError
-from app.fake_stream import fake_answer_events
-from app.schemas import (
-    ApiEnvelope,
-    DoneEvent,
-    ErrorEvent,
-    HealthData,
-    SearchRequest,
-    StreamEvent,
+from app.errors import (
+    AccessError,
+    InvalidQueryError,
+    NotFoundError,
+    TooManyRequestsError,
 )
-from app.sse import SSE_HEADERS, SSE_MEDIA_TYPE, to_sse
+from app.rate_limit import RateLimiter
+from app.router import Engine, answer_events
+from app.schemas import ApiEnvelope, HealthData, SearchRequest
+from app.sse import SSE_HEADERS, SSE_MEDIA_TYPE, format_sse
 
-PIPELINE_NOT_BUILT_MESSAGE = (
-    "Search is not available yet. The answer pipeline is not built."
-)
+MISSING_USER_MESSAGE = "Select a user first."
+UNKNOWN_USER_MESSAGE = "This user does not exist or is not active."
+RATE_LIMIT_MESSAGE = "Too many searches. Please wait a minute and try again."
+FILE_NOT_FOUND_MESSAGE = "This file is not available."
 
 
 def clean_query(raw_query: str, max_chars: int) -> str:
@@ -36,15 +39,25 @@ def clean_query(raw_query: str, max_chars: int) -> str:
     return query
 
 
-async def pipeline_not_built_events() -> AsyncIterator[StreamEvent]:
-    yield ErrorEvent(message=PIPELINE_NOT_BUILT_MESSAGE)
-    yield DoneEvent(outcome="error")
-
-
 def build_router(
-    settings: Settings, check_dependencies: DependencyChecker
+    settings: Settings, check_dependencies: DependencyChecker, engine: Engine
 ) -> APIRouter:
     router = APIRouter(prefix="/api")
+    limiter = RateLimiter(settings.rate_limit_per_minute)
+
+    def current_scope(
+        x_user_id: Annotated[str | None, Header()] = None,
+    ) -> Scope:
+        """The only place a user ID enters the system. Everything else gets a Scope."""
+        if not x_user_id or not x_user_id.strip():
+            raise AccessError(401, MISSING_USER_MESSAGE)
+        with engine.connect() as connection:
+            scope = load_scope(connection, x_user_id.strip())
+        if scope is None:
+            raise AccessError(403, UNKNOWN_USER_MESSAGE)
+        return scope
+
+    current = Annotated[Scope, Depends(current_scope)]
 
     @router.get("/health")
     async def health() -> ApiEnvelope[HealthData]:
@@ -57,15 +70,51 @@ def build_router(
         )
         return ApiEnvelope[HealthData](success=True, data=data)
 
+    @router.get("/companies")
+    def companies() -> ApiEnvelope[list[directory.CompanyItem]]:
+        with engine.connect() as connection:
+            return ApiEnvelope(success=True, data=directory.list_companies(connection))
+
+    @router.get("/companies/{company_id}/users")
+    def users(company_id: str) -> ApiEnvelope[list[directory.UserItem]]:
+        with engine.connect() as connection:
+            return ApiEnvelope(
+                success=True, data=directory.list_users(connection, company_id)
+            )
+
+    @router.get("/me")
+    def me(scope: current) -> ApiEnvelope[directory.MeData]:
+        with engine.connect() as connection:
+            return ApiEnvelope(success=True, data=directory.load_me(connection, scope))
+
+    @router.get("/assets/{asset_id}/file")
+    def asset_file(
+        asset_id: str, scope: current, thumbnail: bool = False
+    ) -> FileResponse:
+        with engine.connect() as connection:
+            found = directory.find_asset_file(
+                connection, scope, asset_id, settings.data_dir, thumbnail
+            )
+        if found is None:
+            raise NotFoundError(FILE_NOT_FOUND_MESSAGE)
+        return FileResponse(
+            found.path,
+            filename=found.download_name,
+            content_disposition_type="inline",
+        )
+
     @router.post("/search")
-    async def search(body: SearchRequest, _request: Request) -> StreamingResponse:
+    def search(body: SearchRequest, scope: current) -> StreamingResponse:
         query = clean_query(body.query, settings.max_query_chars)
-        if settings.ai_mode == "fake":
-            events = fake_answer_events(query, settings.fake_token_delay_seconds)
-        else:
-            events = pipeline_not_built_events()
+        if not limiter.allow(scope.user_id):
+            raise TooManyRequestsError(RATE_LIMIT_MESSAGE)
+
+        def stream() -> Iterator[str]:
+            for event in answer_events(engine, scope, query):
+                yield format_sse(event)
+
         return StreamingResponse(
-            to_sse(events), media_type=SSE_MEDIA_TYPE, headers=SSE_HEADERS
+            stream(), media_type=SSE_MEDIA_TYPE, headers=SSE_HEADERS
         )
 
     return router

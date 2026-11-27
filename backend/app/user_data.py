@@ -8,6 +8,7 @@ from dataclasses import dataclass
 import psycopg
 
 from app.access import Scope
+from app.citations import AssetInfo
 
 NAME_QUERY = "SELECT display_name FROM users WHERE id = %s"
 
@@ -49,3 +50,23 @@ def load_profile(connection: psycopg.Connection, scope: Scope) -> UserProfile:
             if term and term not in terms:
                 terms.append(term)
     return UserProfile(display_name=display_name, known_terms=tuple(terms))
+
+
+ASSET_INFO_QUERY = """
+    SELECT id, type, raw_file IS NOT NULL, thumbnail IS NOT NULL
+    FROM asset
+    WHERE id = ANY(%s) AND company_id = %s
+"""
+
+
+def load_asset_info(
+    connection: psycopg.Connection, asset_ids: list[str], company_id: str
+) -> dict[str, AssetInfo]:
+    """Type and available files of the given assets, inside one company only."""
+    if not asset_ids:
+        return {}
+    rows = connection.execute(ASSET_INFO_QUERY, [asset_ids, company_id])
+    return {
+        asset_id: AssetInfo(type=kind, has_file=has_file, has_thumbnail=has_thumbnail)
+        for asset_id, kind, has_file, has_thumbnail in rows
+    }

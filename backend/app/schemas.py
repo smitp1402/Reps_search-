@@ -57,6 +57,9 @@ class CitationEvent(FrozenModel):
     kind: str
     asset_id: str | None = None
     has_file: bool = False
+    has_thumbnail: bool = False
+    # The full citation text, for example "[amproxin_guide.pdf: Page 1 – Table 1]".
+    label: str = ""
 
 
 class TraceEvent(FrozenModel):
@@ -65,6 +68,16 @@ class TraceEvent(FrozenModel):
     type: Literal["trace"] = "trace"
     step: str
     detail: str
+
+
+class ReplaceEvent(FrozenModel):
+    """Throw away the answer text shown so far and show this text instead.
+
+    Sent when a check fails after the answer was already streamed.
+    """
+
+    type: Literal["replace"] = "replace"
+    text: str
 
 
 class ErrorEvent(FrozenModel):
@@ -79,6 +92,20 @@ class DoneEvent(FrozenModel):
 
     type: Literal["done"] = "done"
     outcome: Literal["answered", "refused", "error"]
+    # Which path produced the result.
+    tier: (
+        Literal[
+            "grounded",
+            "structured",
+            "general_fallback",
+            "search_boundary",
+            "proprietary_guardrail",
+            "no_submissions",
+        ]
+        | None
+    ) = None
 
 
-type StreamEvent = TokenEvent | CitationEvent | TraceEvent | ErrorEvent | DoneEvent
+type StreamEvent = (
+    TokenEvent | CitationEvent | TraceEvent | ReplaceEvent | ErrorEvent | DoneEvent
+)

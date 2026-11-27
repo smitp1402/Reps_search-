@@ -47,6 +47,7 @@ class Source:
     source: str
     text: str
     company_id: str
+    extra_text: str | None = None
     file_name: str | None = None
     page: int | None = None
     asset_id: str | None = None
@@ -133,6 +134,7 @@ def _source_of(parent: dict[str, Any], hits: list[Any]) -> Source:
         source=parent["source"],
         text=parent["text"],
         company_id=parent["company_id"],
+        extra_text=parent.get("extra_text"),
         file_name=parent.get("file_name"),
         page=parent.get("page"),
         asset_id=parent.get("asset_id"),
@@ -150,18 +152,20 @@ def search(
     scope: Scope | None,
     vector: Sequence[float],
     limit: int = DEFAULT_LIMIT,
+    only: frozenset[str] | None = None,
 ) -> list[Source]:
     """Return the best sources this user may see, best first.
 
     No scope (unknown or inactive user) means no search. A source whose parent is
     not inside the scope is dropped, so a wrong label cannot leak a page.
+    `only` narrows the search to "knowledge" or "history"; it cannot widen it.
     """
     if limit < 1:
         raise ValueError("limit must be 1 or more")
     if scope is None:
         return []
 
-    scope_filter = build_filter(scope)
+    scope_filter = build_filter(scope, only)
     grouped = _best_hits_by_parent(client, collection, scope_filter, vector, limit)
     parents = _fetch_parents(client, collection, scope_filter, list(grouped))
     return [

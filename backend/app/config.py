@@ -62,8 +62,32 @@ class Settings(BaseSettings):
     # How many distinct sources the answer writer receives.
     top_sources: int = Field(default=5, ge=1, le=20)
 
+    # Fixed texts. They are sent by code, never written by the AI.
+    search_boundary_text: str = (
+        "I am a specialized search engine for your assigned Reps materials. "
+        "I cannot assist with queries outside of your professional scope."
+    )
+    proprietary_text: str = (
+        "I cannot find any specific information in your assigned materials "
+        "regarding this query."
+    )
+    fallback_disclaimer: str = (
+        "This response is based on general sales knowledge and is not found "
+        "in your assigned company materials."
+    )
+    no_submissions_text: str = "You have no practice submissions yet."
+    mixed_note_text: str = "The rest of your query is outside your professional scope."
+
+    # Checks after retrieval and after the answer is written.
+    # off = do not run, log = run and record only, block = replace the answer by a refusal.
+    name_check_mode: Literal["off", "log", "block"] = "log"
+    number_check_mode: Literal["off", "log", "block"] = "log"
+    citation_check_mode: Literal["off", "log", "block"] = "log"
+
+    # Searches allowed per user per minute.
+    rate_limit_per_minute: int = Field(default=30, ge=1, le=10000)
+
     max_query_chars: int = Field(default=500, ge=1, le=5000)
-    fake_token_delay_seconds: float = Field(default=0.05, ge=0, le=2)
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 
     @model_validator(mode="after")

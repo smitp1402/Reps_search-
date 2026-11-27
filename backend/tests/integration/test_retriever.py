@@ -200,3 +200,24 @@ def test_limit_must_be_positive(store):
 
     with pytest.raises(ValueError, match="limit"):
         run(store, ME, limit=0)
+
+
+def test_only_history_leaves_knowledge_out(store):
+    fill(store, knowledge("page-1", EAST), history("mine", LESS_EAST, user="me"))
+
+    assert keys(run(store, ME, only=frozenset({"history"}))) == ["mine"]
+
+
+def test_only_knowledge_without_plays_finds_nothing(store):
+    fill(store, knowledge("page-1", EAST), history("mine", LESS_EAST, user="me"))
+    no_plays = Scope(user_id="me", company_id="c1", play_ids=frozenset())
+
+    assert run(store, no_plays, only=frozenset({"knowledge"})) == []
+
+
+def test_source_carries_the_tables_of_its_page(store):
+    fill(store, knowledge("page-1", EAST, extra_text="Table 1: A | B"))
+
+    (source,) = run(store, ME)
+
+    assert source.extra_text == "Table 1: A | B"
