@@ -1,34 +1,15 @@
 """Content load against the real Qdrant and PostgreSQL, with fake (deterministic) embeddings."""
 
-import uuid
-from collections.abc import Iterator
 from pathlib import Path
 
-import pytest
-from qdrant_client import QdrantClient, models
+from qdrant_client import models
 
-from app.config import load_settings
 from loader.embed import FakeEmbedder
 from loader.load import run_load
 from loader.vector_store import VectorStore
 
 DATA = Path(__file__).resolve().parents[3] / "data"
 DIMENSIONS = 64
-
-
-@pytest.fixture
-def store() -> Iterator[VectorStore]:
-    client = QdrantClient(url=load_settings().qdrant_url, timeout=10)
-    try:
-        client.get_collections()
-    except Exception as error:  # noqa: BLE001 - any connection problem means "skip"
-        pytest.skip(f"Qdrant is not reachable (start it with docker compose): {error}")
-    vector_store = VectorStore(client, f"test_{uuid.uuid4().hex[:12]}")
-    try:
-        yield vector_store
-    finally:
-        client.delete_collection(vector_store.collection)
-        client.close()
 
 
 def load(db, store: VectorStore, **kwargs):
