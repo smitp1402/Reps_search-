@@ -26,6 +26,10 @@ Rules:
    {SENTINEL} and nothing else. This includes: the question names a product,
    drug, person or thing that the sources do not mention; or the question asks
    about another person's work.
+   A small spelling mistake is not a different name: "Orbivax" in the question
+   and "Orbivex" in the sources are the same product, so answer. A short question
+   with only a few key words is still a question: answer what the sources say
+   about those words.
 7. If the question also has a part that is not about work (a joke, small talk),
    ignore that part silently.
 8. When a source is the user's own practice recording, say what the user said and

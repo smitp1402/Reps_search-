@@ -80,9 +80,9 @@ class Settings(BaseSettings):
 
     # Checks after retrieval and after the answer is written.
     # off = do not run, log = run and record only, block = replace the answer by a refusal.
-    name_check_mode: Literal["off", "log", "block"] = "log"
-    number_check_mode: Literal["off", "log", "block"] = "log"
-    citation_check_mode: Literal["off", "log", "block"] = "log"
+    name_check_mode: Literal["off", "log", "block"] = "block"
+    number_check_mode: Literal["off", "log", "block"] = "block"
+    citation_check_mode: Literal["off", "log", "block"] = "block"
 
     # Searches allowed per user per minute.
     rate_limit_per_minute: int = Field(default=30, ge=1, le=10000)

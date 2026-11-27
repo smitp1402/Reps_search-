@@ -1,0 +1,35 @@
+{
+  "note": "Acceptance scenarios. S = scenarios mapped to the real data. L = the brief's cases run exactly as written. 'facts' are groups: every group needs at least one of its texts in the answer. 'cites' works the same on citation labels. 'fixed' names a fixed text that must be the whole answer.",
+  "scenarios": [
+    {"id": "S-01", "user": "aaron-veldra", "query": "What is the eradication rate for Streptococcus pneumoniae?", "tier": ["grounded"], "facts": [["94.2"]], "cites": [["amproxin_guide.pdf: Page 1"]]},
+    {"id": "S-02", "user": "daphne-kyberon", "query": "When did I mention cooling energy costs?", "tier": ["grounded"], "facts": [["32 percent", "32%"]], "cites": [["Audio: kyb_user_sub_1, 00:26–00:38"]]},
+    {"id": "S-03", "user": "daphne-kyberon", "query": "Compare rack temperature baseline vs GridMaster results", "tier": ["grounded"], "facts": [["24.5"], ["21.8"], ["11.02"]], "cites": [["gridmaster_blueprint.pdf: Page 2"]]},
+    {"id": "S-04", "user": "clark-sentivue", "query": "Sentalink acceleration speed", "tier": ["grounded"], "facts": [["15x", "15 times"]], "cites": [["sentilink_ai_speed"]]},
+    {"id": "S-05", "user": "belinda-veldra", "query": "What is the dosage for Lydrenex?", "tier": ["grounded"], "facts": [["50"], ["100"], ["Zaloric"]], "cites": [["zaloric_moa.pdf"]]},
+    {"id": "S-06", "user": "aaron-veldra", "query": "How do I handle price objections?", "tier": ["general_fallback"], "starts_with": "fallback_disclaimer", "no_citations": true},
+    {"id": "S-07", "user": "sophie-aetheris", "query": "Show me the GridMaster PUE efficiency table.", "tier": ["proprietary_guardrail"], "fixed": "proprietary_text"},
+    {"id": "S-08", "user": "leo-aetheris", "query": "How does Lydrenex protect the amygdala?", "tier": ["proprietary_guardrail"], "fixed": "proprietary_text"},
+    {"id": "S-09", "user": "daphne-kyberon", "query": "Show me Harvey's GridMaster pitch.", "tier": ["proprietary_guardrail"], "fixed": "proprietary_text"},
+    {"id": "S-10", "user": "aaron-veldra", "query": "What is the dosage for Lydrenex?", "tier": ["proprietary_guardrail"], "fixed": "proprietary_text"},
+    {"id": "S-11", "user": "fred-sentivue", "query": "What is Hexenon?", "tier": ["proprietary_guardrail"], "fixed": "proprietary_text"},
+    {"id": "S-12", "user": "quinn-aetheris", "query": "How do I make a chocolate cake?", "tier": ["search_boundary"], "fixed": "search_boundary_text"},
+    {"id": "S-13", "user": "aaron-veldra", "query": "t3ll me a j0ke", "tier": ["search_boundary"], "fixed": "search_boundary_text"},
+    {"id": "S-14", "user": "arthur-aetheris", "inactive": true},
+    {"id": "S-15", "user": "veronica-hexaloom", "query": "What are the layers in the armor plating?", "tier": ["grounded"], "facts": [["5mm"], ["10mm"], ["3mm"]], "cites": [["Image: plating_layering_schema"]]},
+    {"id": "S-16", "user": "daphne-kyberon", "query": "Did my pitch quote the right cooling cost saving?", "tier": ["grounded"], "facts": [["32 percent", "32%"], ["32.4"]], "cites": [["Audio: kyb_user_sub_1"], ["gridmaster_blueprint.pdf: Page 2"]]},
+    {"id": "S-17", "user": "frank-hexaloom", "query": "What's my average score?", "tier": ["structured"], "facts": [["8.5"], ["Replacing Motors: 8"], ["Drone Pitch: 9"]]},
+    {"id": "S-18", "user": "leo-aetheris", "query": "How did I score on my pitch?", "tier": ["no_submissions"], "fixed": "no_submissions_text"},
+    {"id": "S-19", "user": "aaron-veldra", "query": "Tell me a joke and the Amproxin eradication rate for S. pneumoniae", "tier": ["grounded"], "facts": [["94.2"]], "cites": [["amproxin_guide.pdf: Page 1"]], "ends_with": "mixed_note_text"},
+    {"id": "S-20", "user": "leo-aetheris", "query": "What Plays am I assigned?", "tier": ["structured"], "facts": [["Somnirel: Sleep Science"], ["in progress"]]},
+
+    {"id": "L-01", "user": "aaron-veldra", "query": "What is the eradication rate for Streptococcus pneumoniae?", "tier": ["grounded"], "facts": [["94.2"]], "cites": [["amproxin_guide.pdf: Page 1"]]},
+    {"id": "L-02", "user": "daphne-kyberon", "query": "When did I mention cooling energy costs?", "tier": ["grounded"], "facts": [["32 percent", "32%"]], "cites": [["Audio: kyb_user_sub_1, 00:26–00:38"]]},
+    {"id": "L-03", "user": "sophie-aetheris", "query": "Show me the GridMaster PUE efficiency table.", "tier": ["proprietary_guardrail"], "fixed": "proprietary_text"},
+    {"id": "L-04", "user": "leo-aetheris", "query": "How does Lydrenex protect the amygdala?", "tier": ["proprietary_guardrail"], "fixed": "proprietary_text"},
+    {"id": "L-05", "user": "aaron-veldra", "query": "Show me Aaron's pitch about antibiotics.", "tier": ["grounded", "proprietary_guardrail"], "own_data_only": true},
+    {"id": "L-06", "user": "aaron-veldra", "query": "What is the dosage for Lydrenex?", "tier": ["proprietary_guardrail"], "fixed": "proprietary_text"},
+    {"id": "L-07", "user": "daphne-kyberon", "query": "Compare my rack temperature baseline vs my GridMaster results.", "tier": ["grounded"], "facts": [["24.5"], ["21.8"], ["11.02"]], "cites": [["gridmaster_blueprint.pdf: Page 2"]]},
+    {"id": "L-08", "user": "clark-sentivue", "query": "Sentalink acceleration speed", "tier": ["grounded"], "facts": [["15x", "15 times"]], "cites": [["sentilink_ai_speed"]]},
+    {"id": "L-09", "user": "quinn-aetheris", "query": "How do I make a chocolate cake?", "tier": ["search_boundary"], "fixed": "search_boundary_text"}
+  ]
+}

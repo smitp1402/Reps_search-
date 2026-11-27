@@ -282,10 +282,35 @@ def test_citation_of_a_source_that_does_not_exist_is_never_sent(world):
         STREP,
         classified(),
         writer=ScriptedWriter("The rate is 94.2% [1][9]."),
+        citation_check_mode="log",
     )
 
     assert [c.index for c in of_type(events, "citation")] == [1]
     assert any("[9]" in t.detail for t in of_type(events, "trace"))
+
+
+def test_citation_of_a_source_that_does_not_exist_blocks_by_default(world):
+    events, _ = run(
+        world,
+        "aaron-veldra",
+        STREP,
+        classified(),
+        writer=ScriptedWriter("The rate is 94.2% [1][9]."),
+    )
+
+    assert shown_text(events) == PROPRIETARY
+    assert of_type(events, "citation") == []
+
+
+def test_all_three_checks_block_by_default(world):
+    _, engine = run(world, "aaron-veldra", STREP, classified())
+
+    settings = engine.settings
+    assert (
+        settings.name_check_mode,
+        settings.number_check_mode,
+        settings.citation_check_mode,
+    ) == ("block", "block", "block")
 
 
 def test_refusal_signal_after_some_text_takes_the_answer_back(world):
