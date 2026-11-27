@@ -7,13 +7,14 @@ The pages of Reps Search (Next.js, TypeScript, Tailwind):
 - `/search` — the chat page: menu and question history on the left, the answers in the middle, and the sources of an answer on the right (shown only when the answer has sources).
 - `/settings` — the user's profile (read-only), light / dark / system, and the voice for reading answers aloud.
 
-Kept in the browser only: the theme and the voice settings (`localStorage`), the chosen user and the
-questions asked in this tab (`sessionStorage`). The history keeps question text only, never an answer:
-clicking an old question asks it again, so access is checked again.
+Kept in the browser only: the theme and the voice settings (`localStorage`), the chosen user and their
+chat sessions (`sessionStorage`, so they end with the browser tab).
 
-The chat page keeps the questions and answers of the current session on screen. They live in memory only:
-a reload, "New session" or another user clears them. Each question is still sent on its own; the search
-does not read the earlier ones.
+A session is the questions and answers between two clicks on "New session". The menu lists the saved
+sessions by their first question; a click shows a session again as it was and asks nothing. A saved answer
+is a copy from the time it was given, so it is not checked against the user's access again when it is shown.
+That is why sessions stay in the tab, per user, and "Log out" removes them. Each question is still sent on
+its own; the search does not read the earlier ones.
 
 Reading aloud uses the browser's built-in voice (Web Speech API). Nothing is sent to a server for it.
 See the README in the project root for how to run the whole application.
@@ -30,5 +31,5 @@ npm test
 
 `NEXT_PUBLIC_API_URL` (in `.env.local`) is the address of the API as the browser sees it.
 
-"Log out" (on the Settings page) is a stand-in, because the demo has no sign-in: it forgets the chosen user, the question list and
-the answers of this tab and opens the landing page.
+"Log out" (on the Settings page) is a stand-in, because the demo has no sign-in: it forgets the chosen user and their saved
+sessions in this tab and opens the landing page.
