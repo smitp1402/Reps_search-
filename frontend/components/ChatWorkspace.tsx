@@ -278,13 +278,16 @@ export function ChatWorkspace({ user }: ChatWorkspaceProps) {
           </div>
         </main>
 
-        <aside className="flex shrink-0 flex-col xl:min-h-0 xl:w-88">
-          <SourcesPanel
-            citations={shown ? shown.answer.citations : []}
-            userId={user.id}
-            question={turns.length > 1 && shown ? shown.question : null}
-          />
-        </aside>
+        {/* The sources panel appears only when the shown answer has sources. */}
+        {shown && shown.answer.citations.length > 0 && (
+          <aside className="flex shrink-0 animate-fade-up flex-col xl:min-h-0 xl:w-88">
+            <SourcesPanel
+              citations={shown.answer.citations}
+              userId={user.id}
+              question={turns.length > 1 ? shown.question : null}
+            />
+          </aside>
+        )}
       </div>
     </AppShell>
   );

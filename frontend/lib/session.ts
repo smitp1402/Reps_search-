@@ -54,9 +54,27 @@ export function readSelectedUserRaw(): string | null {
   return window.sessionStorage.getItem(STORAGE_KEY);
 }
 
+// True from "Log out" until a user is chosen again. Pages use it to send a logged-out
+// visitor to the landing page instead of onboarding.
+let loggedOut = false;
+
+export function wasLoggedOut(): boolean {
+  return loggedOut;
+}
+
 export function saveSelectedUser(user: SelectedUser): void {
   window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(user));
+  loggedOut = false;
   notify();
+}
+
+/**
+ * "Log out" of this demo. There is no real sign-in, so this only forgets the chosen
+ * user of this tab; nothing is sent to the server.
+ */
+export function logOut(): void {
+  loggedOut = true;
+  clearSelectedUser();
 }
 
 export function clearSelectedUser(): void {

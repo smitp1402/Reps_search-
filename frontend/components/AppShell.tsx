@@ -3,6 +3,7 @@
 import {
   BookOpen,
   History,
+  LogOut,
   Plus,
   Search,
   Settings,
@@ -12,9 +13,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { setPendingQuestion } from "@/lib/history";
+import { forgetHistory, setPendingQuestion } from "@/lib/history";
 import { initials } from "@/lib/people";
-import type { SelectedUser } from "@/lib/session";
+import { logOut, type SelectedUser } from "@/lib/session";
+import { clearThread } from "@/lib/thread";
 import { CARD, FOCUS_RING, INK_BUTTON } from "@/lib/ui";
 
 import { BackButton } from "./BackButton";
@@ -58,6 +60,16 @@ export function AppShell({
 }: AppShellProps) {
   const router = useRouter();
   const newQuestionClass = `${INK_BUTTON} group h-11 w-full justify-start px-4 text-sm`;
+
+  /** A mock log out: forget this tab's user, questions and answers, then go to the landing page. */
+  function handleLogOut() {
+    if (user) {
+      forgetHistory(user.id);
+    }
+    clearThread();
+    logOut();
+    router.push("/");
+  }
 
   function ask(question: string) {
     if (onAsk) {
@@ -168,7 +180,7 @@ export function AppShell({
         )}
 
         {/* The profile box: who is chosen, and the way to the settings. */}
-        <div className="flex items-center gap-2 rounded-xl bg-surface-soft py-2 pl-2 pr-2 lg:mt-auto">
+        <div className="flex items-center gap-1 rounded-xl bg-surface-soft py-2 pl-2 pr-1 lg:mt-auto">
           {/* The profile picture: the person's initials, or a plain icon when nobody is chosen. */}
           <span
             aria-hidden="true"
@@ -186,18 +198,11 @@ export function AppShell({
                 <p className="truncate text-sm font-semibold">
                   {user.displayName}
                 </p>
-                {/* The company name gives way first, so "Change user" always stays readable. */}
-                <p className="flex items-center gap-1 text-xs text-muted">
-                  <span className="min-w-0 truncate" title={user.companyName}>
-                    {user.companyName}
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <Link
-                    href="/onboarding"
-                    className={`shrink-0 rounded-sm underline underline-offset-2 hover:text-primary hover:no-underline ${FOCUS_RING}`}
-                  >
-                    Change user
-                  </Link>
+                <p
+                  className="truncate text-xs text-muted"
+                  title={user.companyName}
+                >
+                  {user.companyName}
                 </p>
               </>
             ) : (
@@ -228,11 +233,25 @@ export function AppShell({
               aria-hidden="true"
             />
           </Link>
+          {user && (
+            <button
+              type="button"
+              onClick={handleLogOut}
+              aria-label="Log out"
+              title="Log out"
+              className={`group inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted transition-colors duration-150 hover:bg-primary-soft hover:text-primary active:opacity-80 ${FOCUS_RING}`}
+            >
+              <LogOut
+                className="size-5 transition-transform duration-200 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </button>
+          )}
         </div>
       </aside>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
-        <BackButton />
+        {active === "settings" && <BackButton />}
         {children}
       </div>
     </div>

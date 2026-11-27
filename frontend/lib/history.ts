@@ -59,6 +59,14 @@ export function rememberQuestion(userId: string, question: string): void {
   }
 }
 
+/** Forgets this user's questions in this tab. Used by "Log out". */
+export function forgetHistory(userId: string): void {
+  window.sessionStorage.removeItem(STORAGE_PREFIX + userId);
+  for (const listener of listeners) {
+    listener();
+  }
+}
+
 // A question chosen on another page (onboarding, settings) that the chat page should ask
 // when it opens. Kept in memory only, with the user it belongs to.
 let pending: { userId: string; question: string } | null = null;

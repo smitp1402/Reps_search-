@@ -4,16 +4,18 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import { ChatWorkspace } from "@/components/ChatWorkspace";
+import { wasLoggedOut } from "@/lib/session";
 import { useSelectedUser } from "@/lib/useSelectedUser";
 
 export default function SearchPage() {
   const router = useRouter();
   const { ready, user } = useSelectedUser();
 
-  // Nobody selected (for example the address was opened directly): choose a user first.
+  // Nobody selected: after "Log out" go to the landing page; otherwise (for example the
+  // address was opened directly) choose a user first.
   useEffect(() => {
     if (ready && !user) {
-      router.replace("/onboarding");
+      router.replace(wasLoggedOut() ? "/" : "/onboarding");
     }
   }, [ready, user, router]);
 
