@@ -9,6 +9,7 @@ import { setPendingQuestion } from "@/lib/history";
 import type { SelectedUser } from "@/lib/session";
 import { CARD, FOCUS_RING, INK_BUTTON } from "@/lib/ui";
 
+import { BackButton } from "./BackButton";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -23,14 +24,13 @@ interface AppShellProps {
   currentQuestion?: string;
   /** Asks a question from the history. Without it, the question is handed to the chat page. */
   onAsk?: (question: string) => void;
-  /** Clears the chat page. Without it, "New question" is a link to the chat page. */
+  /** Clears the chat page. Without it, "New session" is a link to the chat page. */
   onNewQuestion?: () => void;
   children: ReactNode;
 }
 
 const NAV = [
   { id: "search", href: "/search", label: "Search", icon: Search },
-  { id: "settings", href: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
 const SECTION_TITLE =
@@ -80,7 +80,7 @@ export function AppShell({
                 className="size-4 transition-transform duration-200 group-hover:rotate-90"
                 aria-hidden="true"
               />
-              New question
+              New session
             </button>
           ) : (
             <Link href="/search" className={newQuestionClass}>
@@ -88,7 +88,7 @@ export function AppShell({
                 className="size-4 transition-transform duration-200 group-hover:rotate-90"
                 aria-hidden="true"
               />
-              New question
+              New session
             </Link>
           ))}
 
@@ -96,7 +96,7 @@ export function AppShell({
           {NAV.map(({ id, href, label, icon: Icon }) => (
             <Link
               key={id}
-              href={user || id === "settings" ? href : "/onboarding"}
+              href={user ? href : "/onboarding"}
               aria-current={id === active ? "page" : undefined}
               className={`group flex h-10 flex-1 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors duration-150 lg:flex-none ${FOCUS_RING} ${
                 id === active
@@ -160,37 +160,59 @@ export function AppShell({
           </section>
         )}
 
-        <div className="flex flex-col gap-0.5 rounded-xl bg-surface-soft px-3 py-2.5 lg:mt-auto">
-          {user ? (
-            <>
-              <p className="truncate text-sm font-semibold">
-                {user.displayName}
-              </p>
-              <p className="text-xs text-muted">
-                <span>{user.companyName} · </span>
+        {/* The profile box: who is chosen, and the way to the settings. */}
+        <div className="flex items-center gap-2 rounded-xl bg-surface-soft py-2 pl-3 pr-2 lg:mt-auto">
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            {user ? (
+              <>
+                <p className="truncate text-sm font-semibold">
+                  {user.displayName}
+                </p>
+                <p className="truncate text-xs text-muted">
+                  <span>{user.companyName} · </span>
+                  <Link
+                    href="/onboarding"
+                    className={`rounded-sm underline underline-offset-2 hover:text-primary hover:no-underline ${FOCUS_RING}`}
+                  >
+                    Change user
+                  </Link>
+                </p>
+              </>
+            ) : (
+              <p className="text-sm text-muted">
+                Nobody is chosen.{" "}
                 <Link
                   href="/onboarding"
-                  className={`rounded-sm underline underline-offset-2 hover:text-primary hover:no-underline ${FOCUS_RING}`}
+                  className={`rounded-sm font-medium text-primary underline underline-offset-2 hover:no-underline ${FOCUS_RING}`}
                 >
-                  Change user
+                  Choose a user
                 </Link>
               </p>
-            </>
-          ) : (
-            <p className="text-sm text-muted">
-              Nobody is chosen.{" "}
-              <Link
-                href="/onboarding"
-                className={`rounded-sm font-medium text-primary underline underline-offset-2 hover:no-underline ${FOCUS_RING}`}
-              >
-                Choose a user
-              </Link>
-            </p>
-          )}
+            )}
+          </div>
+          <Link
+            href="/settings"
+            aria-label="Settings"
+            title="Settings"
+            aria-current={active === "settings" ? "page" : undefined}
+            className={`group inline-flex size-10 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 ${FOCUS_RING} ${
+              active === "settings"
+                ? "bg-primary-soft text-primary"
+                : "text-muted hover:bg-primary-soft hover:text-primary"
+            }`}
+          >
+            <Settings
+              className="size-5 transition-transform duration-300 group-hover:rotate-90"
+              aria-hidden="true"
+            />
+          </Link>
         </div>
       </aside>
 
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
+        <BackButton />
+        {children}
+      </div>
     </div>
   );
 }

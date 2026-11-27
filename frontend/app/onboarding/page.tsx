@@ -4,6 +4,7 @@ import { ArrowRight, Check, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { BackButton } from "@/components/BackButton";
 import { LoadError, SkeletonRows } from "@/components/LoadStates";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -111,7 +112,10 @@ export default function OnboardingPage() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-10 sm:px-8">
       <header className="flex h-20 items-center justify-between gap-4">
-        <Logo />
+        <div className="flex items-center gap-3">
+          <BackButton />
+          <Logo />
+        </div>
         <ThemeToggle />
       </header>
 

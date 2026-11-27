@@ -1,13 +1,21 @@
 "use client";
 
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import { answerReducer, INITIAL_ANSWER } from "@/lib/answerState";
+import type { AnswerAction } from "@/lib/answerState";
 import { ApiError, getMe, isAbortError, streamSearch } from "@/lib/api";
 import { rememberQuestion, takePendingQuestion } from "@/lib/history";
 import { firstName } from "@/lib/people";
 import type { SelectedUser } from "@/lib/session";
 import { starterQuestions } from "@/lib/starters";
+import {
+  addTurn,
+  clearThread,
+  keepThread,
+  restoreThread,
+  type Turn,
+  updateTurn,
+} from "@/lib/thread";
 import { CARD, FOCUS_RING } from "@/lib/ui";
 import { useHistory } from "@/lib/useHistory";
 import { useLoad } from "@/lib/useLoad";
@@ -33,17 +41,24 @@ interface ChatWorkspaceProps {
 }
 
 /**
- * Everything that belongs to one selected user: the question, the answer, the stream.
+ * Everything that belongs to one selected user: the questions, the answers, the stream.
  * The parent gives this component a new `key` when the user changes, so React throws
  * the old one away: its stream is stopped and no old answer stays on screen.
+ *
+ * Earlier questions and answers stay on the page, but every question is still sent on
+ * its own: the search does not read the earlier ones.
  */
 export function ChatWorkspace({ user }: ChatWorkspaceProps) {
   const [query, setQuery] = useState("");
-  const [asked, setAsked] = useState<string | null>(null);
   const [inputError, setInputError] = useState<string | null>(null);
-  const [answer, dispatch] = useReducer(answerReducer, INITIAL_ANSWER);
+  const [turns, setTurns] = useState<Turn[]>(() => restoreThread(user.id));
+  // The answer whose sources are in the right panel. Null means the newest one.
+  const [chosenId, setChosenId] = useState<number | null>(null);
+  // The answer that is read aloud now.
+  const [spokenId, setSpokenId] = useState<number | null>(null);
   const controllerRef = useRef<AbortController | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const endRef = useRef<HTMLDivElement | null>(null);
 
   // The Play list and the starter questions are extras; search works without them.
   const meLoad = useLoad(user.id, (signal) => getMe(user.id, signal));
@@ -54,34 +69,56 @@ export function ChatWorkspace({ user }: ChatWorkspaceProps) {
   const speechSupported = useSpeechSupported();
   const speech = useSpeech(voice);
 
-  const isBusy = answer.status === "waiting" || answer.status === "streaming";
+  const latest = turns.at(-1) ?? null;
+  const isBusy =
+    latest?.answer.status === "waiting" ||
+    latest?.answer.status === "streaming";
+  const shown = turns.find((turn) => turn.id === chosenId) ?? latest;
 
   // Stop a running stream when this user's session ends.
   useEffect(() => () => controllerRef.current?.abort(), []);
+
+  // Keep the thread for a visit to another page. Memory only, for this user only.
+  useEffect(() => {
+    keepThread(user.id, turns);
+  }, [user.id, turns]);
+
+  // Keep the newest question and the growing answer in view.
+  const latestId = latest?.id ?? null;
+  const latestLength = latest?.answer.text.length ?? 0;
+  useEffect(() => {
+    if (latestId !== null) {
+      endRef.current?.scrollIntoView({ block: "end" });
+    }
+  }, [latestId, latestLength]);
 
   async function runSearch(text: string) {
     controllerRef.current?.abort();
     speech.stop();
     const controller = new AbortController();
     controllerRef.current = controller;
-    setAsked(text);
+    const next = addTurn(turns, text);
+    const id = next[next.length - 1].id;
+    const apply = (action: AnswerAction) =>
+      setTurns((current) => updateTurn(current, id, action));
+    setTurns(next);
+    setChosenId(null);
     rememberQuestion(user.id, text);
-    dispatch({ kind: "start" });
     try {
       for await (const event of streamSearch(
         text,
         user.id,
         controller.signal,
       )) {
-        dispatch({ kind: "event", event });
+        apply({ kind: "event", event });
       }
       // A stream that ends without "done" (connection lost) must not stay "busy".
-      dispatch({ kind: "stop" });
+      apply({ kind: "stop" });
     } catch (error: unknown) {
       if (isAbortError(error)) {
         return;
       }
-      dispatch({
+      apply({
         kind: "fail",
         message: error instanceof ApiError ? error.message : UNEXPECTED_MESSAGE,
       });
@@ -121,14 +158,17 @@ export function ChatWorkspace({ user }: ChatWorkspaceProps) {
 
   function handleStop() {
     controllerRef.current?.abort();
-    dispatch({ kind: "stop" });
+    if (latest) {
+      setTurns((current) => updateTurn(current, latest.id, { kind: "stop" }));
+    }
   }
 
   function handleNewQuestion() {
     controllerRef.current?.abort();
     speech.stop();
-    dispatch({ kind: "reset" });
-    setAsked(null);
+    clearThread();
+    setTurns([]);
+    setChosenId(null);
     setQuery("");
     setInputError(null);
     inputRef.current?.focus();
@@ -140,15 +180,20 @@ export function ChatWorkspace({ user }: ChatWorkspaceProps) {
       : "You have no assigned Plays. Only your own practice history is searched."
     : null;
 
-  const listen: ListenControl | null =
-    speechSupported && voice.enabled
-      ? {
-          speaking: speech.speaking,
-          failed: speech.failed,
-          onListen: () => speech.speak(answer.text),
-          onStop: speech.stop,
-        }
-      : null;
+  function listenFor(turn: Turn): ListenControl | null {
+    if (!speechSupported || !voice.enabled) {
+      return null;
+    }
+    return {
+      speaking: speech.speaking && spokenId === turn.id,
+      failed: speech.failed && spokenId === turn.id,
+      onListen: () => {
+        setSpokenId(turn.id);
+        speech.speak(turn.answer.text);
+      },
+      onStop: speech.stop,
+    };
+  }
 
   return (
     <AppShell
@@ -156,14 +201,14 @@ export function ChatWorkspace({ user }: ChatWorkspaceProps) {
       user={user}
       plays={me ? me.plays : null}
       history={history}
-      currentQuestion={asked ?? undefined}
+      currentQuestion={latest?.question}
       onAsk={submit}
       onNewQuestion={handleNewQuestion}
     >
       <div className="flex min-h-0 flex-1 flex-col gap-4 xl:flex-row">
         <main className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-4">
           <div className="flex min-h-0 flex-1 flex-col gap-5 px-1 pt-2 lg:overflow-y-auto lg:pb-2">
-            {asked === null ? (
+            {turns.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center gap-5 py-8">
                 <OrbWave className="w-44 sm:w-64" />
                 <div className="flex flex-col items-center gap-1.5 text-center">
@@ -195,10 +240,25 @@ export function ChatWorkspace({ user }: ChatWorkspaceProps) {
               </div>
             ) : (
               <>
-                <h1 className="max-w-[85%] animate-fade-up self-end break-words rounded-2xl rounded-br-sm bg-ink px-4 py-2.5 text-base font-medium text-ink-foreground">
-                  {asked}
-                </h1>
-                <AnswerPanel answer={answer} listen={listen} />
+                <h1 className="sr-only">Your questions and answers</h1>
+                {turns.map((turn) => (
+                  <section
+                    key={turn.id}
+                    aria-label={`Question: ${turn.question}`}
+                    className="flex flex-col gap-5"
+                  >
+                    <h2 className="max-w-[85%] animate-fade-up self-end break-words rounded-2xl rounded-br-sm bg-ink px-4 py-2.5 text-base font-medium text-ink-foreground">
+                      {turn.question}
+                    </h2>
+                    <AnswerPanel
+                      answer={turn.answer}
+                      listen={listenFor(turn)}
+                      selected={turn.id === shown?.id}
+                      onShowSources={() => setChosenId(turn.id)}
+                    />
+                  </section>
+                ))}
+                <div ref={endRef} aria-hidden="true" />
               </>
             )}
           </div>
@@ -219,7 +279,11 @@ export function ChatWorkspace({ user }: ChatWorkspaceProps) {
         </main>
 
         <aside className="flex shrink-0 flex-col xl:min-h-0 xl:w-88">
-          <SourcesPanel citations={answer.citations} userId={user.id} />
+          <SourcesPanel
+            citations={shown ? shown.answer.citations : []}
+            userId={user.id}
+            question={turns.length > 1 && shown ? shown.question : null}
+          />
         </aside>
       </div>
     </AppShell>

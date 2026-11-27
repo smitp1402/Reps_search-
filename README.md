@@ -156,7 +156,7 @@ After an answer is written, two more checks run in code: every **number** in the
 
 All of this is configuration (`GROUNDING_THRESHOLD`, `NAME_CHECK_MODE`, `NUMBER_CHECK_MODE`, `CITATION_CHECK_MODE`, each `off`, `log` or `block`, and the fixed texts themselves).
 
-**Changing texts live.** The Settings page (in the menu of the chat page, and in the footer of the landing page) shows the fixed texts and the score limit. A saved value is used by the next search without a restart; "Reset to defaults" brings the environment values back. Values are validated in the browser and again on the server; an empty text or a score limit outside 0 to 1 is not saved. Model names are shown read-only. Nothing on that page can change who may see what.
+**Changing texts live.** The Settings page (the gear in the profile box of the chat page, and in the footer of the landing page) shows the fixed texts and the score limit. A saved value is used by the next search without a restart; "Reset to defaults" brings the environment values back. Values are validated in the browser and again on the server; an empty text or a score limit outside 0 to 1 is not saved. Model names are shown read-only. Nothing on that page can change who may see what.
 
 ## 6. Component choices and rejected alternatives
 

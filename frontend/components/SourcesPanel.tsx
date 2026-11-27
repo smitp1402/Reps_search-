@@ -17,6 +17,8 @@ import { CARD, SOFT_BUTTON, TEXT_LINK } from "@/lib/ui";
 interface SourcesPanelProps {
   citations: CitationEvent[];
   userId: string;
+  /** The question these sources belong to. Shown when the page holds more than one answer. */
+  question?: string | null;
 }
 
 const OPEN_FAILED = "The file could not be opened.";
@@ -185,7 +187,11 @@ function Citation({
 }
 
 /** The right side of the chat page: one card per source of the answer on screen. */
-export function SourcesPanel({ citations, userId }: SourcesPanelProps) {
+export function SourcesPanel({
+  citations,
+  userId,
+  question = null,
+}: SourcesPanelProps) {
   const ordered = [...citations].sort(
     (first, second) => first.index - second.index,
   );
@@ -197,6 +203,11 @@ export function SourcesPanel({ citations, userId }: SourcesPanelProps) {
       <h2 id="sources-title" className="text-lg font-semibold">
         Sources
       </h2>
+      {question && (
+        <p className="-mt-2 truncate text-xs text-muted" title={question}>
+          For: {question}
+        </p>
+      )}
       {ordered.length === 0 ? (
         <p className="text-sm leading-6 text-muted">
           The sources of the answer appear here. Each one names the file and the

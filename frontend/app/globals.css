@@ -96,6 +96,7 @@
   --animate-orb-speak: orb-speak 0.9s ease-in-out infinite;
   --animate-wave-a: wave-a 7s ease-in-out infinite;
   --animate-wave-b: wave-b 9s ease-in-out infinite;
+  --animate-dot-bounce: dot-bounce 1.2s ease-in-out infinite;
   --animate-fade-up: fade-up 0.25s ease both;
 }
 
@@ -163,6 +164,19 @@ body {
   }
   50% {
     transform: scaleY(1) translateX(-1.5%);
+  }
+}
+
+@keyframes dot-bounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-5px);
+    opacity: 1;
   }
 }
 

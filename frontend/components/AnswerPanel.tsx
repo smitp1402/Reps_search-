@@ -6,6 +6,7 @@ import {
   CircleSlash,
   Copy,
   Lightbulb,
+  PanelRight,
   ShieldAlert,
   Square,
   TriangleAlert,
@@ -32,6 +33,10 @@ export interface ListenControl {
 interface AnswerPanelProps {
   answer: AnswerState;
   listen: ListenControl | null;
+  /** True for the answer whose sources are in the sources panel now. */
+  selected: boolean;
+  /** Puts this answer's sources into the sources panel. */
+  onShowSources: () => void;
 }
 
 const TIER_BADGES: Record<Tier, { label: string; icon: typeof BookOpenCheck }> =
@@ -49,16 +54,21 @@ const TIER_BADGES: Record<Tier, { label: string; icon: typeof BookOpenCheck }> =
 
 const ICON_BUTTON = `inline-flex size-9 items-center justify-center rounded-lg text-muted transition-colors duration-150 hover:bg-surface-soft hover:text-foreground active:opacity-80 ${FOCUS_RING}`;
 
-function Skeleton() {
+/** Three dots that bounce one after the other while the answer is being prepared. */
+function TypingDots() {
   return (
     <div
-      className="flex flex-col gap-2.5"
       role="status"
       aria-label="Searching your materials"
+      className={`${CARD} flex w-fit items-center gap-1.5 rounded-full px-5 py-4`}
     >
-      <div className="h-4 w-11/12 animate-pulse rounded-sm bg-border" />
-      <div className="h-4 w-full animate-pulse rounded-sm bg-border" />
-      <div className="h-4 w-3/5 animate-pulse rounded-sm bg-border" />
+      {[0, 1, 2].map((dot) => (
+        <span
+          key={dot}
+          className="size-2 animate-dot-bounce rounded-full bg-muted"
+          style={{ animationDelay: `${dot * 160}ms` }}
+        />
+      ))}
     </div>
   );
 }
@@ -130,12 +140,20 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
-export function AnswerPanel({ answer, listen }: AnswerPanelProps) {
+export function AnswerPanel({
+  answer,
+  listen,
+  selected,
+  onShowSources,
+}: AnswerPanelProps) {
   if (answer.status === "idle") {
     return null;
   }
   const badge = answer.tier ? TIER_BADGES[answer.tier] : null;
-  const known = new Set(answer.citations.map((citation) => citation.index));
+  // Markers link into the sources panel, so they are links only while this answer is shown there.
+  const known = new Set(
+    selected ? answer.citations.map((citation) => citation.index) : [],
+  );
   const isStreaming = answer.status === "streaming";
   const isBusy = answer.status === "waiting" || isStreaming;
   const isFinished = answer.status === "done" && Boolean(answer.text);
@@ -147,6 +165,15 @@ export function AnswerPanel({ answer, listen }: AnswerPanelProps) {
   const ordered = [...answer.citations].sort(
     (first, second) => first.index - second.index,
   );
+
+  if (answer.status === "waiting") {
+    return (
+      <div className="flex animate-fade-up items-center gap-3">
+        <Orb className="hidden size-9 sm:inline-block" state="thinking" />
+        <TypingDots />
+      </div>
+    );
+  }
 
   return (
     <div className="flex animate-fade-up items-start gap-3">
@@ -162,8 +189,6 @@ export function AnswerPanel({ answer, listen }: AnswerPanelProps) {
             {badge.label}
           </p>
         )}
-
-        {answer.status === "waiting" && <Skeleton />}
 
         {answer.text && (
           <div aria-live={isStreaming ? "off" : "polite"}>
@@ -196,7 +221,19 @@ export function AnswerPanel({ answer, listen }: AnswerPanelProps) {
           </p>
         )}
 
-        {ordered.length > 0 && (
+        {ordered.length > 0 && !selected && (
+          <button
+            type="button"
+            onClick={onShowSources}
+            className={`${SOFT_BUTTON} h-8 w-fit px-3 text-xs`}
+          >
+            <PanelRight className="size-3.5" aria-hidden="true" />
+            Show{" "}
+            {ordered.length === 1 ? "the source" : `${ordered.length} sources`}
+          </button>
+        )}
+
+        {ordered.length > 0 && selected && (
           <ul className="flex flex-wrap gap-2" aria-label="Sources used">
             {ordered.map((citation) => (
               <li key={`${citation.index}-${citation.label}`}>
