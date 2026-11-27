@@ -5,7 +5,7 @@ import { AppShell } from "@/components/AppShell";
 import { ProfileCard } from "@/components/ProfileCard";
 import { VoiceCard } from "@/components/VoiceCard";
 import { getMe } from "@/lib/api";
-import { useHistory } from "@/lib/useHistory";
+import { useSessions } from "@/lib/useSessions";
 import { useLoad } from "@/lib/useLoad";
 import { useSelectedUser } from "@/lib/useSelectedUser";
 
@@ -19,14 +19,14 @@ export default function SettingsPage() {
   const me = useLoad(user ? user.id : null, (signal) =>
     getMe(user?.id ?? "", signal),
   );
-  const history = useHistory(user ? user.id : null);
+  const sessions = useSessions(user ? user.id : null);
 
   return (
     <AppShell
       active="settings"
       user={user}
       plays={me.state.status === "ready" ? me.state.data.plays : null}
-      history={history}
+      sessions={sessions}
     >
       <main className="flex min-h-0 flex-1 flex-col gap-6 px-1 py-2 lg:overflow-y-auto lg:px-6 lg:py-6">
         <header className="flex flex-col gap-2">

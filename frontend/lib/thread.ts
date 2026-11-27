@@ -1,6 +1,5 @@
-// The questions and answers shown on the chat page, oldest first.
-// Kept in memory only, for one user at a time: it survives a visit to the settings page,
-// and it is gone after a reload or when another user is chosen.
+// The questions and answers of one chat session, oldest first.
+// Sessions are stored by `sessions.ts`; this file only changes the list.
 
 import {
   type AnswerAction,
@@ -45,22 +44,4 @@ export function updateTurn(
       ? { ...turn, answer: answerReducer(turn.answer, action) }
       : turn,
   );
-}
-
-let kept: { userId: string; turns: Turn[] } | null = null;
-
-export function keepThread(userId: string, turns: readonly Turn[]): void {
-  kept = { userId, turns: settle(turns) };
-}
-
-/** The kept turns of this user. Turns kept for anyone else are thrown away. */
-export function restoreThread(userId: string): Turn[] {
-  if (kept && kept.userId !== userId) {
-    kept = null;
-  }
-  return kept ? kept.turns : [];
-}
-
-export function clearThread(): void {
-  kept = null;
 }

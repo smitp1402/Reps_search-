@@ -12,7 +12,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { setPendingQuestion } from "@/lib/history";
+import {
+  type ChatSession,
+  clearOpenSession,
+  setOpenSession,
+} from "@/lib/sessions";
 import { initials } from "@/lib/people";
 import type { SelectedUser } from "@/lib/session";
 import { CARD, FOCUS_RING, INK_BUTTON } from "@/lib/ui";
@@ -27,13 +31,14 @@ interface AppShellProps {
   user: SelectedUser | null;
   /** Titles of the user's Plays. Null while they load or when they could not be loaded. */
   plays: readonly string[] | null;
-  history: readonly string[];
-  /** The question on screen now, to mark it in the history. */
-  currentQuestion?: string;
-  /** Asks a question from the history. Without it, the question is handed to the chat page. */
-  onAsk?: (question: string) => void;
-  /** Clears the chat page. Without it, "New session" is a link to the chat page. */
-  onNewQuestion?: () => void;
+  /** The user's saved sessions, newest first. */
+  sessions: readonly ChatSession[];
+  /** The session on screen now, to mark it in the list. */
+  currentSessionId?: string;
+  /** Shows a saved session. Without it, the chat page is opened with that session. */
+  onOpenSession?: (sessionId: string) => void;
+  /** Starts an empty session. Without it, the chat page is opened with an empty one. */
+  onNewSession?: () => void;
   children: ReactNode;
 }
 
@@ -50,20 +55,29 @@ export function AppShell({
   active,
   user,
   plays,
-  history,
-  currentQuestion,
-  onAsk,
-  onNewQuestion,
+  sessions,
+  currentSessionId,
+  onOpenSession,
+  onNewSession,
   children,
 }: AppShellProps) {
   const router = useRouter();
   const newQuestionClass = `${INK_BUTTON} group h-11 w-full justify-start px-4 text-sm`;
 
-  function ask(question: string) {
-    if (onAsk) {
-      onAsk(question);
+  function openSession(sessionId: string) {
+    if (onOpenSession) {
+      onOpenSession(sessionId);
     } else if (user) {
-      setPendingQuestion(user.id, question);
+      setOpenSession(user.id, sessionId);
+      router.push("/search");
+    }
+  }
+
+  function newSession() {
+    if (onNewSession) {
+      onNewSession();
+    } else {
+      clearOpenSession();
       router.push("/search");
     }
   }
@@ -78,28 +92,19 @@ export function AppShell({
           <ThemeToggle />
         </div>
 
-        {user &&
-          (onNewQuestion ? (
-            <button
-              type="button"
-              onClick={onNewQuestion}
-              className={newQuestionClass}
-            >
-              <Plus
-                className="size-4 transition-transform duration-200 group-hover:rotate-90"
-                aria-hidden="true"
-              />
-              New session
-            </button>
-          ) : (
-            <Link href="/search" className={newQuestionClass}>
-              <Plus
-                className="size-4 transition-transform duration-200 group-hover:rotate-90"
-                aria-hidden="true"
-              />
-              New session
-            </Link>
-          ))}
+        {user && (
+          <button
+            type="button"
+            onClick={newSession}
+            className={newQuestionClass}
+          >
+            <Plus
+              className="size-4 transition-transform duration-200 group-hover:rotate-90"
+              aria-hidden="true"
+            />
+            New session
+          </button>
+        )}
 
         <nav aria-label="Pages" className="flex gap-1 lg:flex-col">
           {NAV.map(({ id, href, label, icon: Icon }) => (
@@ -122,10 +127,10 @@ export function AppShell({
           ))}
         </nav>
 
-        {/* One list. Each row says beside its name what it is: a Play or an earlier question. */}
-        {((plays && plays.length > 0) || history.length > 0) && (
+        {/* One list. Each row says beside its name what it is: a Play or an earlier session. */}
+        {((plays && plays.length > 0) || sessions.length > 0) && (
           <ul
-            aria-label="Your Plays and earlier questions"
+            aria-label="Your Plays and earlier sessions"
             className="-mx-1 hidden min-h-0 flex-col gap-0.5 lg:flex"
           >
             {(plays ?? []).map((title) => (
@@ -143,14 +148,17 @@ export function AppShell({
                 <span className={ROW_TAG}>My Play</span>
               </li>
             ))}
-            {history.map((question) => (
-              <li key={`asked-${question}`}>
+            {sessions.map((item) => (
+              <li key={`session-${item.id}`}>
                 <button
                   type="button"
-                  onClick={() => ask(question)}
-                  title={`Ask again: ${question}`}
+                  onClick={() => openSession(item.id)}
+                  aria-current={
+                    item.id === currentSessionId ? "true" : undefined
+                  }
+                  title={`Open this session: ${item.title}`}
                   className={`group flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm transition-colors duration-150 ${FOCUS_RING} ${
-                    question === currentQuestion
+                    item.id === currentSessionId
                       ? "bg-primary-soft font-medium text-foreground"
                       : "text-muted hover:bg-surface-soft hover:text-foreground"
                   }`}
@@ -159,7 +167,7 @@ export function AppShell({
                     className="size-4 shrink-0 transition-transform duration-300 group-hover:-rotate-45"
                     aria-hidden="true"
                   />
-                  <span className="min-w-0 flex-1 truncate">{question}</span>
+                  <span className="min-w-0 flex-1 truncate">{item.title}</span>
                   <span className={ROW_TAG}>History</span>
                 </button>
               </li>

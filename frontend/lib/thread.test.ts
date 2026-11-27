@@ -1,17 +1,6 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import {
-  addTurn,
-  clearThread,
-  keepThread,
-  MAX_TURNS,
-  restoreThread,
-  settle,
-  type Turn,
-  updateTurn,
-} from "./thread";
-
-afterEach(clearThread);
+import { addTurn, MAX_TURNS, settle, type Turn, updateTurn } from "./thread";
 
 describe("addTurn", () => {
   it("adds a loading turn at the end and keeps earlier turns", () => {
@@ -59,20 +48,5 @@ describe("settle", () => {
   it("leaves finished turns alone", () => {
     const done = updateTurn(addTurn([], "one"), 1, { kind: "stop" });
     expect(settle(done)).toEqual(done);
-  });
-});
-
-describe("kept thread", () => {
-  it("comes back for the same user, with loading turns stopped", () => {
-    keepThread("user-1", addTurn([], "one"));
-    const back = restoreThread("user-1");
-    expect(back).toHaveLength(1);
-    expect(back[0].answer.status).toBe("done");
-  });
-
-  it("is never given to another user, and is thrown away then", () => {
-    keepThread("user-1", addTurn([], "one"));
-    expect(restoreThread("user-2")).toEqual([]);
-    expect(restoreThread("user-1")).toEqual([]);
   });
 });

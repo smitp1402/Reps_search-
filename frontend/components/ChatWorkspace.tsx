@@ -5,20 +5,23 @@ import { useEffect, useRef, useState } from "react";
 
 import type { AnswerAction } from "@/lib/answerState";
 import { ApiError, getMe, isAbortError, streamSearch } from "@/lib/api";
-import { rememberQuestion, takePendingQuestion } from "@/lib/history";
 import { firstName } from "@/lib/people";
 import type { SelectedUser } from "@/lib/session";
 import { starterQuestions, suggestedQuestions } from "@/lib/starters";
 import {
-  addTurn,
-  clearThread,
-  keepThread,
-  restoreThread,
-  type Turn,
-  updateTurn,
-} from "@/lib/thread";
+  type ChatSession,
+  clearOpenSession,
+  newSessionId,
+  openSessionId,
+  parseSessions,
+  readSessionsRaw,
+  sessionFrom,
+  setOpenSession,
+  storeSession,
+} from "@/lib/sessions";
+import { addTurn, type Turn, updateTurn } from "@/lib/thread";
 import { CARD, FOCUS_RING } from "@/lib/ui";
-import { useHistory } from "@/lib/useHistory";
+import { useSessions } from "@/lib/useSessions";
 import { useLoad } from "@/lib/useLoad";
 import {
   useSpeech,
@@ -41,6 +44,15 @@ interface ChatWorkspaceProps {
   user: SelectedUser;
 }
 
+/** The session the page starts with: the one that was open for this user, or a new, empty one. */
+function firstSession(userId: string): ChatSession {
+  const wanted = openSessionId(userId);
+  const saved = wanted
+    ? parseSessions(readSessionsRaw(userId)).find((item) => item.id === wanted)
+    : undefined;
+  return saved ?? sessionFrom(newSessionId(), Date.now(), []);
+}
+
 /**
  * Everything that belongs to one selected user: the questions, the answers, the stream.
  * The parent gives this component a new `key` when the user changes, so React throws
@@ -52,7 +64,9 @@ interface ChatWorkspaceProps {
 export function ChatWorkspace({ user }: ChatWorkspaceProps) {
   const [query, setQuery] = useState("");
   const [inputError, setInputError] = useState<string | null>(null);
-  const [turns, setTurns] = useState<Turn[]>(() => restoreThread(user.id));
+  // The session on screen. Its id and start time stay the same while questions are added.
+  const [session, setSession] = useState(() => firstSession(user.id));
+  const [turns, setTurns] = useState<Turn[]>(session.turns);
   // The answer whose sources are in the right panel. Null means the newest one.
   const [chosenId, setChosenId] = useState<number | null>(null);
   // The answer that is read aloud now.
@@ -64,7 +78,7 @@ export function ChatWorkspace({ user }: ChatWorkspaceProps) {
   // The Play list and the starter questions are extras; search works without them.
   const meLoad = useLoad(user.id, (signal) => getMe(user.id, signal));
   const me = meLoad.state.status === "ready" ? meLoad.state.data : null;
-  const history = useHistory(user.id);
+  const sessions = useSessions(user.id);
 
   const voice = useVoiceSettings();
   const speechSupported = useSpeechSupported();
@@ -79,10 +93,31 @@ export function ChatWorkspace({ user }: ChatWorkspaceProps) {
   // Stop a running stream when this user's session ends.
   useEffect(() => () => controllerRef.current?.abort(), []);
 
-  // Keep the thread for a visit to another page. Memory only, for this user only.
+  // Save the session whenever an answer is complete, so the menu can show it again later.
+  // Not while text is still arriving: that would write to storage on every word.
   useEffect(() => {
-    keepThread(user.id, turns);
-  }, [user.id, turns]);
+    setOpenSession(user.id, session.id);
+    if (turns.length > 0 && !isBusy) {
+      storeSession(user.id, sessionFrom(session.id, session.startedAt, turns));
+    }
+  }, [user.id, session.id, session.startedAt, turns, isBusy]);
+
+  // Leaving the page in the middle of an answer: keep what arrived so far.
+  const latestTurns = useRef(turns);
+  useEffect(() => {
+    latestTurns.current = turns;
+  });
+  useEffect(
+    () => () => {
+      if (latestTurns.current.length > 0) {
+        storeSession(
+          user.id,
+          sessionFrom(session.id, session.startedAt, latestTurns.current),
+        );
+      }
+    },
+    [user.id, session.id, session.startedAt],
+  );
 
   // Keep the newest question and the growing answer in view.
   const latestId = latest?.id ?? null;
@@ -104,7 +139,6 @@ export function ChatWorkspace({ user }: ChatWorkspaceProps) {
       setTurns((current) => updateTurn(current, id, action));
     setTurns(next);
     setChosenId(null);
-    rememberQuestion(user.id, text);
     try {
       for await (const event of streamSearch(
         text,
@@ -141,22 +175,6 @@ export function ChatWorkspace({ user }: ChatWorkspaceProps) {
     void runSearch(cleaned);
   }
 
-  // A question chosen on onboarding or on the settings page is asked once this page opens.
-  // The short timer keeps it to one request when React mounts the page twice in development.
-  const submitRef = useRef(submit);
-  useEffect(() => {
-    submitRef.current = submit;
-  });
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const waiting = takePendingQuestion(user.id);
-      if (waiting) {
-        submitRef.current(waiting);
-      }
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, [user.id]);
-
   function handleStop() {
     controllerRef.current?.abort();
     if (latest) {
@@ -164,15 +182,31 @@ export function ChatWorkspace({ user }: ChatWorkspaceProps) {
     }
   }
 
-  function handleNewQuestion() {
+  /** Leaves the session on screen (it is saved) and shows another one. Nothing is asked. */
+  function show(next: ChatSession) {
     controllerRef.current?.abort();
     speech.stop();
-    clearThread();
-    setTurns([]);
+    if (turns.length > 0) {
+      storeSession(user.id, sessionFrom(session.id, session.startedAt, turns));
+    }
+    setSession(next);
+    setTurns(next.turns);
     setChosenId(null);
     setQuery("");
     setInputError(null);
+  }
+
+  function handleNewSession() {
+    clearOpenSession();
+    show(sessionFrom(newSessionId(), Date.now(), []));
     inputRef.current?.focus();
+  }
+
+  function handleOpenSession(sessionId: string) {
+    const saved = sessions.find((item) => item.id === sessionId);
+    if (saved && saved.id !== session.id) {
+      show(saved);
+    }
   }
 
   // Offered under the newest answer once it is complete. Nothing already asked here is repeated.
@@ -210,10 +244,10 @@ export function ChatWorkspace({ user }: ChatWorkspaceProps) {
       active="search"
       user={user}
       plays={me ? me.plays : null}
-      history={history}
-      currentQuestion={latest?.question}
-      onAsk={submit}
-      onNewQuestion={handleNewQuestion}
+      sessions={sessions}
+      currentSessionId={session.id}
+      onOpenSession={handleOpenSession}
+      onNewSession={handleNewSession}
     >
       <div className="flex min-h-0 flex-1 flex-col gap-4 xl:flex-row">
         <main className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-4">
