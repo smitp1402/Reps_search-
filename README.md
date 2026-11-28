@@ -158,6 +158,8 @@ After an answer is written, two more checks run in code: every **number** in the
 
 All of this is configuration (`GROUNDING_THRESHOLD`, `NAME_CHECK_MODE`, `NUMBER_CHECK_MODE`, `CITATION_CHECK_MODE`, each `off`, `log` or `block`, and the fixed texts themselves).
 
+**Changing a fixed text.** Set its line in `.env`, for example `SEARCH_BOUNDARY_TEXT="Your sentence."`, then run `docker compose up -d` again. The names are `SEARCH_BOUNDARY_TEXT`, `PROPRIETARY_TEXT`, `FALLBACK_DISCLAIMER`, `NO_SUBMISSIONS_TEXT`, `MIXED_NOTE_TEXT` and `GREETING_TEXT`. An empty line keeps the built-in sentence. A value saved through the settings API (below) wins over `.env` until it is reset.
+
 **Changing texts without a restart (for the operator, not for sales users).** The fixed texts and the score limit can also be saved in a database table; a saved value is then used by the next search without a restart. This goes through three API addresses (`GET` and `PUT /api/settings`, `POST /api/settings/reset`), and they are **switched off by default**: the app is used by sales people, and these values belong to whoever runs the product. With the switch off, the API answers 403 and nothing can be read or changed. Set `ADMIN_SETTINGS_ENABLED=true` in `.env` to switch them on; values are validated on the server (an empty text or a score limit outside 0 to 1 is not saved). There is no page for this in the app. The Settings page a sales user sees holds only their profile, light / dark mode and the voice for reading answers aloud. Nothing in either place can change who may see what.
 
 ## 6. Component choices and rejected alternatives

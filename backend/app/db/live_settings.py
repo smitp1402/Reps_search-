@@ -14,12 +14,10 @@ from typing import Annotated
 import psycopg
 from pydantic import BeforeValidator, Field, ValidationError
 
-from app.core.config import Settings
+from app.core.config import MAX_TEXT_CHARS, Settings
 from app.core.schemas import FrozenModel
 
 logger = logging.getLogger(__name__)
-
-MAX_TEXT_CHARS = 500
 
 
 def _trimmed(value: object) -> object:

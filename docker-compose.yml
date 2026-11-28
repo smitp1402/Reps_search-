@@ -51,6 +51,13 @@ services:
       ADMIN_SETTINGS_ENABLED: ${ADMIN_SETTINGS_ENABLED:-false}
       GROUNDING_THRESHOLD: ${GROUNDING_THRESHOLD:-0.35}
       TOP_SOURCES: ${TOP_SOURCES:-5}
+      # The fixed sentences. Empty = the sentence built into the app.
+      SEARCH_BOUNDARY_TEXT: ${SEARCH_BOUNDARY_TEXT:-}
+      PROPRIETARY_TEXT: ${PROPRIETARY_TEXT:-}
+      FALLBACK_DISCLAIMER: ${FALLBACK_DISCLAIMER:-}
+      NO_SUBMISSIONS_TEXT: ${NO_SUBMISSIONS_TEXT:-}
+      MIXED_NOTE_TEXT: ${MIXED_NOTE_TEXT:-}
+      GREETING_TEXT: ${GREETING_TEXT:-}
       # Inside Docker the services reach each other by name, on their own ports.
       POSTGRES_HOST: postgres
       POSTGRES_PORT: "5432"

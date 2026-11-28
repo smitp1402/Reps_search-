@@ -8,10 +8,28 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal, Self
 
-from pydantic import Field, SecretStr, ValidationError, model_validator
+from pydantic import (
+    Field,
+    SecretStr,
+    ValidationError,
+    ValidationInfo,
+    field_validator,
+    model_validator,
+)
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
+
+# The longest fixed text, from the environment or saved while the app runs.
+MAX_TEXT_CHARS = 500
+FIXED_TEXTS = (
+    "search_boundary_text",
+    "proprietary_text",
+    "fallback_disclaimer",
+    "no_submissions_text",
+    "mixed_note_text",
+    "greeting_text",
+)
 
 MISSING_KEY_MESSAGE = (
     "OPENAI_API_KEY is missing. Add it to the .env file, "
@@ -104,6 +122,22 @@ class Settings(BaseSettings):
 
     max_query_chars: int = Field(default=500, ge=1, le=5000)
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+
+    @field_validator(*FIXED_TEXTS, mode="before")
+    @classmethod
+    def clean_fixed_text(cls, value: object, info: ValidationInfo) -> object:
+        """An empty value keeps the built-in sentence, so a text is never blank.
+
+        Docker passes a setting that is not in .env as an empty value.
+        """
+        if not isinstance(value, str):
+            return value
+        text = value.strip()
+        if not text:
+            return cls.model_fields[info.field_name].default
+        if len(text) > MAX_TEXT_CHARS:
+            raise ValueError(f"The text is longer than {MAX_TEXT_CHARS} characters.")
+        return text
 
     @model_validator(mode="after")
     def require_key_in_live_mode(self) -> Self:

@@ -3,7 +3,7 @@
 import pytest
 from pydantic import ValidationError
 
-from app.core.config import Settings
+from app.core.config import PROJECT_ROOT, Settings
 
 
 def make_settings(**overrides) -> Settings:
@@ -50,3 +50,54 @@ def test_unknown_ai_mode_is_rejected():
 def test_query_length_limit_must_be_positive():
     with pytest.raises(ValidationError):
         make_settings(ai_mode="fake", max_query_chars=0)
+
+
+TEXT_FIELDS = (
+    "search_boundary_text",
+    "proprietary_text",
+    "fallback_disclaimer",
+    "no_submissions_text",
+    "mixed_note_text",
+    "greeting_text",
+)
+
+
+@pytest.mark.parametrize("name", TEXT_FIELDS)
+@pytest.mark.parametrize("empty", ["", "   "])
+def test_empty_fixed_text_keeps_the_built_in_sentence(name, empty):
+    """Docker passes an unset text as an empty value. It must not blank the sentence."""
+    built_in = getattr(make_settings(ai_mode="fake"), name)
+
+    settings = make_settings(ai_mode="fake", **{name: empty})
+
+    assert getattr(settings, name) == built_in
+    assert built_in
+
+
+@pytest.mark.parametrize("name", TEXT_FIELDS)
+def test_fixed_text_can_be_changed_and_is_trimmed(name):
+    settings = make_settings(ai_mode="fake", **{name: "  A new sentence.  "})
+
+    assert getattr(settings, name) == "A new sentence."
+
+
+def test_too_long_fixed_text_stops_the_start():
+    with pytest.raises(ValidationError):
+        make_settings(ai_mode="fake", search_boundary_text="x" * 501)
+
+
+def test_fixed_text_is_read_from_the_environment(monkeypatch):
+    monkeypatch.setenv("SEARCH_BOUNDARY_TEXT", "Changed from the environment.")
+
+    settings = make_settings(ai_mode="fake")
+
+    assert settings.search_boundary_text == "Changed from the environment."
+
+
+def test_docker_compose_passes_every_fixed_text_to_the_app():
+    compose = (PROJECT_ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+    example = (PROJECT_ROOT / ".env.example").read_text(encoding="utf-8")
+
+    for name in (field.upper() for field in TEXT_FIELDS):
+        assert f"{name}: ${{{name}:-}}" in compose
+        assert f"\n{name}=\n" in example
