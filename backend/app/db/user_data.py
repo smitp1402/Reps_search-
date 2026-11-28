@@ -9,6 +9,7 @@ import psycopg
 
 from app.access.scope import Scope
 from app.pipeline.citations import AssetInfo
+from app.pipeline.recommend import RepOption
 
 NAME_QUERY = "SELECT display_name FROM users WHERE id = %s"
 
@@ -50,6 +51,55 @@ def load_profile(connection: psycopg.Connection, scope: Scope) -> UserProfile:
             if term and term not in terms:
                 terms.append(term)
     return UserProfile(display_name=display_name, known_terms=tuple(terms))
+
+
+# The Reps of the user's Plays. A Rep is "done" when this user has submitted for it.
+REPS_QUERY = """
+    SELECT r.id, r.rep_title, r.rep_type, r.prompt_text,
+           p.id, p.title, r.asset_id,
+           a.raw_file IS NOT NULL, a.thumbnail IS NOT NULL,
+           EXISTS (SELECT 1 FROM submission s
+                   WHERE s.rep_id = r.id AND s.user_id = %s)
+    FROM rep r
+    JOIN play p ON p.id = r.play_id
+    LEFT JOIN asset a ON a.id = r.asset_id AND a.company_id = r.company_id
+    WHERE p.id = ANY(%s) AND p.company_id = %s AND r.company_id = %s AND p.is_active
+    ORDER BY p.title, r.rep_title, r.id
+"""
+
+
+def load_reps(connection: psycopg.Connection, scope: Scope) -> list[RepOption]:
+    """The Reps this user may be pointed to: only from their own Plays and company."""
+    rows = connection.execute(
+        REPS_QUERY,
+        [scope.user_id, sorted(scope.play_ids), scope.company_id, scope.company_id],
+    )
+    return [
+        RepOption(
+            rep_id=rep_id,
+            title=title,
+            rep_type=rep_type,
+            task=task,
+            play_id=play_id,
+            play_title=play_title,
+            asset_id=asset_id,
+            has_file=bool(has_file),
+            has_thumbnail=bool(has_thumbnail),
+            done=done,
+        )
+        for (
+            rep_id,
+            title,
+            rep_type,
+            task,
+            play_id,
+            play_title,
+            asset_id,
+            has_file,
+            has_thumbnail,
+            done,
+        ) in rows
+    ]
 
 
 ASSET_INFO_QUERY = """

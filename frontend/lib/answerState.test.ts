@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { answerReducer, INITIAL_ANSWER, type AnswerState } from "./answerState";
-import type { StreamEvent } from "./types";
+import type { Recommendation, StreamEvent } from "./types";
 
 function run(
   events: StreamEvent[],
@@ -141,5 +141,37 @@ describe("answerReducer", () => {
 
     expect(state.text).toBe("I cannot find this.");
     expect(state.citations).toEqual([]);
+  });
+});
+
+const REP: Recommendation = {
+  rep_id: "rep-1",
+  title: "Handle the price question",
+  play_title: "Launch Play",
+  rep_type: "practice",
+  reason: "Not practised yet",
+  task: "Record a one-minute answer.",
+  asset_id: null,
+  has_file: false,
+  has_thumbnail: false,
+};
+
+describe("recommendations", () => {
+  it("are kept from their event", () => {
+    const state = run([
+      { type: "token", text: "Answer" },
+      { type: "recommendations", items: [REP] },
+      { type: "done", outcome: "answered", tier: "grounded" },
+    ]);
+
+    expect(state.recommendations).toEqual([REP]);
+  });
+
+  it("are cleared when a new answer starts", () => {
+    const before = run([{ type: "recommendations", items: [REP] }]);
+
+    expect(
+      answerReducer(before, { kind: "start" }).recommendations,
+    ).toEqual([]);
   });
 });

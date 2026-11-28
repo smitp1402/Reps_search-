@@ -121,3 +121,42 @@ describe("parseSessions", () => {
     expect(session.turns[0].answer.status).toBe("done");
   });
 });
+
+describe("saved recommendations", () => {
+  const rep = {
+    rep_id: "rep-1",
+    title: "Handle the price question",
+    play_title: "Launch Play",
+    rep_type: "watch",
+    reason: "Related to your question",
+    task: "Watch the video.",
+    asset_id: "ast-1",
+    has_file: true,
+    has_thumbnail: false,
+  };
+
+  function stored(recommendations: unknown): string {
+    const session = sessionFrom("s1", 1, answered("one", "1"));
+    const [turn] = session.turns;
+    const answer = { ...turn.answer, recommendations };
+    return JSON.stringify([{ ...session, turns: [{ ...turn, answer }] }]);
+  }
+
+  it("come back with the session", () => {
+    const [session] = parseSessions(stored([rep]));
+
+    expect(session.turns[0].answer.recommendations).toEqual([rep]);
+  });
+
+  it("are empty for a session saved before they existed", () => {
+    const [session] = parseSessions(stored(undefined));
+
+    expect(session.turns[0].answer.recommendations).toEqual([]);
+  });
+
+  it("drop a session whose saved cards do not have the expected shape", () => {
+    expect(parseSessions(stored([{ ...rep, title: 7 }]))).toEqual([]);
+    expect(parseSessions(stored([{ ...rep, rep_type: "other" }]))).toEqual([]);
+    expect(parseSessions(stored("none"))).toEqual([]);
+  });
+});

@@ -33,6 +33,7 @@ import { AnswerPanel, type ListenControl } from "./AnswerPanel";
 import { AppShell } from "./AppShell";
 import { Composer } from "./Composer";
 import { OrbWave } from "./Orb";
+import { RecommendationCards } from "./RecommendationCards";
 import { SourcesPanel } from "./SourcesPanel";
 
 const MAX_QUERY_CHARS = 500;
@@ -305,6 +306,12 @@ export function ChatWorkspace({ user }: ChatWorkspaceProps) {
                       selected={turn.id === shown?.id}
                       onShowSources={() => setChosenId(turn.id)}
                     />
+                    {turn.answer.status === "done" && (
+                      <RecommendationCards
+                        items={turn.answer.recommendations}
+                        userId={user.id}
+                      />
+                    )}
                   </section>
                 ))}
                 {suggestions.length > 0 && (

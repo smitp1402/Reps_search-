@@ -20,6 +20,26 @@ export type TraceEvent = { type: "trace"; step: string; detail: string };
 /** Throw away the answer text shown so far and show this text instead. */
 export type ReplaceEvent = { type: "replace"; text: string };
 
+/** One Rep the user could look at next. */
+export type Recommendation = {
+  rep_id: string;
+  title: string;
+  play_title: string;
+  rep_type: "watch" | "practice";
+  /** Why it is suggested. Written by the backend's rules. */
+  reason: string;
+  /** What the Rep asks the user to do. */
+  task: string;
+  asset_id: string | null;
+  has_file: boolean;
+  has_thumbnail: boolean;
+};
+
+export type RecommendationsEvent = {
+  type: "recommendations";
+  items: Recommendation[];
+};
+
 export type ErrorEvent = { type: "error"; message: string };
 
 export type Tier =
@@ -42,6 +62,7 @@ export type StreamEvent =
   | CitationEvent
   | TraceEvent
   | ReplaceEvent
+  | RecommendationsEvent
   | ErrorEvent
   | DoneEvent;
 

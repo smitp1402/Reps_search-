@@ -1,7 +1,13 @@
 // State of one answer on screen, and how each stream event changes it.
 // Every update returns a new object; nothing is changed in place.
 
-import type { CitationEvent, StreamEvent, Tier, TraceEvent } from "./types";
+import type {
+  CitationEvent,
+  Recommendation,
+  StreamEvent,
+  Tier,
+  TraceEvent,
+} from "./types";
 
 export type AnswerStatus = "idle" | "waiting" | "streaming" | "done" | "error";
 
@@ -10,6 +16,8 @@ export interface AnswerState {
   text: string;
   citations: CitationEvent[];
   trace: TraceEvent[];
+  /** Reps to look at next. Empty for refusals and general advice. */
+  recommendations: Recommendation[];
   error: string | null;
   /** Which path produced the answer. Known only when the stream is done. */
   tier: Tier | null;
@@ -27,6 +35,7 @@ export const INITIAL_ANSWER: AnswerState = {
   text: "",
   citations: [],
   trace: [],
+  recommendations: [],
   error: null,
   tier: null,
 };
@@ -42,6 +51,8 @@ function applyEvent(state: AnswerState, event: StreamEvent): AnswerState {
     case "replace":
       // A check failed after the text was shown: drop the text and its sources.
       return { ...state, text: event.text, citations: [] };
+    case "recommendations":
+      return { ...state, recommendations: event.items };
     case "error":
       return { ...state, status: "error", error: event.message };
     case "done":

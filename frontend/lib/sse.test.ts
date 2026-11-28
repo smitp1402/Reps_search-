@@ -116,3 +116,13 @@ describe("readSseEvents", () => {
     expect(events).toEqual([{ type: "token", text: "21.8°C" }]);
   });
 });
+
+describe("the recommendations event", () => {
+  it("is read like the other events", () => {
+    const { events } = parseSseBuffer(
+      'event: recommendations\ndata: {"type":"recommendations","items":[]}\n\n',
+    );
+
+    expect(events).toEqual([{ type: "recommendations", items: [] }]);
+  });
+});

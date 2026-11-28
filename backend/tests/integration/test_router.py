@@ -547,3 +547,99 @@ def test_checks_can_be_switched_off(world, mode):
 
     assert shown_text(events) == "The rate is 77.7%."
     assert done(events).outcome == "answered"
+
+
+# --- recommended Reps after an answer ---
+
+
+def recommended(events):
+    found = of_type(events, "recommendations")
+    return list(found[0].items) if found else []
+
+
+def own_rep_ids(world, username: str) -> set[str]:
+    play_ids = sorted(scope_of(world, username).play_ids)
+    rows = world.db.execute("SELECT id FROM rep WHERE play_id = ANY(%s)", [play_ids])
+    return {rep_id for (rep_id,) in rows}
+
+
+def test_grounded_answer_recommends_assigned_reps_it_did_not_cite(world):
+    events, _ = run(world, "aaron-veldra", STREP, classified())
+
+    assert len(of_type(events, "recommendations")) == 1
+    items = recommended(events)
+    assert 1 <= len(items) <= 3
+    assert {item.rep_id for item in items} <= own_rep_ids(world, "aaron-veldra")
+    (citation,) = of_type(events, "citation")
+    assert citation.asset_id not in {item.asset_id for item in items}
+    assert events[-2].type == "recommendations"
+    done(events)
+
+
+@pytest.mark.parametrize("needs", [["performance"], ["my_plays"]])
+def test_answers_from_records_also_recommend_reps(world, needs):
+    events, _ = run(world, "daphne-kyberon", "How am I doing?", classified(needs=needs))
+
+    assert done(events).tier == "structured"
+    items = recommended(events)
+    assert items
+    assert {item.rep_id for item in items} <= own_rep_ids(world, "daphne-kyberon")
+
+
+@pytest.mark.parametrize(
+    ("question", "label", "tier"),
+    [
+        ("Hello", classified("off_topic"), "greeting"),
+        ("Tell me a joke", classified("off_topic"), "search_boundary"),
+        (
+            "What did Leo score?",
+            classified(about_other_person=True),
+            "proprietary_guardrail",
+        ),
+    ],
+)
+def test_refusals_and_greetings_recommend_nothing(world, question, label, tier):
+    events, _ = run(world, "aaron-veldra", question, label)
+
+    assert done(events).tier == tier
+    assert recommended(events) == []
+
+
+def test_blocked_answer_recommends_nothing(world):
+    events, _ = run(
+        world,
+        "aaron-veldra",
+        STREP,
+        classified(),
+        writer=ScriptedWriter("The rate is 12.3% [1]."),
+    )
+
+    assert done(events).tier == "proprietary_guardrail"
+    assert recommended(events) == []
+
+
+def test_general_advice_recommends_nothing(world):
+    events, _ = run(
+        world,
+        "aaron-veldra",
+        "How do I open a call?",
+        classified("general"),
+        grounding_threshold=0.99,
+    )
+
+    assert done(events).tier == "general_fallback"
+    assert recommended(events) == []
+
+
+def test_a_failing_recommendation_step_does_not_break_the_answer(world, monkeypatch):
+    def broken(*_):
+        raise RuntimeError("database gone")
+
+    monkeypatch.setattr("app.pipeline.orchestrator.load_reps", broken)
+
+    events, _ = run(world, "aaron-veldra", STREP, classified())
+
+    assert shown_text(events) == "The rate is 94.2% [1]."
+    assert recommended(events) == []
+    assert of_type(events, "error") == []
+    assert (done(events).outcome, done(events).tier) == ("answered", "grounded")

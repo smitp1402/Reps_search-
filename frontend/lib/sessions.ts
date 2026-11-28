@@ -7,7 +7,7 @@
 
 import type { AnswerState, AnswerStatus } from "./answerState";
 import { settle, type Turn } from "./thread";
-import type { CitationEvent, TraceEvent } from "./types";
+import type { CitationEvent, Recommendation, TraceEvent } from "./types";
 
 export interface ChatSession {
   id: string;
@@ -86,6 +86,21 @@ function isTrace(value: unknown): value is TraceEvent {
   return isRecord(value) && isText(value.step) && isText(value.detail);
 }
 
+function isRecommendation(value: unknown): value is Recommendation {
+  return (
+    isRecord(value) &&
+    isText(value.rep_id) &&
+    isText(value.title) &&
+    isText(value.play_title) &&
+    (value.rep_type === "watch" || value.rep_type === "practice") &&
+    isText(value.reason) &&
+    isText(value.task) &&
+    (value.asset_id === null || isText(value.asset_id)) &&
+    typeof value.has_file === "boolean" &&
+    typeof value.has_thumbnail === "boolean"
+  );
+}
+
 function isAnswer(value: unknown): value is AnswerState {
   return (
     isRecord(value) &&
@@ -95,6 +110,10 @@ function isAnswer(value: unknown): value is AnswerState {
     value.citations.every(isCitation) &&
     Array.isArray(value.trace) &&
     value.trace.every(isTrace) &&
+    // Missing in sessions saved before recommendations existed.
+    (value.recommendations === undefined ||
+      (Array.isArray(value.recommendations) &&
+        value.recommendations.every(isRecommendation))) &&
     (value.error === null || isText(value.error)) &&
     (value.tier === null || isText(value.tier))
   );
@@ -121,7 +140,16 @@ function toSession(value: unknown): ChatSession | null {
   ) {
     return null;
   }
-  return sessionFrom(value.id, value.startedAt, value.turns);
+  return sessionFrom(
+    value.id,
+    value.startedAt,
+    value.turns.map(withRecommendations),
+  );
+}
+
+function withRecommendations(turn: Turn): Turn {
+  const recommendations = turn.answer.recommendations ?? [];
+  return { ...turn, answer: { ...turn.answer, recommendations } };
 }
 
 /** Reads the stored list. Anything without the expected shape is dropped. */

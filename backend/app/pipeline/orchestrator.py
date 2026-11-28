@@ -6,6 +6,8 @@
     knowledge / history  -> scoped search -> checks -> grounded answer with citations
     general              -> search first; if nothing fits, general advice + disclaimer
 
+An answer from the user's own content ends with a few recommended Reps.
+
 The AI never decides what the user may see, and never writes a guardrail text.
 """
 
@@ -24,13 +26,15 @@ from app.core.schemas import (
     CitationEvent,
     DoneEvent,
     ErrorEvent,
+    RecommendationsEvent,
+    RecommendedRep,
     ReplaceEvent,
     StreamEvent,
     TokenEvent,
     TraceEvent,
 )
 from app.db.live_settings import effective_settings
-from app.db.user_data import UserProfile, load_asset_info, load_profile
+from app.db.user_data import UserProfile, load_asset_info, load_profile, load_reps
 from app.llm.prompts import answer_v1, classifier_v1
 from app.pipeline import structured
 from app.pipeline.answer import SentinelGuard, Writer, sources_block, texts_of
@@ -44,6 +48,7 @@ from app.pipeline.citations import AssetInfo, Citation, citation_of
 from app.pipeline.classifier import Classifier, ClassifierResult
 from app.pipeline.greeting import is_greeting
 from app.pipeline.query_log import write_query_log
+from app.pipeline.recommend import Recommendation, recommend
 from app.pipeline.retriever import Source, search
 from loader.embed import Embedder
 
@@ -82,6 +87,8 @@ class Run:
     sent_anything: bool = False  # any text at all is on the user's screen
     answered_parts: int = 0
     no_submissions: bool = False
+    rep_scores: dict[str, float] = field(default_factory=dict)  # best score per Rep
+    cited_reps: set[str] = field(default_factory=set)
     outcome: str = "error"
     tier: str | None = None
 
@@ -349,6 +356,9 @@ def _grounded(engine: Engine, found: Found, run: Run) -> Iterator[StreamEvent | 
     citations = found.citations(text)
     for index in cited_indices(text):
         if 1 <= index <= len(citations):
+            rep_id = found.sources[index - 1].rep_id
+            if rep_id:
+                run.cited_reps.add(rep_id)
             yield _citation_event(index, citations[index - 1])
     yield True
 
@@ -369,6 +379,9 @@ def _search_part(
         run.scope.company_id,
     )
     found = Found(sources, assets)
+    for source in sources:  # best first, so the first score of a Rep is its best
+        if source.rep_id:
+            run.rep_scores.setdefault(source.rep_id, source.score)
 
     go_on = False
     for item in _usable(engine.settings, found, classified.names, profile, run):
@@ -399,6 +412,43 @@ def _general_fallback(engine: Engine, run: Run) -> Iterator[StreamEvent]:
     run.finish("answered", "general_fallback")
 
 
+# --- after the answer ---
+
+
+def _recommended(item: Recommendation) -> RecommendedRep:
+    rep = item.rep
+    return RecommendedRep(
+        rep_id=rep.rep_id,
+        title=rep.title,
+        play_title=rep.play_title,
+        rep_type=rep.rep_type,
+        reason=item.reason,
+        task=rep.task,
+        asset_id=rep.asset_id,
+        has_file=rep.has_file,
+        has_thumbnail=rep.has_thumbnail,
+    )
+
+
+def _recommendations(engine: Engine, run: Run) -> Iterator[RecommendationsEvent]:
+    """Reps to look at next. A failure here is logged and never spoils the answer."""
+    try:
+        with engine.connect(run.scope.user_id) as connection:
+            reps = load_reps(connection, run.scope)
+        chosen = recommend(
+            reps,
+            run.rep_scores,
+            frozenset(run.cited_reps),
+            engine.settings.grounding_threshold,
+        )
+        items = tuple(_recommended(item) for item in chosen)
+    except Exception:
+        logger.exception("recommendations failed")
+        return
+    if items:
+        yield RecommendationsEvent(items=items)
+
+
 # --- the whole path ---
 
 
@@ -411,6 +461,7 @@ def _answer(engine: Engine, run: Run) -> Iterator[StreamEvent]:
     4. Scores and Plays come from fixed database queries.
     5. Everything else is searched inside the user's scope, checked and answered.
     6. When nothing was answered: general advice or a fixed refusal.
+    7. An answer from the user's content ends with recommended Reps.
     """
     scope = run.scope
     if is_greeting(run.question):
@@ -468,6 +519,7 @@ def _answer(engine: Engine, run: Run) -> Iterator[StreamEvent]:
         if classified.has_off_topic_part:
             yield _say(run, settings.mixed_note_text)
         run.outcome = "answered"
+        yield from _recommendations(engine, run)
 
 
 def answer_events(engine: Engine, scope: Scope, question: str) -> Iterator[StreamEvent]:

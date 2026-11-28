@@ -2,17 +2,17 @@
 
 import {
   AudioLines,
-  ExternalLink,
   FileText,
   Image as ImageIcon,
   MessageSquareText,
   Video,
 } from "lucide-react";
-import { useEffect, useState } from "react";
 
-import { ApiError, getAssetUrl, isAbortError } from "@/lib/api";
 import type { CitationEvent } from "@/lib/types";
-import { CARD, SOFT_BUTTON, TEXT_LINK } from "@/lib/ui";
+import { CARD } from "@/lib/ui";
+
+import { AssetThumbnail } from "./AssetThumbnail";
+import { OpenFileButton } from "./OpenFileButton";
 
 interface SourcesPanelProps {
   citations: CitationEvent[];
@@ -20,8 +20,6 @@ interface SourcesPanelProps {
   /** The question these sources belong to. Shown when the page holds more than one answer. */
   question?: string | null;
 }
-
-const OPEN_FAILED = "The file could not be opened.";
 
 const KIND_ICONS: Record<string, typeof FileText> = {
   pdf: FileText,
@@ -32,62 +30,6 @@ const KIND_ICONS: Record<string, typeof FileText> = {
   text: MessageSquareText,
 };
 
-/** The provided preview picture of a video or image. Loaded with the user's header. */
-function Thumbnail({
-  assetId,
-  userId,
-  label,
-}: {
-  assetId: string;
-  userId: string;
-  label: string;
-}) {
-  const [url, setUrl] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    let created: string | null = null;
-    getAssetUrl(assetId, userId, true, controller.signal)
-      .then((objectUrl) => {
-        created = objectUrl;
-        setUrl(objectUrl);
-      })
-      .catch((error: unknown) => {
-        if (!isAbortError(error)) {
-          setFailed(true);
-        }
-      });
-    return () => {
-      controller.abort();
-      if (created) {
-        URL.revokeObjectURL(created);
-      }
-    };
-  }, [assetId, userId]);
-
-  if (failed) {
-    return null;
-  }
-  if (!url) {
-    return (
-      <div
-        className="h-28 w-full animate-pulse rounded-lg bg-border"
-        aria-hidden="true"
-      />
-    );
-  }
-  return (
-    // A blob URL made in the browser: the Next.js image optimizer cannot load it.
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={url}
-      alt={`Preview of ${label}`}
-      className="h-28 w-full rounded-lg border border-border object-cover"
-    />
-  );
-}
-
 function Citation({
   citation,
   userId,
@@ -95,35 +37,8 @@ function Citation({
   citation: CitationEvent;
   userId: string;
 }) {
-  const [opening, setOpening] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  // Set when the browser blocked the new tab: the user then gets a normal link.
-  const [blockedUrl, setBlockedUrl] = useState<string | null>(null);
   const Icon = KIND_ICONS[citation.kind] ?? FileText;
   const assetId = citation.asset_id;
-
-  async function openFile() {
-    if (!assetId) {
-      return;
-    }
-    // Open the tab now, inside the click, so the browser does not block it.
-    const tab = window.open("", "_blank");
-    setOpening(true);
-    setError(null);
-    try {
-      const url = await getAssetUrl(assetId, userId);
-      if (tab) {
-        tab.location.href = url;
-      } else {
-        setBlockedUrl(url);
-      }
-    } catch (caught: unknown) {
-      tab?.close();
-      setError(caught instanceof ApiError ? caught.message : OPEN_FAILED);
-    } finally {
-      setOpening(false);
-    }
-  }
 
   return (
     <li
@@ -147,40 +62,14 @@ function Citation({
         </div>
       </div>
       {assetId && citation.has_thumbnail && (
-        <Thumbnail
+        <AssetThumbnail
           assetId={assetId}
           userId={userId}
           label={citation.file_name}
         />
       )}
-      {error && (
-        <p role="alert" className="text-sm text-danger">
-          {error}
-        </p>
-      )}
-      {blockedUrl && (
-        <p className="text-sm text-muted">
-          Your browser blocked the new tab.{" "}
-          <a
-            href={blockedUrl}
-            target="_blank"
-            rel="noreferrer"
-            className={TEXT_LINK}
-          >
-            Open the file here
-          </a>
-        </p>
-      )}
       {assetId && citation.has_file && (
-        <button
-          type="button"
-          onClick={() => void openFile()}
-          disabled={opening}
-          className={`${SOFT_BUTTON} h-9 w-fit px-3 text-sm`}
-        >
-          <ExternalLink className="size-4" aria-hidden="true" />
-          {opening ? "Opening…" : "Open file"}
-        </button>
+        <OpenFileButton assetId={assetId} userId={userId} />
       )}
     </li>
   );

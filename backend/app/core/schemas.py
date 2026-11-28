@@ -89,6 +89,27 @@ class ErrorEvent(FrozenModel):
     message: str
 
 
+class RecommendedRep(FrozenModel):
+    """One Rep the user could look at next."""
+
+    rep_id: str
+    title: str
+    play_title: str
+    rep_type: Literal["watch", "practice"]
+    reason: str  # why it is suggested, written by code
+    task: str  # what the Rep asks the user to do
+    asset_id: str | None = None
+    has_file: bool = False
+    has_thumbnail: bool = False
+
+
+class RecommendationsEvent(FrozenModel):
+    """Reps from the user's own Plays. Sent once, after an answer from their content."""
+
+    type: Literal["recommendations"] = "recommendations"
+    items: tuple[RecommendedRep, ...]
+
+
 class DoneEvent(FrozenModel):
     """Always the last event of a stream."""
 
@@ -110,5 +131,11 @@ class DoneEvent(FrozenModel):
 
 
 type StreamEvent = (
-    TokenEvent | CitationEvent | TraceEvent | ReplaceEvent | ErrorEvent | DoneEvent
+    TokenEvent
+    | CitationEvent
+    | TraceEvent
+    | ReplaceEvent
+    | RecommendationsEvent
+    | ErrorEvent
+    | DoneEvent
 )

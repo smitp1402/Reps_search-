@@ -7,6 +7,7 @@ const EVENT_TYPES: ReadonlySet<string> = new Set([
   "citation",
   "trace",
   "replace",
+  "recommendations",
   "error",
   "done",
 ]);
