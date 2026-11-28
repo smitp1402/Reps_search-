@@ -20,6 +20,7 @@ import type { AnswerState } from "@/lib/answerState";
 import type { Tier } from "@/lib/types";
 import { CARD, FOCUS_RING, SOFT_BUTTON } from "@/lib/ui";
 
+import { FeedbackBar } from "./FeedbackBar";
 import { Orb, type OrbState } from "./Orb";
 import { TracePanel } from "./TracePanel";
 
@@ -38,6 +39,8 @@ interface AnswerPanelProps {
   selected: boolean;
   /** Puts this answer's sources into the sources panel. */
   onShowSources: () => void;
+  /** The question and user, so the answer can be rated. Missing: no rating. */
+  feedback?: { question: string; userId: string };
 }
 
 const TIER_BADGES: Record<Tier, { label: string; icon: typeof BookOpenCheck }> =
@@ -151,6 +154,7 @@ export function AnswerPanel({
   listen,
   selected,
   onShowSources,
+  feedback,
 }: AnswerPanelProps) {
   if (answer.status === "idle") {
     return null;
@@ -287,6 +291,14 @@ export function AnswerPanel({
               </span>
             )}
           </div>
+        )}
+
+        {isFinished && feedback && answer.tier !== "greeting" && (
+          <FeedbackBar
+            question={feedback.question}
+            answer={answer}
+            userId={feedback.userId}
+          />
         )}
 
         {answer.trace.length > 0 && <TracePanel trace={answer.trace} />}

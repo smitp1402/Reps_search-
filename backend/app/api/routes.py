@@ -20,6 +20,7 @@ from app.core.errors import (
 from app.core.query_rules import clean_query
 from app.core.schemas import ApiEnvelope, HealthData, SearchRequest
 from app.db import live_settings
+from app.db.answer_feedback import FeedbackRequest, FeedbackSaved, save_feedback
 from app.pipeline.orchestrator import Engine, answer_events
 
 MISSING_USER_MESSAGE = "Select a user first."
@@ -145,6 +146,15 @@ def build_router(
             return ApiEnvelope(
                 success=True, data=live_settings.view(connection, settings)
             )
+
+    @router.post("/feedback")
+    def feedback(body: FeedbackRequest, scope: current) -> ApiEnvelope[FeedbackSaved]:
+        """Save a vote and/or correction on an answer. It changes no answer."""
+        if not limiter.allow(f"feedback:{scope.user_id}"):
+            raise TooManyRequestsError(RATE_LIMIT_MESSAGE)
+        with engine.connect(scope.user_id) as connection:
+            save_feedback(connection, scope, body)
+        return ApiEnvelope(success=True, data=FeedbackSaved(saved=True))
 
     @router.post("/search")
     def search(body: SearchRequest, scope: current) -> StreamingResponse:

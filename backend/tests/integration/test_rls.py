@@ -181,7 +181,8 @@ def test_applying_the_rules_twice_is_safe(world, role):
     policies = world.db.execute(
         "SELECT count(*) FROM pg_policies WHERE schemaname = current_schema()"
     ).fetchone()[0]
-    assert policies == len(PROTECTED)
+    # One read rule per protected table, plus read and add rules for feedback.
+    assert policies == len(PROTECTED) + 2
 
 
 def test_user_setting_that_is_rolled_back_hides_everything(limited):
@@ -236,3 +237,66 @@ def test_without_an_app_account_the_api_uses_the_owner_connection():
 
     assert settings.uses_app_role is False
     assert name == settings.postgres_user
+
+
+# --- answer feedback: the one table a user may write ---
+
+FEEDBACK_ROW = (
+    "INSERT INTO answer_feedback (user_id, company_id, question, answer, vote)"
+    " VALUES (%s, %s, 'q', 'a', 'up')"
+)
+
+
+def company_of(db, user: str) -> str:
+    return db.execute("SELECT company_id FROM users WHERE id = %s", [user]).fetchone()[
+        0
+    ]
+
+
+def test_a_user_can_save_and_read_only_their_own_answer_feedback(world, limited):
+    daphne, aaron = user_id(limited, "daphne-kyberon"), user_id(limited, "aaron-veldra")
+    daphne_company, aaron_company = (
+        company_of(limited, daphne),
+        company_of(limited, aaron),
+    )
+
+    set_current_user(limited, aaron)
+    limited.execute(FEEDBACK_ROW, [aaron, aaron_company])
+    limited.commit()
+    set_current_user(limited, daphne)
+    limited.execute(FEEDBACK_ROW, [daphne, daphne_company])
+    limited.commit()
+
+    assert limited.execute("SELECT user_id FROM answer_feedback").fetchall() == [
+        (daphne,)
+    ]
+    world.db.rollback()
+
+
+@pytest.mark.parametrize("pretend", ["other_user", "other_company"])
+def test_a_user_cannot_save_feedback_in_another_name(limited, pretend):
+    daphne, aaron = user_id(limited, "daphne-kyberon"), user_id(limited, "aaron-veldra")
+    set_current_user(limited, daphne)
+    limited.commit()
+    row = (
+        [aaron, company_of(limited, aaron)]
+        if pretend == "other_user"
+        else [daphne, company_of(limited, aaron)]
+    )
+
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        limited.execute(FEEDBACK_ROW, row)
+    limited.rollback()
+
+
+def test_feedback_cannot_be_changed_or_deleted(limited):
+    set_current_user(limited, user_id(limited, "daphne-kyberon"))
+    limited.commit()
+
+    for statement in (
+        "UPDATE answer_feedback SET vote = 'down'",
+        "DELETE FROM answer_feedback",
+    ):
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            limited.execute(statement)
+        limited.rollback()

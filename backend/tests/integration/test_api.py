@@ -301,3 +301,92 @@ def test_cors_allows_only_the_configured_frontend(client):
 
     assert allowed.headers["access-control-allow-origin"] == FRONTEND_ORIGIN
     assert "access-control-allow-origin" not in refused.headers
+
+
+# --- answer feedback ---
+
+FEEDBACK = {
+    "question": "What is the eradication rate?",
+    "answer": "94.2% [1].",
+    "tier": "grounded",
+    "citations": ["[amproxin_guide.pdf: Page 1 – Table 1]"],
+    "vote": "up",
+}
+
+
+def saved_feedback(world, username: str) -> list[tuple]:
+    return world.db.execute(
+        "SELECT vote, correction, question, citations, company_id FROM answer_feedback"
+        " WHERE user_id = %s ORDER BY created_at",
+        [user_id(world, username)],
+    ).fetchall()
+
+
+def test_feedback_is_saved_for_the_user_and_their_company(world, client):
+    before = len(saved_feedback(world, "aaron-veldra"))
+
+    response = client.post(
+        "/api/feedback",
+        json={**FEEDBACK, "correction": "  It is 94.2% for adults.  "},
+        headers=as_user(world, "aaron-veldra"),
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {"success": True, "data": {"saved": True}, "error": None}
+    vote, correction, question, citations, company = saved_feedback(
+        world, "aaron-veldra"
+    )[before]
+    assert (vote, correction, question) == (
+        "up",
+        "It is 94.2% for adults.",
+        "What is the eradication rate?",
+    )
+    assert citations == FEEDBACK["citations"]
+    assert company == VELDRA
+
+
+def test_a_correction_alone_is_enough(world, client):
+    body = {**FEEDBACK, "vote": None, "correction": "Use the newer table."}
+
+    response = client.post(
+        "/api/feedback", json=body, headers=as_user(world, "aaron-veldra")
+    )
+
+    assert response.status_code == 200
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"vote": None, "correction": None},
+        {"vote": None, "correction": "   "},
+        {"vote": "maybe"},
+        {"correction": "x" * 1001},
+        {"question": ""},
+        {"answer": "x" * 5001},
+        {"citations": ["x"] * 21},
+        {"user_id": "someone-else"},
+    ],
+)
+def test_bad_feedback_is_refused_and_nothing_is_saved(world, client, change):
+    before = len(saved_feedback(world, "aaron-veldra"))
+
+    response = client.post(
+        "/api/feedback",
+        json={**FEEDBACK, **change},
+        headers=as_user(world, "aaron-veldra"),
+    )
+
+    assert response.status_code == 422
+    assert response.json()["success"] is False
+    assert len(saved_feedback(world, "aaron-veldra")) == before
+
+
+def test_feedback_needs_a_known_user(world, client):
+    assert client.post("/api/feedback", json=FEEDBACK).status_code == 401
+    assert (
+        client.post(
+            "/api/feedback", json=FEEDBACK, headers={"X-User-Id": "nobody"}
+        ).status_code
+        == 403
+    )

@@ -1,6 +1,7 @@
 // Calls to the backend API. The browser talks to the API directly.
 // The selected user travels in the X-User-Id header, never in the address or the body.
 
+import type { FeedbackBody } from "./feedback";
 import { readSseEvents } from "./sse";
 import type { ApiEnvelope, Company, Me, StreamEvent, UserItem } from "./types";
 
@@ -101,6 +102,18 @@ export async function getAssetUrl(
     },
   );
   return URL.createObjectURL(await response.blob());
+}
+
+/** Saves a vote and/or correction on an answer. Throws ApiError with a safe message. */
+export async function sendFeedback(
+  body: FeedbackBody,
+  userId: string,
+): Promise<void> {
+  await request("/api/feedback", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", [USER_HEADER]: userId },
+    body: JSON.stringify(body),
+  });
 }
 
 /** Sends a question and yields the answer events. Abort the signal to stop the stream. */

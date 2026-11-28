@@ -306,6 +306,7 @@ export function ChatWorkspace({ user }: ChatWorkspaceProps) {
                       listen={listenFor(turn)}
                       selected={turn.id === shown?.id}
                       onShowSources={() => setChosenId(turn.id)}
+                      feedback={{ question: turn.question, userId: user.id }}
                     />
                     {turn.answer.status === "done" && (
                       <RecommendationCards
