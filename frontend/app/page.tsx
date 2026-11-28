@@ -80,6 +80,7 @@ const SAFETY = [
   },
 ] as const;
 
+/** The front page. It only explains the product; "Start searching" leads to onboarding. */
 export default function LandingPage() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-20 px-4 pb-10 sm:px-8 lg:gap-24">

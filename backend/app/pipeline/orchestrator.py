@@ -163,6 +163,7 @@ def _refuse_without_search(
 
 
 def _scores_part(connection: psycopg.Connection, run: Run) -> Iterator[StreamEvent]:
+    """Score questions: read the numbers from the database; code writes the text."""
     scores = structured.load_scores(connection, run.scope)
     if not scores:
         run.no_submissions = True
@@ -188,6 +189,7 @@ def _scores_part(connection: psycopg.Connection, run: Run) -> Iterator[StreamEve
 
 
 def _plays_part(connection: psycopg.Connection, run: Run) -> Iterator[StreamEvent]:
+    """ "Which Plays do I have?": read from the database; code writes the text."""
     plays = structured.load_plays(connection, run.scope)
     yield _say(run, structured.plays_answer(plays))
     yield _trace("plays", f"Read {len(plays)} assignment(s).")
@@ -387,6 +389,7 @@ def _search_part(
 
 
 def _general_fallback(engine: Engine, run: Run) -> Iterator[StreamEvent]:
+    """General sales question with nothing in the materials: disclaimer, then advice."""
     yield _say(run, engine.settings.fallback_disclaimer)
     chunks = engine.writer.stream(
         answer_v1.GENERAL_INSTRUCTIONS, answer_v1.general_user_text(run.question)
@@ -400,6 +403,15 @@ def _general_fallback(engine: Engine, run: Run) -> Iterator[StreamEvent]:
 
 
 def _answer(engine: Engine, run: Run) -> Iterator[StreamEvent]:
+    """One question from start to end.
+
+    1. A plain greeting gets a fixed reply.
+    2. The classifier labels the question.
+    3. Off-topic and questions about another person are refused without a search.
+    4. Scores and Plays come from fixed database queries.
+    5. Everything else is searched inside the user's scope, checked and answered.
+    6. When nothing was answered: general advice or a fixed refusal.
+    """
     scope = run.scope
     if is_greeting(run.question):
         # Not a question: no AI model, no search, no database read.

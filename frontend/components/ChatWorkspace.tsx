@@ -128,6 +128,10 @@ export function ChatWorkspace({ user }: ChatWorkspaceProps) {
     }
   }, [latestId, latestLength]);
 
+  /**
+   * Sends one question and applies each stream event to its own turn as it arrives.
+   * A newer question, a stop or leaving the page aborts the running request.
+   */
   async function runSearch(text: string) {
     controllerRef.current?.abort();
     speech.stop();
@@ -160,6 +164,7 @@ export function ChatWorkspace({ user }: ChatWorkspaceProps) {
     }
   }
 
+  /** Checks the text in the browser (the server checks it again), then searches. */
   function submit(text: string) {
     const cleaned = text.trim();
     if (!cleaned) {

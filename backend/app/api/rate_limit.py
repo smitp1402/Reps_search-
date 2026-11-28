@@ -22,6 +22,7 @@ class RateLimiter:
         self._lock = threading.Lock()
 
     def allow(self, key: str) -> bool:
+        """True and counted when this key is still under its limit for the last minute."""
         now = self._clock()
         with self._lock:
             calls = self._calls[key]

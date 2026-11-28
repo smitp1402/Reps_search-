@@ -19,6 +19,7 @@ export interface ThemeState {
   setChoice: (choice: ThemeChoice) => void;
 }
 
+/** The theme for React components. Re-renders when the choice or the system theme changes. */
 export function useTheme(): ThemeState {
   const choice = useSyncExternalStore<ThemeChoice>(
     subscribeTheme,

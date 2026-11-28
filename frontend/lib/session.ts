@@ -62,6 +62,8 @@ export function wasLoggedOut(): boolean {
   return loggedOut;
 }
 
+// Step 6 of choosing a user: keep the choice in this browser tab (sessionStorage).
+// The pages read it from here and send the user id with every search.
 export function saveSelectedUser(user: SelectedUser): void {
   window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(user));
   loggedOut = false;

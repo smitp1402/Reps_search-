@@ -36,6 +36,10 @@ def create_app(
     dependency_checker: DependencyChecker = check_dependencies,
     engine: Engine | None = None,
 ) -> FastAPI:
+    """Builds the API: settings, browser access rules, error replies and routes.
+
+    Tests pass in their own settings and engine; the running app builds the real ones.
+    """
     resolved = settings or settings_or_exit()
     logging.basicConfig(level=resolved.log_level)
 

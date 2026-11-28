@@ -61,6 +61,10 @@ def secure_database(connection: psycopg.Connection, settings: Settings) -> bool:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    """The loader job: read the files, fill both databases, set up access rules.
+
+    Returns an exit code, so Docker only starts the API after a successful load.
+    """
     arguments = parse_arguments(argv)
     logging.basicConfig(level=logging.INFO, format="%(name)s %(levelname)s %(message)s")
 

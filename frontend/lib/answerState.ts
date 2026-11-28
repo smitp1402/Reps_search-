@@ -52,6 +52,7 @@ function applyEvent(state: AnswerState, event: StreamEvent): AnswerState {
   }
 }
 
+/** The only way an answer on screen changes. Returns a new state each time. */
 export function answerReducer(
   state: AnswerState,
   action: AnswerAction,

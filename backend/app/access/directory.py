@@ -44,12 +44,17 @@ class AssetFile:
 
 
 def list_companies(connection: psycopg.Connection) -> list[CompanyItem]:
+    """Step 2 of choosing a user: all companies, sorted by name."""
     rows = connection.execute("SELECT id, name, description FROM company ORDER BY name")
     return [CompanyItem(id=r[0], name=r[1], description=r[2]) for r in rows]
 
 
 def list_users(connection: psycopg.Connection, company_id: str) -> list[UserItem]:
-    """Active users only: an inactive user cannot be selected."""
+    """Step 5 of choosing a user: the people of one company.
+
+    Active users only: an inactive user cannot be selected. The company id is passed
+    as a query parameter (%s), never pasted into the SQL text, which stops SQL injection.
+    """
     rows = connection.execute(
         "SELECT id, username, display_name, role FROM users"
         " WHERE company_id = %s AND is_active ORDER BY display_name",

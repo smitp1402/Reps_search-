@@ -50,6 +50,7 @@ def classifier_completer(client: OpenAI, model: str) -> Complete:
 
 
 def make_classifier(settings: Settings) -> Classifier:
+    """The classifier to use: the real model, or word rules when there is no API key."""
     if settings.ai_mode == "fake" or settings.openai_api_key is None:
         return FakeClassifier()
     client = make_client(settings, settings.classifier_timeout_seconds)
@@ -83,6 +84,7 @@ class OpenAIWriter:
 
 
 def make_writer(settings: Settings) -> Writer:
+    """The answer writer to use: the real model, or a stand-in without an API key."""
     if settings.ai_mode == "fake" or settings.openai_api_key is None:
         return FakeWriter()
     client = make_client(settings, settings.answer_timeout_seconds)

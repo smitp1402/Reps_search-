@@ -7,6 +7,7 @@ import { ChatWorkspace } from "@/components/ChatWorkspace";
 import { wasLoggedOut } from "@/lib/session";
 import { useSelectedUser } from "@/lib/useSelectedUser";
 
+/** The chat page. It needs a chosen user; without one the visitor is sent away. */
 export default function SearchPage() {
   const router = useRouter();
   const { ready, user } = useSelectedUser();

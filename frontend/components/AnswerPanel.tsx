@@ -142,6 +142,10 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
+/**
+ * One answer: a badge for the path that produced it, the streamed text, its sources,
+ * the "Listen" and "Copy" buttons and the steps. Shows three dots while waiting.
+ */
 export function AnswerPanel({
   answer,
   listen,

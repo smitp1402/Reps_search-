@@ -44,6 +44,10 @@ def clean_query(raw_query: str, max_chars: int) -> str:
 def build_router(
     settings: Settings, check_dependencies: DependencyChecker, engine: Engine
 ) -> APIRouter:
+    """All HTTP addresses of the API, under /api.
+
+    Routes stay thin: check who is asking, call the right module, wrap the result.
+    """
     router = APIRouter(prefix="/api")
     limiter = RateLimiter(settings.rate_limit_per_minute)
 
@@ -64,6 +68,7 @@ def build_router(
 
     @router.get("/health")
     async def health() -> ApiEnvelope[HealthData]:
+        """Whether the API can reach its databases, and whether row-level security is on."""
         dependencies = await check_dependencies(settings)
         all_up = dependencies.postgres == "up" and dependencies.qdrant == "up"
         data = HealthData(
@@ -74,11 +79,14 @@ def build_router(
         )
         return ApiEnvelope[HealthData](success=True, data=data)
 
+    # Choosing a company and a user, step 2: the list of companies.
+    # Open to everyone, because choosing a person stands in for sign-in in this demo.
     @router.get("/companies")
     def companies() -> ApiEnvelope[list[directory.CompanyItem]]:
         with engine.connect() as connection:
             return ApiEnvelope(success=True, data=directory.list_companies(connection))
 
+    # Step 5: the people of one company only. The filter is in the database query.
     @router.get("/companies/{company_id}/users")
     def users(company_id: str) -> ApiEnvelope[list[directory.UserItem]]:
         with engine.connect() as connection:
@@ -88,6 +96,7 @@ def build_router(
 
     @router.get("/me")
     def me(scope: current) -> ApiEnvelope[directory.MeData]:
+        """Profile of the chosen user: company, assigned Plays and practice count."""
         with engine.connect(scope.user_id) as connection:
             return ApiEnvelope(success=True, data=directory.load_me(connection, scope))
 
@@ -95,6 +104,10 @@ def build_router(
     def asset_file(
         asset_id: str, scope: current, thumbnail: bool = False
     ) -> FileResponse:
+        """The source file behind a citation, only if this user may see it.
+
+        "Not allowed" and "does not exist" give the same answer, so nothing is revealed.
+        """
         with engine.connect(scope.user_id) as connection:
             found = directory.find_asset_file(
                 connection, scope, asset_id, settings.data_dir, thumbnail
@@ -114,6 +127,7 @@ def build_router(
 
     @router.get("/settings")
     def read_settings() -> ApiEnvelope[live_settings.SettingsView]:
+        """Operator settings: fixed texts and score limit. Off unless switched on."""
         require_admin_settings()
         with engine.connect() as connection:
             return ApiEnvelope(
@@ -124,6 +138,7 @@ def build_router(
     def save_settings(
         values: live_settings.LiveSettings,
     ) -> ApiEnvelope[live_settings.SettingsView]:
+        """Stores new operator settings. They apply from the next question."""
         require_admin_settings()
         with engine.connect() as connection:
             live_settings.save(connection, values)
@@ -134,6 +149,7 @@ def build_router(
 
     @router.post("/settings/reset")
     def reset_settings() -> ApiEnvelope[live_settings.SettingsView]:
+        """Puts the operator settings back to the values from the environment."""
         require_admin_settings()
         with engine.connect() as connection:
             live_settings.reset(connection)
@@ -144,6 +160,10 @@ def build_router(
 
     @router.post("/search")
     def search(body: SearchRequest, scope: current) -> StreamingResponse:
+        """The search itself. The answer is sent back piece by piece (server-sent events).
+
+        Order: access check (current_scope), text rules, rate limit, answer pipeline.
+        """
         query = clean_query(body.query, settings.max_query_chars)
         if not limiter.allow(scope.user_id):
             raise TooManyRequestsError(RATE_LIMIT_MESSAGE)

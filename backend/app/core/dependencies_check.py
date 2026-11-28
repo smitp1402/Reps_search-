@@ -30,6 +30,7 @@ async def can_connect(host: str, port: int) -> bool:
 
 
 async def check_dependencies(settings: Settings) -> DependencyStatus:
+    """Checks at the same time whether PostgreSQL and Qdrant accept a connection."""
     qdrant = urlparse(settings.qdrant_url)
     postgres_up, qdrant_up = await asyncio.gather(
         can_connect(settings.postgres_host, settings.postgres_port),

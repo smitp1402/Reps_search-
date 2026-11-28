@@ -49,6 +49,11 @@ SAFE_DEFAULT = ClassifierResult(
 
 
 class Classifier(Protocol):
+    """Reads a question and fills a fixed form: type, needs, names, search text.
+
+    It only chooses the path. It never decides what the user may see.
+    """
+
     def classify(
         self, question: str, known_terms: Sequence[str], user_name: str = ""
     ) -> ClassifierResult: ...

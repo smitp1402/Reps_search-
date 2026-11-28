@@ -87,6 +87,7 @@ def effective_settings(connection: psycopg.Connection, settings: Settings) -> Se
 
 
 def view(connection: psycopg.Connection, settings: Settings) -> SettingsView:
+    """Current and default values together, with the names that were changed."""
     values = current_values(connection, settings)
     defaults = defaults_of(settings)
     return SettingsView(

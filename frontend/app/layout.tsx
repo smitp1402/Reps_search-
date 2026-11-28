@@ -10,6 +10,7 @@ export const metadata: Metadata = {
     "Search your assigned training content and your own practice history.",
 };
 
+/** The outer frame of every page: global styles and the theme, set before the first draw. */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // The script below sets data-theme before React starts, so the tag differs on purpose.

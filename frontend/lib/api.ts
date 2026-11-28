@@ -63,10 +63,12 @@ async function getData<T>(
   return body.data;
 }
 
+// Choosing a company and a user, step 1: ask the backend for all companies.
 export function getCompanies(signal?: AbortSignal): Promise<Company[]> {
   return getData<Company[]>("/api/companies", undefined, signal);
 }
 
+// Step 4: ask the backend for the people of one company.
 export function getUsers(
   companyId: string,
   signal?: AbortSignal,
@@ -78,6 +80,7 @@ export function getUsers(
   );
 }
 
+/** The chosen user's own profile. The user id travels in the X-User-Id header. */
 export function getMe(userId: string, signal?: AbortSignal): Promise<Me> {
   return getData<Me>("/api/me", userId, signal);
 }

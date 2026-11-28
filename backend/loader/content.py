@@ -159,6 +159,11 @@ def build_content(
     raw_dir: Path,
     max_unit_chars: int = DEFAULT_MAX_UNIT_CHARS,
 ) -> ContentResult:
+    """Cuts every used asset and coach feedback into searchable pieces.
+
+    Each piece keeps its owner (company, Play, user); the search filter uses it.
+    Assets that cannot be read are listed in the report instead of stopping the load.
+    """
     owners = owners_by_asset(tables)
     labeled: list[LabeledPiece] = []
     skipped: list[SkippedAsset] = []

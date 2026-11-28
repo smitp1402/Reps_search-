@@ -64,11 +64,13 @@ def count_submissions(connection: psycopg.Connection, scope: Scope) -> int:
 
 
 def load_scores(connection: psycopg.Connection, scope: Scope) -> list[ScoreRow]:
+    """The user's own scores. The query is filtered by user and company."""
     rows = connection.execute(SCORES_QUERY, [scope.user_id, scope.company_id])
     return [ScoreRow(*row) for row in rows]
 
 
 def load_plays(connection: psycopg.Connection, scope: Scope) -> list[PlayRow]:
+    """The Plays assigned to this user, inside their company."""
     rows = connection.execute(PLAYS_QUERY, [scope.user_id, scope.company_id])
     return [PlayRow(*row) for row in rows]
 

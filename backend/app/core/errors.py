@@ -49,6 +49,8 @@ def envelope_response(status_code: int, message: str) -> JSONResponse:
 
 
 def register_error_handlers(app: FastAPI) -> None:
+    """Turns every error into the same reply shape, without internal details."""
+
     @app.exception_handler(InvalidQueryError)
     async def handle_invalid_query(
         _request: Request, error: InvalidQueryError

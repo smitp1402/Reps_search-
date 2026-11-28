@@ -51,6 +51,10 @@ function StepHeader({ step, title }: { step: Step; title: string }) {
   );
 }
 
+/**
+ * Choosing who is searching, in three steps: company, person, summary.
+ * This stands in for sign-in in the demo. The choice is saved only at the last button.
+ */
 export default function OnboardingPage() {
   const router = useRouter();
   const [step, setStep] = useState<Step>(1);
@@ -58,7 +62,9 @@ export default function OnboardingPage() {
   const [person, setPerson] = useState<UserItem | null>(null);
   const [typed, setTyped] = useState("");
 
+  // Choosing a company and a user, step 1: load the list of companies when the page opens.
   const companies = useLoad("companies", getCompanies);
+  // Step 4: load the people of the chosen company. Runs again when the company changes.
   const people = useLoad(company ? company.id : null, (signal) =>
     getUsers(company?.id ?? "", signal),
   );
@@ -78,6 +84,7 @@ export default function OnboardingPage() {
     cardRef.current?.querySelector<HTMLElement>("[data-step-title]")?.focus();
   }, [step]);
 
+  // Step 3: remember the clicked company.
   function chooseCompany(next: Company) {
     setCompany(next);
     // A person belongs to one company: a new company clears the old choice.
@@ -87,7 +94,9 @@ export default function OnboardingPage() {
     }
   }
 
-  /** The user is saved only here, at the very end. Leaving earlier changes nothing. */
+  /**
+   * Step 6: the user is saved only here, at the very end. Leaving earlier changes nothing.
+   */
   function start() {
     if (!company || !person) {
       return;

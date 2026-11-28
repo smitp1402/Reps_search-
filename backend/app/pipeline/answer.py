@@ -14,6 +14,8 @@ SENTINEL = answer_v1.SENTINEL
 
 
 class Writer(Protocol):
+    """Anything that writes answer text as a stream of small pieces."""
+
     def stream(self, instructions: str, user_text: str) -> Iterator[str]: ...
 
 
@@ -37,6 +39,7 @@ def source_block(number: int, source: Source, label: str) -> str:
 
 
 def sources_block(sources: Sequence[Source], labels: Sequence[str]) -> str:
+    """All sources as numbered text. The numbers become the citations [1], [2]."""
     return "\n\n".join(
         source_block(number, source, label)
         for number, (source, label) in enumerate(
