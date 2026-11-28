@@ -15,11 +15,14 @@ WORKDIR /app
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
+# The account the app runs as. Made before the code is copied, so this layer is reused.
+RUN useradd --create-home --uid 10001 appuser
+
 COPY app ./app
 COPY loader ./loader
 
-# Do not run as root.
-RUN useradd --create-home --uid 10001 appuser && chown -R appuser /app
+# Do not run as root. The files stay owned by root: the app only reads them.
+# (Changing their owner would copy every installed package into a second layer.)
 USER appuser
 
 ENV PATH="/app/.venv/bin:$PATH"
