@@ -3,6 +3,8 @@
 import {
   BookOpen,
   History,
+  Menu,
+  PanelLeftClose,
   Plus,
   Search,
   Settings,
@@ -20,6 +22,7 @@ import {
 import { initials } from "@/lib/people";
 import type { SelectedUser } from "@/lib/session";
 import { CARD, FOCUS_RING, INK_BUTTON } from "@/lib/ui";
+import { useSidebar } from "@/lib/useSidebar";
 
 import { BackButton } from "./BackButton";
 import { Logo } from "./Logo";
@@ -62,7 +65,11 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const router = useRouter();
+  // On wide screens the menu can be folded away; only a three-line button stays to open
+  // it again. On small screens the menu sits above the page and is always shown.
+  const { folded, toggle } = useSidebar();
   const newQuestionClass = `${INK_BUTTON} group h-11 w-full justify-start px-4 text-sm`;
+  const toggleClass = `hidden size-10 shrink-0 items-center justify-center rounded-full text-foreground transition-colors duration-150 hover:bg-primary-soft hover:text-primary active:opacity-80 lg:inline-flex ${FOCUS_RING}`;
 
   function openSession(sessionId: string) {
     if (onOpenSession) {
@@ -84,12 +91,40 @@ export function AppShell({
 
   return (
     <div className="flex min-h-dvh w-full flex-col gap-4 p-3 sm:p-4 lg:h-dvh lg:flex-row">
+      {/* The menu is folded: only this button is left, to open it again. */}
+      {folded && (
+        <button
+          type="button"
+          onClick={toggle}
+          aria-label="Open the menu"
+          aria-expanded={false}
+          title="Open the menu"
+          className={`${toggleClass} animate-fade-up`}
+        >
+          <Menu className="size-5" aria-hidden="true" />
+        </button>
+      )}
+
       <aside
-        className={`${CARD} flex shrink-0 flex-col gap-4 p-4 lg:w-68 lg:overflow-y-auto`}
+        className={`${CARD} flex shrink-0 flex-col gap-4 p-4 lg:w-68 lg:overflow-y-auto ${
+          folded ? "lg:hidden" : ""
+        }`}
       >
         <div className="flex items-center justify-between gap-2">
           <Logo />
-          <ThemeToggle />
+          <div className="flex items-center">
+            <ThemeToggle />
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label="Fold the menu"
+              aria-expanded
+              title="Fold the menu"
+              className={toggleClass}
+            >
+              <PanelLeftClose className="size-5" aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
         {user && (

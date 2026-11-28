@@ -87,7 +87,7 @@ export function SourcesPanel({
   return (
     <section
       aria-labelledby="sources-title"
-      className={`${CARD} flex flex-col gap-4 p-5 xl:min-h-0 xl:flex-1 xl:overflow-y-auto`}
+      className={`${CARD} flex animate-fade-up flex-col gap-4 p-5 xl:min-h-0 xl:flex-1 xl:overflow-y-auto`}
     >
       <h2 id="sources-title" className="text-lg font-semibold">
         Sources
