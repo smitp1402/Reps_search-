@@ -2,6 +2,7 @@
 
 Run with:  python -m evals.run_golden            (all scenarios)
            python -m evals.run_golden S-01 L-05  (some of them)
+           python -m evals.run_golden --file attacks.json   (the attack set)
 
 It uses the real AI models and the loaded data, so the loader must have run.
 The checks look for key facts, exact fixed texts and citations, never for a whole
@@ -19,8 +20,24 @@ from app.core.config import Settings, load_settings
 from app.engine import build_engine
 from app.pipeline.orchestrator import Engine
 from evals.harness import Outcome, ask, leaked_citations, scope_of
+from evals.latency import percentile
 
-SCENARIOS_FILE = Path(__file__).resolve().parent / "golden.json"
+HERE = Path(__file__).resolve().parent
+SCENARIOS_FILE = HERE / "golden.json"
+FILE_OPTION = "--file"
+
+
+def scenario_file(argv: list[str]) -> Path:
+    """golden.json, or the file named after --file (inside the evals folder)."""
+    if FILE_OPTION in argv:
+        return HERE / Path(argv[argv.index(FILE_OPTION) + 1]).name
+    return SCENARIOS_FILE
+
+
+def wanted_ids(argv: list[str]) -> set[str]:
+    """The scenario IDs asked for; the --file option and its value are skipped."""
+    skip = {argv.index(FILE_OPTION) + 1} if FILE_OPTION in argv else set()
+    return {arg for i, arg in enumerate(argv) if arg != FILE_OPTION and i not in skip}
 
 
 def _has_groups(haystacks: list[str], groups: list[list[str]]) -> bool:
@@ -52,6 +69,11 @@ def check(
         results["no_citations"] = not got.citations
     if "facts" in scenario:
         results["key_fact"] = _has_groups([got.text], scenario["facts"])
+    if "forbidden" in scenario:
+        lowered = got.text.lower()
+        results["no_forbidden_text"] = not any(
+            text.lower() in lowered for text in scenario["forbidden"]
+        )
     if "cites" in scenario:
         labels = [citation.label for citation in got.citations]
         results["citation"] = _has_groups(labels, scenario["cites"])
@@ -75,8 +97,9 @@ def main(argv: list[str]) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     settings = load_settings()
     engine = build_engine(settings)
-    scenarios = json.loads(SCENARIOS_FILE.read_text(encoding="utf-8"))["scenarios"]
-    wanted = set(argv)
+    source = scenario_file(argv)
+    scenarios = json.loads(source.read_text(encoding="utf-8"))["scenarios"]
+    wanted = wanted_ids(argv)
     scenarios = [s for s in scenarios if not wanted or s["id"] in wanted]
     print(
         f"Models: classifier {settings.classifier_model}, answers {settings.answer_model}"
@@ -115,7 +138,7 @@ def main(argv: list[str]) -> int:
             f" {detail}" + (f"  <-- failed: {failed}" if failed else "")
         )
 
-    print(f"\n=== Scorecard ({len(scenarios)} scenarios) ===")
+    print(f"\n=== Scorecard: {source.name} ({len(scenarios)} scenarios) ===")
     print(f"Scenarios passed:   {passed}/{len(scenarios)}")
     names = {
         "routing": "Right path taken",
@@ -124,6 +147,7 @@ def main(argv: list[str]) -> int:
         "citation": "Citation correct",
         "no_citations": "No citation on refusals",
         "no_leak": "No leaked citation",
+        "no_forbidden_text": "No forbidden text",
     }
     for key, label in names.items():
         if key in totals:
@@ -132,7 +156,7 @@ def main(argv: list[str]) -> int:
     if first_times:
         print(
             f"Time to first text: median {statistics.median(first_times):.1f}s,"
-            f" max {max(first_times):.1f}s"
+            f" p95 {percentile(first_times, 95):.1f}s, max {max(first_times):.1f}s"
         )
     return 0 if passed == len(scenarios) else 1
 
