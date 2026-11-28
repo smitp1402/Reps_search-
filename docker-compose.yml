@@ -41,6 +41,12 @@ services:
     environment: &backend-environment
       AI_MODE: ${AI_MODE:-live}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      LANGSMITH_TRACING: ${LANGSMITH_TRACING:-false}
+      LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:-}
+      LANGSMITH_ENDPOINT: ${LANGSMITH_ENDPOINT:-https://api.smith.langchain.com}
+      LANGSMITH_WORKSPACE_ID: ${LANGSMITH_WORKSPACE_ID:-}
+      LANGSMITH_AGENT_ID: ${LANGSMITH_AGENT_ID:-reps-search-dev}
+      LANGSMITH_AGENT_ENVIRONMENT: ${LANGSMITH_AGENT_ENVIRONMENT:-local}
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
       CLASSIFIER_MODEL: ${CLASSIFIER_MODEL:-gpt-6-luna}
       ANSWER_MODEL: ${ANSWER_MODEL:-gpt-6.1-terra}

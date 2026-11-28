@@ -5,6 +5,7 @@ Everything else receives small functions from here, so tests can pass in fakes.
 
 from collections.abc import Iterator
 
+from langsmith.wrappers import wrap_openai
 from openai import OpenAI
 
 from app.core.config import Settings
@@ -24,11 +25,13 @@ CLASSIFIER_MAX_OUTPUT_TOKENS = 300
 def make_client(settings: Settings, timeout_seconds: float) -> OpenAI:
     if settings.openai_api_key is None:
         raise ValueError("An OpenAI client needs OPENAI_API_KEY.")
-    return OpenAI(
+    client = OpenAI(
         api_key=settings.openai_api_key.get_secret_value(),
         timeout=timeout_seconds,
         max_retries=MAX_RETRIES,
     )
+
+    return wrap_openai(client) if settings.langsmith_tracing else client
 
 
 def classifier_completer(client: OpenAI, model: str) -> Complete:
