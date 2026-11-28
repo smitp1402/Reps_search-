@@ -90,6 +90,7 @@ export function ChatWorkspace({ user }: ChatWorkspaceProps) {
     latest?.answer.status === "waiting" ||
     latest?.answer.status === "streaming";
   const shown = turns.find((turn) => turn.id === chosenId) ?? latest;
+  const hasSources = (shown?.answer.citations.length ?? 0) > 0;
 
   // Stop a running stream when this user's session ends.
   useEffect(() => () => controllerRef.current?.abort(), []);
@@ -305,6 +306,7 @@ export function ChatWorkspace({ user }: ChatWorkspaceProps) {
                       listen={listenFor(turn)}
                       selected={turn.id === shown?.id}
                       onShowSources={() => setChosenId(turn.id)}
+                      feedback={{ question: turn.question, userId: user.id }}
                     />
                     {turn.answer.status === "done" && (
                       <RecommendationCards
@@ -364,13 +366,18 @@ export function ChatWorkspace({ user }: ChatWorkspaceProps) {
           </div>
         </main>
 
-        {/* The sources panel appears only when the shown answer has sources. */}
-        {shown && shown.answer.citations.length > 0 && (
-          <aside className="flex shrink-0 animate-fade-up flex-col xl:min-h-0 xl:w-88">
+        {/* On wide screens the sources panel keeps its place once a question is asked, so
+            the chat column does not jump while a new answer has no sources yet. On small
+            screens it shows only when there are sources, because it sits below the chat. */}
+        {shown && (
+          <aside
+            className={`${hasSources ? "flex" : "hidden xl:flex"} shrink-0 flex-col xl:min-h-0 xl:w-88`}
+          >
             <SourcesPanel
+              key={hasSources ? shown.id : "empty"}
               citations={shown.answer.citations}
               userId={user.id}
-              question={turns.length > 1 ? shown.question : null}
+              question={hasSources && turns.length > 1 ? shown.question : null}
             />
           </aside>
         )}

@@ -78,7 +78,12 @@ function isCitation(value: unknown): value is CitationEvent {
     isText(value.label) &&
     (value.asset_id === null || isText(value.asset_id)) &&
     typeof value.has_file === "boolean" &&
-    typeof value.has_thumbnail === "boolean"
+    typeof value.has_thumbnail === "boolean" &&
+    // Missing in answers saved before pages and texts were sent.
+    (value.page === undefined ||
+      value.page === null ||
+      typeof value.page === "number") &&
+    (value.excerpt === undefined || isText(value.excerpt))
   );
 }
 

@@ -160,3 +160,41 @@ describe("saved recommendations", () => {
     expect(parseSessions(stored("none"))).toEqual([]);
   });
 });
+
+describe("saved citations", () => {
+  const citation = {
+    type: "citation",
+    index: 1,
+    file_name: "guide.pdf",
+    location: "Page 2",
+    kind: "pdf",
+    asset_id: "a1",
+    has_file: true,
+    has_thumbnail: false,
+    label: "[guide.pdf: Page 2]",
+  };
+
+  function stored(saved: object): string {
+    const session = sessionFrom("s1", 1, answered("one", "1"));
+    const [turn] = session.turns;
+    const answer = { ...turn.answer, citations: [saved] };
+    return JSON.stringify([{ ...session, turns: [{ ...turn, answer }] }]);
+  }
+
+  it("come back with their page and exact text", () => {
+    const full = { ...citation, page: 2, excerpt: "Onset | 60 minutes" };
+
+    const [session] = parseSessions(stored(full));
+
+    expect(session.turns[0].answer.citations).toEqual([full]);
+  });
+
+  it("saved before page and text existed still load", () => {
+    expect(parseSessions(stored(citation))).toHaveLength(1);
+  });
+
+  it("with a wrong page or text drop the session", () => {
+    expect(parseSessions(stored({ ...citation, page: "2" }))).toEqual([]);
+    expect(parseSessions(stored({ ...citation, excerpt: 5 }))).toEqual([]);
+  });
+});

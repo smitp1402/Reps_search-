@@ -98,6 +98,23 @@ CREATE TABLE IF NOT EXISTS app_settings (
     updated_at timestamptz NOT NULL DEFAULT now()
 );
 
+-- Votes and corrections users give on answers. No foreign keys on purpose: a data
+-- reload empties the tables above, and the users' feedback must survive it.
+CREATE TABLE IF NOT EXISTS answer_feedback (
+    id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id     text NOT NULL,
+    company_id  text NOT NULL,
+    question    text NOT NULL,
+    answer      text NOT NULL,
+    tier        text,
+    citations   jsonb NOT NULL DEFAULT '[]',
+    vote        text CHECK (vote IN ('up', 'down')),
+    correction  text,
+    created_at  timestamptz NOT NULL DEFAULT now(),
+    CHECK (vote IS NOT NULL OR correction IS NOT NULL)
+);
+CREATE INDEX IF NOT EXISTS answer_feedback_user_idx ON answer_feedback (user_id);
+
 -- Indexes for the lookups that decide what a user may see.
 CREATE INDEX IF NOT EXISTS users_company_idx ON users (company_id);
 CREATE INDEX IF NOT EXISTS play_assignment_user_idx ON play_assignment (user_id);

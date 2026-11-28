@@ -61,6 +61,11 @@ function Citation({
           </p>
         </div>
       </div>
+      {citation.excerpt && (
+        <blockquote className="break-words border-l-2 border-primary pl-3 text-sm leading-6 text-muted">
+          {citation.excerpt}
+        </blockquote>
+      )}
       {assetId && citation.has_thumbnail && (
         <AssetThumbnail
           assetId={assetId}
@@ -69,7 +74,11 @@ function Citation({
         />
       )}
       {assetId && citation.has_file && (
-        <OpenFileButton assetId={assetId} userId={userId} />
+        <OpenFileButton
+          assetId={assetId}
+          userId={userId}
+          page={citation.page ?? null}
+        />
       )}
     </li>
   );
@@ -87,7 +96,7 @@ export function SourcesPanel({
   return (
     <section
       aria-labelledby="sources-title"
-      className={`${CARD} flex flex-col gap-4 p-5 xl:min-h-0 xl:flex-1 xl:overflow-y-auto`}
+      className={`${CARD} flex animate-fade-up flex-col gap-4 p-5 xl:min-h-0 xl:flex-1 xl:overflow-y-auto`}
     >
       <h2 id="sources-title" className="text-lg font-semibold">
         Sources

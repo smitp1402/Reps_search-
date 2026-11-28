@@ -23,9 +23,9 @@ def _clean(text: str) -> str:
     return answer_v1._safe(text).strip()
 
 
-def source_block(number: int, source: Source, label: str) -> str:
-    """One numbered source: its label, its text, its tables, and the matched parts."""
-    lines = [f"[{number}] {label}", _clean(source.text)]
+def source_body(source: Source) -> str:
+    """The text of a source: its own text, its tables, and the matched parts."""
+    lines = [_clean(source.text)]
     if source.extra_text:
         lines.append(_clean(source.extra_text))
     timed = [match for match in source.matches if match.start and match.end]
@@ -38,12 +38,19 @@ def source_block(number: int, source: Source, label: str) -> str:
     return "\n".join(lines)
 
 
-def sources_block(sources: Sequence[Source], labels: Sequence[str]) -> str:
+def source_block(number: int, source: Source, label: str) -> str:
+    """One numbered source as the writer reads it: its label, then its text."""
+    return f"[{number}] {label}\n{source_body(source)}"
+
+
+def sources_block(
+    sources: Sequence[Source], labels: Sequence[str], first: int = 1
+) -> str:
     """All sources as numbered text. The numbers become the citations [1], [2]."""
     return "\n\n".join(
         source_block(number, source, label)
         for number, (source, label) in enumerate(
-            zip(sources, labels, strict=True), start=1
+            zip(sources, labels, strict=True), start=first
         )
     )
 

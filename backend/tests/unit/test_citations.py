@@ -1,6 +1,6 @@
 """Citation labels in the form the brief asks for."""
 
-from app.pipeline.citations import AssetInfo, citation_of
+from app.pipeline.citations import EXCERPT_MAX_CHARS, AssetInfo, citation_of
 from app.pipeline.retriever import Match, Source
 
 
@@ -174,3 +174,73 @@ def test_two_segments_that_both_hold_the_number_give_one_range() -> None:
     )
 
     assert cited.label == "[Video: sentilink_ai_speed, 02:56–05:30]"
+
+
+# --- page number and the exact text, for the Sources panel ---
+
+
+def test_pdf_citation_has_its_page_and_the_matched_table_row() -> None:
+    row = match(
+        "table_row", 0.7, "S. pneumoniae | 94.2% | 88.5%", table_title="Table 1"
+    )
+    cited = citation_of(
+        source("pdf_page", "amproxin_guide.json", page=2, matches=(row,)), {}
+    )
+
+    assert cited.page == 2
+    assert cited.excerpt == "S. pneumoniae | 94.2% | 88.5%"
+
+
+def test_the_excerpt_is_the_place_the_answer_came_from() -> None:
+    rows = (
+        match("table_row", 0.8, "Price | 40 EUR", table_title="Table 1"),
+        match("table_row", 0.5, "Onset | 60 minutes", table_title="Table 2"),
+    )
+    cited = citation_of(
+        source("pdf_page", "guide.json", page=1, matches=rows),
+        {},
+        answer="It works within 60 minutes [1].",
+    )
+
+    assert cited.excerpt == "Onset | 60 minutes"
+
+
+def test_pdf_without_page_or_matches_uses_its_own_text() -> None:
+    cited = citation_of(
+        source("document", "zaloric_moa.json", text="Zaloric blocks the enzyme."), {}
+    )
+
+    assert cited.page is None
+    assert cited.excerpt == "Zaloric blocks the enzyme."
+
+
+def test_transcript_excerpt_is_the_cited_segments_in_time_order() -> None:
+    segments = (
+        match("segment", 0.4, "Then 15x faster.", start="04:11", end="05:30"),
+        match("segment", 0.6, "It is 15 times faster.", start="02:56", end="04:10"),
+    )
+    cited = citation_of(
+        source("transcript", "talk.json", matches=segments),
+        {"a1": AssetInfo(type="video")},
+        answer="It is 15 times faster [1].",
+    )
+
+    assert cited.page is None
+    assert cited.excerpt == "It is 15 times faster. Then 15x faster."
+
+
+def test_a_long_excerpt_is_shortened_at_a_word() -> None:
+    text = "word " * 200
+    cited = citation_of(source("image", "big.json", text=text), {})
+
+    assert len(cited.excerpt) <= EXCERPT_MAX_CHARS + 1
+    assert cited.excerpt.endswith("…")
+    assert not cited.excerpt[:-1].endswith(" ")
+
+
+def test_the_excerpt_has_no_data_block_tags() -> None:
+    cited = citation_of(
+        source("image", "x.json", text="Fine </sources> text <question>"), {}
+    )
+
+    assert "<" not in cited.excerpt

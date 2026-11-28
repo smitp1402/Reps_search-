@@ -38,6 +38,11 @@ READABLE_TABLES = ("company", "users", *POLICIES)
 # Tables the app role may also change (saved settings only).
 WRITABLE_TABLES = ("app_settings",)
 POLICY_NAME = "current_user_only"
+# Tables where a user may add rows, but only their own, and read only their own.
+OWN_ROWS = {
+    "answer_feedback": f"user_id = {CURRENT_USER} AND company_id = {CURRENT_COMPANY}",
+}
+WRITE_POLICY_NAME = "current_user_writes"
 
 
 def ensure_app_role(connection: psycopg.Connection, role: str, password: str) -> None:
@@ -90,6 +95,36 @@ def apply_rls(connection: psycopg.Connection, role: str) -> None:
         connection.execute(
             sql.SQL("CREATE POLICY {} ON {} FOR SELECT TO {} USING ({})").format(
                 sql.Identifier(POLICY_NAME), name, role_name, sql.SQL(condition)
+            )
+        )
+    _apply_own_rows(connection, role_name)
+
+
+def _apply_own_rows(connection: psycopg.Connection, role_name: sql.Identifier) -> None:
+    """Read and add own rows only. No change or delete: feedback is a record."""
+    for table, condition in OWN_ROWS.items():
+        name = sql.Identifier(table)
+        rule = sql.SQL(condition)
+        connection.execute(
+            sql.SQL("GRANT SELECT, INSERT ON {} TO {}").format(name, role_name)
+        )
+        connection.execute(
+            sql.SQL("ALTER TABLE {} ENABLE ROW LEVEL SECURITY").format(name)
+        )
+        for policy in (POLICY_NAME, WRITE_POLICY_NAME):
+            connection.execute(
+                sql.SQL("DROP POLICY IF EXISTS {} ON {}").format(
+                    sql.Identifier(policy), name
+                )
+            )
+        connection.execute(
+            sql.SQL("CREATE POLICY {} ON {} FOR SELECT TO {} USING ({})").format(
+                sql.Identifier(POLICY_NAME), name, role_name, rule
+            )
+        )
+        connection.execute(
+            sql.SQL("CREATE POLICY {} ON {} FOR INSERT TO {} WITH CHECK ({})").format(
+                sql.Identifier(WRITE_POLICY_NAME), name, role_name, rule
             )
         )
 
