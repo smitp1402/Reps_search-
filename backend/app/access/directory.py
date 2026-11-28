@@ -65,6 +65,14 @@ def list_users(connection: psycopg.Connection, company_id: str) -> list[UserItem
     ]
 
 
+def find_user_id(connection: psycopg.Connection, username: str) -> str | None:
+    """The ID behind a username. None for an unknown or inactive user."""
+    row = connection.execute(
+        "SELECT id FROM users WHERE username = %s AND is_active", [username]
+    ).fetchone()
+    return row[0] if row else None
+
+
 def load_me(connection: psycopg.Connection, scope: Scope) -> MeData:
     user = connection.execute(
         "SELECT u.username, u.display_name, c.name FROM users u"

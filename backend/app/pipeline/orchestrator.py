@@ -89,6 +89,9 @@ class Run:
     no_submissions: bool = False
     rep_scores: dict[str, float] = field(default_factory=dict)  # best score per Rep
     cited_reps: set[str] = field(default_factory=set)
+    # What code answered from the records, and the citations it sent for it.
+    answered_records: tuple[str, ...] = ()
+    record_citations: tuple[CitationEvent, ...] = ()
     outcome: str = "error"
     tier: str | None = None
 
@@ -179,17 +182,22 @@ def _scores_part(connection: psycopg.Connection, run: Run) -> Iterator[StreamEve
     assets = load_asset_info(
         connection, [row.asset_id for row in scores], run.scope.company_id
     )
-    for index, row in enumerate(scores, start=1):
-        info = assets.get(row.asset_id)
-        yield CitationEvent(
+    run.record_citations = tuple(
+        CitationEvent(
             index=index,
             file_name="Coach feedback",
             location=row.rep_title,
             kind="feedback",
             asset_id=row.asset_id,
-            has_thumbnail=bool(info and info.has_thumbnail),
+            has_thumbnail=bool(
+                (info := assets.get(row.asset_id)) and info.has_thumbnail
+            ),
             label=f"[Coach feedback: {row.rep_title}]",
         )
+        for index, row in enumerate(scores, start=1)
+    )
+    yield from run.record_citations
+    run.answered_records += ("scores",)
     yield _trace("scores", f"Read {len(scores)} score(s) from your feedback.")
     run.answered_parts += 1
     run.tier = "structured"
@@ -200,6 +208,7 @@ def _plays_part(connection: psycopg.Connection, run: Run) -> Iterator[StreamEven
     plays = structured.load_plays(connection, run.scope)
     yield _say(run, structured.plays_answer(plays))
     yield _trace("plays", f"Read {len(plays)} assignment(s).")
+    run.answered_records += ("assigned Plays",)
     run.answered_parts += 1
     run.tier = "structured"
 
@@ -302,7 +311,9 @@ def _answer_checks(settings: Settings, text: str, found: Found, run: Run) -> lis
             blocked = blocked or settings.number_check_mode == "block"
 
     cited = cited_indices(text)
-    bad_citations = invalid_citations(text, len(found.sources))
+    bad_citations = invalid_citations(
+        text, len(found.sources), first=len(run.record_citations) + 1
+    )
     if settings.citation_check_mode != "off":
         if bad_citations:
             marks = ", ".join(f"[{index}]" for index in bad_citations)
@@ -325,12 +336,13 @@ def _answer_checks(settings: Settings, text: str, found: Found, run: Run) -> lis
 def _grounded(engine: Engine, found: Found, run: Run) -> Iterator[StreamEvent | bool]:
     """Stream a grounded answer. The last item is True (answered) or False (no answer)."""
     labels = [citation.source_label for citation in found.citations()]
+    # Search sources are numbered after the citations already sent for the records.
+    first = len(run.record_citations) + 1
     user_text = answer_v1.grounded_user_text(
-        run.question, sources_block(found.sources, labels)
+        run.question, sources_block(found.sources, labels, first)
     )
-    guard = SentinelGuard(
-        engine.writer.stream(answer_v1.GROUNDED_INSTRUCTIONS, user_text)
-    )
+    instructions = answer_v1.grounded_instructions(run.answered_records)
+    guard = SentinelGuard(engine.writer.stream(instructions, user_text))
     yield from _stream(run, guard)
     text = guard.text
 
@@ -349,17 +361,19 @@ def _grounded(engine: Engine, found: Found, run: Run) -> Iterator[StreamEvent | 
     )
     if run.record["blocked_after_stream"]:
         yield ReplaceEvent(text=run.shown)
+        yield from run.record_citations  # "replace" removed them from the screen
         run.sent_anything = bool(run.shown)
         yield False
         return
 
     citations = found.citations(text)
     for index in cited_indices(text):
-        if 1 <= index <= len(citations):
-            rep_id = found.sources[index - 1].rep_id
+        position = index - first
+        if 0 <= position < len(citations):
+            rep_id = found.sources[position].rep_id
             if rep_id:
                 run.cited_reps.add(rep_id)
-            yield _citation_event(index, citations[index - 1])
+            yield _citation_event(index, citations[position])
     yield True
 
 
@@ -522,13 +536,19 @@ def _answer(engine: Engine, run: Run) -> Iterator[StreamEvent]:
         yield from _recommendations(engine, run)
 
 
-def answer_events(engine: Engine, scope: Scope, question: str) -> Iterator[StreamEvent]:
-    """All events for one question. Always ends with exactly one `done` event."""
+def answer_events(
+    engine: Engine, scope: Scope, question: str, door: str = "web"
+) -> Iterator[StreamEvent]:
+    """All events for one question. Always ends with exactly one `done` event.
+
+    `door` only goes into the query log: where the question came from.
+    """
     started = time.perf_counter()
     run = Run(
         question=question,
         scope=scope,
         record={
+            "door": door,
             "user_id": scope.user_id,
             "company_id": scope.company_id,
             "plays": len(scope.play_ids),

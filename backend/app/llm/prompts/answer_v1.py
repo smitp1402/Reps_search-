@@ -1,5 +1,7 @@
 """Answer prompts, version 1: one for grounded answers, one for general advice."""
 
+from collections.abc import Sequence
+
 VERSION = "answer_v1"
 
 # The writer sends exactly this when the sources do not hold the answer.
@@ -40,6 +42,25 @@ Rules:
 10. Speak to the user as "you". Be direct. At most 120 words. Plain text only:
     no headings, no bold, no markdown. A short list with "-" is fine.
 """
+
+# Added only when code has already answered a part of the question.
+ALREADY_ANSWERED = """
+Part of the question is already answered above by the app, from its own records:
+the user's {parts}. Answer only the rest of the question. Do not mention that part,
+and do not say that the sources lack it. If the sources do not answer the rest,
+reply with exactly {sentinel} and nothing else.
+"""
+
+
+def grounded_instructions(answered: Sequence[str] = ()) -> str:
+    """The rules for a grounded answer, naming any part that needs no answer."""
+    if not answered:
+        return GROUNDED_INSTRUCTIONS
+    parts = " and ".join(answered)
+    return GROUNDED_INSTRUCTIONS + ALREADY_ANSWERED.format(
+        parts=parts, sentinel=SENTINEL
+    )
+
 
 GENERAL_INSTRUCTIONS = """\
 You give short, practical, general advice about selling and professional

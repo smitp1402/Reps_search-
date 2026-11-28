@@ -643,3 +643,83 @@ def test_a_failing_recommendation_step_does_not_break_the_answer(world, monkeypa
     assert recommended(events) == []
     assert of_type(events, "error") == []
     assert (done(events).outcome, done(events).tier) == ("answered", "grounded")
+
+
+# --- mixed questions: a part from the records and a part from a search ---
+
+MIXED = classified(needs=["performance", "knowledge"])
+MIXED_QUESTION = "What is my score, and the Streptococcus pneumoniae eradication rate?"
+
+
+def mixed(world, answer: str, label=MIXED):
+    return run(
+        world, "aaron-veldra", MIXED_QUESTION, label, writer=ScriptedWriter(answer)
+    )
+
+
+def citations_on_screen(events):
+    """What the user sees at the end: 'replace' removes the citations sent before."""
+    shown = []
+    for event in events:
+        if event.type == "replace":
+            shown = []
+        elif event.type == "citation":
+            shown.append(event)
+    return shown
+
+
+def test_search_sources_are_numbered_after_the_score_citations(world):
+    events, engine = mixed(world, "The rate is 94.2% [2].")
+
+    assert [c.index for c in citations_on_screen(events)] == [1, 2]
+    feedback, source = citations_on_screen(events)
+    assert feedback.kind == "feedback" and source.kind == "pdf"
+    sources_part = engine.writer.calls[0][1].split("<question>")[0]
+    assert "\n[2] [" in sources_part and "\n[1] [" not in sources_part
+    assert done(events).outcome == "answered"
+    assert "94.2% [2]" in shown_text(events)
+
+
+def test_the_score_citations_number_cannot_be_cited_by_the_writer(world):
+    events, _ = mixed(world, "The rate is 94.2% [1].")
+
+    assert "94.2" not in shown_text(events)
+
+
+def test_a_blocked_search_part_keeps_the_score_and_its_citation(world):
+    events, _ = mixed(world, "The rate is 12.3% [2].")
+
+    text = shown_text(events)
+    assert "out of 10" in text and "12.3" not in text
+    assert [c.label for c in citations_on_screen(events)] == [
+        "[Coach feedback: Amproxin Pitch]"
+    ]
+    assert done(events).tier == "structured"
+
+
+def test_recommendations_use_the_right_source_after_renumbering(world):
+    events, _ = mixed(world, "The rate is 94.2% [2].")
+
+    _, source = citations_on_screen(events)
+    assert source.asset_id not in {item.asset_id for item in recommended(events)}
+
+
+@pytest.mark.parametrize(
+    ("needs", "named"),
+    [
+        (["performance", "knowledge"], "scores"),
+        (["my_plays", "knowledge"], "assigned Plays"),
+    ],
+)
+def test_the_writer_is_told_which_part_is_already_answered(world, needs, named):
+    _, engine = mixed(world, "NO_ANSWER", classified(needs=needs))
+
+    instructions = engine.writer.calls[0][0]
+    assert instructions.startswith(answer_v1.GROUNDED_INSTRUCTIONS)
+    assert "already answered" in instructions and named in instructions
+
+
+def test_a_question_with_one_part_gets_the_unchanged_instructions(world):
+    _, engine = run(world, "aaron-veldra", STREP, classified())
+
+    assert engine.writer.calls[0][0] is answer_v1.GROUNDED_INSTRUCTIONS

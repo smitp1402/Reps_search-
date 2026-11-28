@@ -14,10 +14,10 @@ from app.core.config import Settings
 from app.core.dependencies_check import DependencyChecker
 from app.core.errors import (
     AccessError,
-    InvalidQueryError,
     NotFoundError,
     TooManyRequestsError,
 )
+from app.core.query_rules import clean_query
 from app.core.schemas import ApiEnvelope, HealthData, SearchRequest
 from app.db import live_settings
 from app.pipeline.orchestrator import Engine, answer_events
@@ -27,18 +27,6 @@ UNKNOWN_USER_MESSAGE = "This user does not exist or is not active."
 RATE_LIMIT_MESSAGE = "Too many searches. Please wait a minute and try again."
 FILE_NOT_FOUND_MESSAGE = "This file is not available."
 ADMIN_SETTINGS_OFF = "The admin settings are switched off."
-
-
-def clean_query(raw_query: str, max_chars: int) -> str:
-    """Trim the query and enforce the length rules. Returns the cleaned text."""
-    query = raw_query.strip()
-    if not query:
-        raise InvalidQueryError("The query is empty. Type a question.")
-    if len(query) > max_chars:
-        raise InvalidQueryError(
-            f"The query is too long. The limit is {max_chars} characters."
-        )
-    return query
 
 
 def build_router(

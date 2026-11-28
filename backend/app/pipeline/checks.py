@@ -98,6 +98,10 @@ def cited_indices(answer: str) -> list[int]:
     return seen
 
 
-def invalid_citations(answer: str, source_count: int) -> list[int]:
-    """Cited numbers that do not point to one of the given sources."""
-    return [i for i in cited_indices(answer) if not 1 <= i <= source_count]
+def invalid_citations(answer: str, source_count: int, first: int = 1) -> list[int]:
+    """Cited numbers that do not point to one of the given sources.
+
+    The sources are numbered from `first` on.
+    """
+    allowed = range(first, first + source_count)
+    return [i for i in cited_indices(answer) if i not in allowed]
