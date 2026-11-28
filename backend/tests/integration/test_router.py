@@ -147,6 +147,8 @@ def test_grounded_answer_streams_tokens_and_cites_an_allowed_source(world):
     (citation,) = of_type(events, "citation")
     assert citation.index == 1
     assert citation.label.startswith(("[amproxin_guide.pdf", "[dosage_safety.pdf"))
+    assert citation.page is not None and f"Page {citation.page}" in citation.label
+    assert citation.excerpt and len(citation.excerpt) <= 301
     assert (done(events).outcome, done(events).tier) == ("answered", "grounded")
     instructions, user_text = engine.writer.calls[0]
     assert instructions is answer_v1.GROUNDED_INSTRUCTIONS

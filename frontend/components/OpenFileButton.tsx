@@ -4,17 +4,21 @@ import { ExternalLink } from "lucide-react";
 import { useState } from "react";
 
 import { ApiError, getAssetUrl } from "@/lib/api";
+import { atPage } from "@/lib/pdfLink";
 import { SOFT_BUTTON, TEXT_LINK } from "@/lib/ui";
 
 const OPEN_FAILED = "The file could not be opened.";
 
-/** Opens the original file of an asset in a new tab, with the user's header. */
+/** Opens the original file of an asset in a new tab, with the user's header.
+ *  With a page, a PDF opens at that page. */
 export function OpenFileButton({
   assetId,
   userId,
+  page = null,
 }: {
   assetId: string;
   userId: string;
+  page?: number | null;
 }) {
   const [opening, setOpening] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -27,7 +31,7 @@ export function OpenFileButton({
     setOpening(true);
     setError(null);
     try {
-      const url = await getAssetUrl(assetId, userId);
+      const url = atPage(await getAssetUrl(assetId, userId), page);
       if (tab) {
         tab.location.href = url;
       } else {
@@ -68,7 +72,7 @@ export function OpenFileButton({
         className={`${SOFT_BUTTON} h-9 w-fit px-3 text-sm`}
       >
         <ExternalLink className="size-4" aria-hidden="true" />
-        {opening ? "Opening…" : "Open file"}
+        {opening ? "Opening…" : page ? `Open page ${page}` : "Open file"}
       </button>
     </>
   );

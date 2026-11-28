@@ -13,6 +13,10 @@ export type CitationEvent = {
   has_thumbnail: boolean;
   /** The full citation text, for example "[amproxin_guide.pdf: Page 1 – Table 1]". */
   label: string;
+  /** The PDF page, so the file can open there. Missing in answers saved earlier. */
+  page?: number | null;
+  /** The exact text the citation points at, shortened. */
+  excerpt?: string;
 };
 
 export type TraceEvent = { type: "trace"; step: string; detail: string };

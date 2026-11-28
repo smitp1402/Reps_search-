@@ -62,6 +62,8 @@ class CitationEvent(FrozenModel):
     has_thumbnail: bool = False
     # The full citation text, for example "[amproxin_guide.pdf: Page 1 – Table 1]".
     label: str = ""
+    page: int | None = None  # the PDF page, so the file can open there
+    excerpt: str = ""  # the exact text the citation points at, shortened
 
 
 class TraceEvent(FrozenModel):

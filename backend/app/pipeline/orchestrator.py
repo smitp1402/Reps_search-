@@ -152,6 +152,8 @@ def _citation_event(index: int, citation: Citation) -> CitationEvent:
         has_file=citation.has_file,
         has_thumbnail=citation.has_thumbnail,
         label=citation.label,
+        page=citation.page,
+        excerpt=citation.excerpt,
     )
 
 

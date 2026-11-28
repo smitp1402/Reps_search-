@@ -13,6 +13,10 @@ from app.pipeline.checks import WORD, numbers_in
 from app.pipeline.retriever import Match, Source
 
 TABLE_NUMBER = re.compile(r"^(Table \d+)")
+TAG = re.compile(r"<[^>]*>")
+SPACES = re.compile(r"\s+")
+# The exact text shown under a source: long enough to prove the fact, short enough to read.
+EXCERPT_MAX_CHARS = 300
 FEEDBACK_TITLE = re.compile(r'^Coach feedback on "([^"]+)"')
 
 
@@ -34,6 +38,8 @@ class Citation:
     asset_id: str | None
     has_file: bool
     has_thumbnail: bool
+    page: int | None = None  # the PDF page, so a file can open there
+    excerpt: str = ""  # the exact text the citation points at
 
     @property
     def source_label(self) -> str:
@@ -70,7 +76,17 @@ def _best(source: Source, kind: str, answer: str = "") -> Match | None:
     return max(matches, key=lambda match: match.score)
 
 
-def _page_location(source: Source, answer: str) -> str:
+def excerpt_of(text: str) -> str:
+    """Plain, short text for the screen: no tags, one line, cut at a word."""
+    plain = SPACES.sub(" ", TAG.sub(" ", text)).strip()
+    if len(plain) <= EXCERPT_MAX_CHARS:
+        return plain
+    cut = plain[:EXCERPT_MAX_CHARS].rsplit(" ", 1)[0].rstrip()
+    return f"{cut}…"
+
+
+def _page_place(source: Source, answer: str) -> tuple[str, Match | None]:
+    """The page location to cite, and the matched piece it points at."""
     location = f"Page {source.page}" if source.page is not None else "Document"
     row = _best(source, "table_row", answer)
     section = _best(source, "section", answer)
@@ -85,10 +101,10 @@ def _page_location(source: Source, answer: str) -> str:
     if row_wins and row.table_title:
         table = TABLE_NUMBER.match(row.table_title)
         location += f" – {table.group(1) if table else row.table_title}"
-    return location
+    return location, row if row_wins else section
 
 
-def _time_range(source: Source, answer: str) -> str:
+def _time_place(source: Source, answer: str) -> tuple[str, list[Match]]:
     """The time range to cite: every segment that shares a number with the answer.
 
     Two neighbouring segments can both hold the fact ("15 times faster", then
@@ -96,15 +112,16 @@ def _time_range(source: Source, answer: str) -> str:
     """
     best = _best(source, "segment", answer)
     if best is None:
-        return "full recording"
+        return "full recording", []
     supporting = [
         match
         for match in source.matches
         if match.kind == "segment" and answer and _overlap(match.text, answer)[0] > 0
     ] or [best]
-    start = min(match.start or "" for match in supporting)
+    supporting.sort(key=lambda match: match.start or "")
+    start = supporting[0].start or ""
     end = max(match.end or "" for match in supporting)
-    return f"{start}–{end}"
+    return f"{start}–{end}", supporting
 
 
 def citation_of(
@@ -114,7 +131,14 @@ def citation_of(
     info = assets.get(source.asset_id or "", AssetInfo(type=""))
     stem = _stem(source.file_name)
 
-    def made(label: str, file_name: str, location: str, kind: str) -> Citation:
+    def made(
+        label: str,
+        file_name: str,
+        location: str,
+        kind: str,
+        exact: str = "",
+        page: int | None = None,
+    ) -> Citation:
         return Citation(
             label=f"[{label}]",
             file_name=file_name,
@@ -123,16 +147,22 @@ def citation_of(
             asset_id=source.asset_id,
             has_file=info.has_file,
             has_thumbnail=info.has_thumbnail,
+            page=page,
+            excerpt=excerpt_of(exact or source.text),
         )
 
     if source.kind in ("pdf_page", "document"):
         file_name = f"{stem}.pdf"
-        location = _page_location(source, answer)
-        return made(f"{file_name}: {location}", file_name, location, "pdf")
+        location, piece = _page_place(source, answer)
+        exact = piece.text if piece else ""
+        label = f"{file_name}: {location}"
+        return made(label, file_name, location, "pdf", exact, source.page)
     if source.kind == "transcript":
         medium = "Audio" if info.type == "audio" else "Video"
-        location = _time_range(source, answer)
-        return made(f"{medium}: {stem}, {location}", stem, location, medium.lower())
+        location, segments = _time_place(source, answer)
+        exact = " ".join(segment.text for segment in segments)
+        label = f"{medium}: {stem}, {location}"
+        return made(label, stem, location, medium.lower(), exact)
     if source.kind == "image":
         return made(f"Image: {stem}", stem, "image", "image")
     if source.kind == "feedback":

@@ -61,6 +61,11 @@ function Citation({
           </p>
         </div>
       </div>
+      {citation.excerpt && (
+        <blockquote className="break-words border-l-2 border-primary pl-3 text-sm leading-6 text-muted">
+          {citation.excerpt}
+        </blockquote>
+      )}
       {assetId && citation.has_thumbnail && (
         <AssetThumbnail
           assetId={assetId}
@@ -69,7 +74,11 @@ function Citation({
         />
       )}
       {assetId && citation.has_file && (
-        <OpenFileButton assetId={assetId} userId={userId} />
+        <OpenFileButton
+          assetId={assetId}
+          userId={userId}
+          page={citation.page ?? null}
+        />
       )}
     </li>
   );
