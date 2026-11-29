@@ -1,6 +1,6 @@
 # Test Report
 
-Last updated: 2026-11-28 · Branch `feat/rich-citations` (MCP server, rich citations and user feedback not yet in `main`)
+Covers everything on `main`, including the MCP server, rich citations, user feedback, voice input, LangSmith and the browser test.
 
 This report has three parts:
 1. **Where each test runs** — automatic on GitHub, or by hand on the laptop
@@ -9,19 +9,26 @@ This report has three parts:
 
 ## Part 1 — Where each test runs
 
-### CI on GitHub (automatic on every push)
+### CI on GitHub (automatic on every push to `main` and every pull request)
 
 Defined in `.github/workflows/ci.yml`. No OpenAI key is used; a database test that cannot reach its database fails instead of being skipped.
 
-**Backend (pytest), 569 tests**
+**Backend (pytest), 662 tests**
 - **Unit:** pure logic: rules, citations, checks, recommendations, config, input limits
 - **Integration:** real PostgreSQL and Qdrant: pipeline paths, API, database rules (row-level security), loader, MCP tools, user feedback
 - **Leak tests (10):** all 218 active users, through the search filter and the MCP tools; nothing from outside the user's access
 - Fails if line coverage drops below 80% (last measured: 99% of the app code)
 
-**Frontend (vitest), 85 tests**
+**Frontend (vitest), 98 tests**
 - Answer state, stream reading, saved sessions, citations and page links, feedback, suggestions, theme, voice
 - Plus type check, lint and production build
+
+**Browser end-to-end (Playwright), 1 test**
+- Starts the whole app with Docker Compose in stand-in AI mode (`AI_MODE=fake`, no key, no cost) and drives a real Chromium browser.
+- The journey: choose Veldra Therapeutics and Aaron Montgomery → ask "What is my average score?" → the streamed answer "Your average score is 6 out of 10" with its source and the Copy button → ask "Tell me a joke" → the exact Search Boundary text → switch to Aetheris Pharma and Sophie Martin → no answer of Aaron's is left on screen.
+- It checks only answers that code writes, so the same test passes with the real models.
+- On the laptop: `npm --prefix frontend run e2e` against the running app. Passed 4 of 4 runs (one run, then three repeats), about 7 seconds each.
+- On GitHub: its own CI job; the Playwright report is kept when it fails.
 
 ### Only on the laptop (by hand)
 
@@ -38,18 +45,18 @@ One check per requirement of the brief, each with test steps, test records (user
 - **Section 4, Guardrails:** Search Boundary, general knowledge, proprietary guardrail, brand isolation
 - **Section 5, Architecture:** orchestration, filters before search, grounded search, thought trace and skeleton, streaming (5.D1 to 5.D3, Docker, environment and README, still open)
 - **Section 6, Bonus:** recommendations, suggested questions, rich citations, user feedback (self-correction not built)
-- **Our own:** MCP server (Claude Desktop connection test only so far), mixed-question fix, LangSmith tracing (on its own branch)
+- **Our own:** MCP server (Claude Desktop connection test only so far), mixed-question fix, LangSmith tracing and evaluations
 
 **Missing**
-- No end-to-end browser tests (for example Playwright)
-- No faithfulness score yet: LangSmith now traces each question, but no evaluator scores the answers
+- Only one browser journey is automated; the other browser checks are by hand (demo checklist)
+- Faithfulness is scored by LangSmith LLM judges only on subsets (11 of the 29 scenarios, 5 of the 12 attacks), not on every run
 - Frontend coverage not measured
 
 ### Libraries and scripts
 
 **Backend:** pytest (runs the tests), pytest-cov (coverage), FastAPI TestClient with httpx (calls the API in tests), ruff (style and lint).
 
-**Frontend:** vitest (tests), TypeScript `tsc` (type check), ESLint (lint), Next.js build.
+**Frontend:** vitest (tests), Playwright (browser end-to-end), TypeScript `tsc` (type check), ESLint (lint), Next.js build.
 
 **AI evaluation:** our own scripts, no evaluation library yet. Each one is a separate test:
 - `backend/evals/run_golden.py` → **the 29 acceptance scenarios** (Part 2)
@@ -58,10 +65,10 @@ One check per requirement of the brief, each with test steps, test records (user
 - `backend/spikes/classifier_check.py` → separate: 30 labelled questions for the classifier
 - `mcp` Client (from the `mcp` package) → not an AI evaluation: it calls the MCP tools like an AI application inside the pytest tests, so it runs in CI
 
-**LangSmith tracing tests** (branch `feat/langsmith`, worktree `C:\dev\reps-search-langsmith`, not merged yet)
+**LangSmith tracing tests** (built on a separate branch, now merged into `main`)
 - Libraries: pytest, `unittest.mock` (stand-ins for real services), `httpx.MockTransport` (fake OpenAI replies, no paid calls), FastAPI TestClient, psycopg and qdrant-client; the `langsmith` SDK (`traceable`, `tracing_context`, `wrap_openai`)
 - 8 new tracing tests: tracing off creates no client; tracing on needs a key; the trace keeps the final answer but not internal objects; two questions at the same time stay in separate traces; closing a stream cleans up; a failing LangSmith setup does not stop answers; classifier and answer calls appear under the right trace; a handled pipeline error is recorded
-- Full backend suite on that branch: 516 tests, all passed (the total, not new tests). Run in full because tracing touches the answer pipeline
+- The full backend suite was run on that branch before the merge, because tracing touches the answer pipeline; it is part of the 662 tests above
 - The automated tests use fake AI or mocked calls. One live check sent only "Hello" to LangSmith
 
 ## Part 2 — The 29 acceptance scenarios
