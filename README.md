@@ -54,8 +54,8 @@ GitHub Actions runs the backend and frontend tests on every push to `main` and e
 
 **Test and review reports**
 - [Test report](documents/TEST_REPORT.md): where each test runs, the 29 scenarios, the 12 attacks, the retrieval test and its findings.
-- [Code review report](documents/REVIEW_REPORT.md): a full review of the build (security, backend, frontend) on 2026-11-29. No Critical or High findings and no data-leak path; 5 of the 11 Medium findings and one Stop-button bug were fixed and checked again; the rest are listed as open.
-- [Project plan](documents/PROJECT_PLAN.md): the original plan with requirements, architecture and phases (written before the build, 2026-11-26).
+- [Code review report](documents/REVIEW_REPORT.md): a full review of the build (security, backend, frontend). No Critical or High findings and no data-leak path; 5 of the 11 Medium findings and one Stop-button bug were fixed and checked again; the rest are listed as open.
+- [Project plan](documents/PROJECT_PLAN.md): the original plan with requirements, architecture and phases (written before the build).
 
 ## 2. Tech stack and architecture trade-offs
 
