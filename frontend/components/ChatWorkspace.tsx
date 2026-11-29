@@ -185,6 +185,8 @@ export function ChatWorkspace({ user }: ChatWorkspaceProps) {
 
   // A spoken question is searched as soon as it is turned into text.
   const speechInput = useVoiceInput(user.id, submit);
+  // While the microphone is on, the page shows only the wave.
+  const voiceActive = speechInput.status !== "idle";
 
   function handleStop() {
     controllerRef.current?.abort();
@@ -222,7 +224,7 @@ export function ChatWorkspace({ user }: ChatWorkspaceProps) {
 
   // Offered under the newest answer once it is complete. Nothing already asked here is repeated.
   const suggestions =
-    me && latest && !isBusy
+    me && latest && !isBusy && !voiceActive
       ? suggestedQuestions(
           me,
           turns.map((turn) => turn.question),
@@ -265,32 +267,56 @@ export function ChatWorkspace({ user }: ChatWorkspaceProps) {
           <div className="flex min-h-0 flex-1 flex-col gap-5 px-1 pt-2 lg:overflow-y-auto lg:pb-2">
             {turns.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center gap-5 py-8">
-                <OrbWave className="w-44 sm:w-64" />
-                <div className="flex flex-col items-center gap-1.5 text-center">
-                  <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                    Hi {firstName(user.displayName)}. What do you want to know?
-                  </h1>
-                  <p className="text-sm text-muted">
-                    Each question is answered on its own, from your materials.
-                  </p>
-                </div>
-                {me && (
-                  <ul
-                    className="flex w-full max-w-xl flex-col gap-2.5"
-                    aria-label="Questions to try"
-                  >
-                    {starterQuestions(me).map((question) => (
-                      <li key={question}>
-                        <button
-                          type="button"
-                          onClick={() => submit(question)}
-                          className={`${CARD} w-full rounded-xl px-4 py-3 text-left text-base transition-colors duration-150 hover:border-primary hover:text-primary active:opacity-80 ${FOCUS_RING}`}
-                        >
-                          {question}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
+                <span
+                  className="inline-flex origin-center transition-transform duration-100"
+                  style={
+                    voiceActive
+                      ? { transform: `scale(${1.1 + speechInput.level * 0.6})` }
+                      : undefined
+                  }
+                >
+                  <OrbWave
+                    className="w-44 sm:w-64"
+                    state={
+                      speechInput.status === "listening"
+                        ? "speaking"
+                        : speechInput.status === "transcribing"
+                          ? "thinking"
+                          : "idle"
+                    }
+                  />
+                </span>
+                {!voiceActive && (
+                  <>
+                    <div className="flex flex-col items-center gap-1.5 text-center">
+                      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+                        Hi {firstName(user.displayName)}. What do you want to
+                        know?
+                      </h1>
+                      <p className="text-sm text-muted">
+                        Each question is answered on its own, from your
+                        materials.
+                      </p>
+                    </div>
+                    {me && (
+                      <ul
+                        className="flex w-full max-w-xl flex-col gap-2.5"
+                        aria-label="Questions to try"
+                      >
+                        {starterQuestions(me).map((question) => (
+                          <li key={question}>
+                            <button
+                              type="button"
+                              onClick={() => submit(question)}
+                              className={`${CARD} w-full rounded-xl px-4 py-3 text-left text-base transition-colors duration-150 hover:border-primary hover:text-primary active:opacity-80 ${FOCUS_RING}`}
+                            >
+                              {question}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </>
                 )}
               </div>
             ) : (
