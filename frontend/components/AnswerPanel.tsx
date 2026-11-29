@@ -21,7 +21,7 @@ import type { Tier } from "@/lib/types";
 import { CARD, FOCUS_RING, SOFT_BUTTON } from "@/lib/ui";
 
 import { FeedbackBar } from "./FeedbackBar";
-import { Orb, type OrbState } from "./Orb";
+import { type OrbState, RepOrb } from "./Orb";
 import { TracePanel } from "./TracePanel";
 
 /** The "Listen" control. Missing when the browser has no voice or reading aloud is off. */
@@ -179,7 +179,7 @@ export function AnswerPanel({
   if (answer.status === "waiting") {
     return (
       <div className="flex animate-fade-up items-center gap-3">
-        <Orb className="hidden size-9 sm:inline-block" state="thinking" />
+        <RepOrb className="hidden size-9 sm:inline-flex" state="thinking" />
         <TypingDots />
       </div>
     );
@@ -187,7 +187,7 @@ export function AnswerPanel({
 
   return (
     <div className="flex animate-fade-up items-start gap-3">
-      <Orb className="mt-1 hidden size-9 sm:inline-block" state={orbState} />
+      <RepOrb className="mt-1 hidden size-9 sm:inline-flex" state={orbState} />
       <section
         aria-label="Answer"
         aria-busy={isBusy}

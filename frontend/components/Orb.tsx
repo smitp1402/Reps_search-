@@ -157,3 +157,62 @@ export function OrbWave({ className = "w-72", state = "idle" }: OrbProps) {
     </svg>
   );
 }
+
+const RING_MOTION: Record<OrbState, string> = {
+  idle: "animate-ring-idle group-hover:[animation-duration:2.5s]",
+  thinking: "animate-ring-think",
+  speaking: "animate-ring-speak",
+};
+
+/**
+ * The orb next to an answer, inside a bright "rep" ring: like one repetition of a
+ * workout. The ring turns slowly, spins while the answer is written, pulses while it
+ * is read aloud, and speeds up under the mouse. Decoration only.
+ */
+export function RepOrb({ className = "size-9", state = "idle" }: OrbProps) {
+  const id = useId();
+  return (
+    <span
+      aria-hidden="true"
+      className={`group relative inline-flex shrink-0 items-center justify-center rounded-full transition-transform duration-200 hover:scale-110 ${className}`}
+      style={{
+        filter:
+          "drop-shadow(0 0 6px color-mix(in srgb, var(--orb-a) 55%, transparent))",
+      }}
+    >
+      <svg
+        viewBox="0 0 40 40"
+        className={`absolute inset-0 size-full ${RING_MOTION[state]}`}
+      >
+        <defs>
+          <linearGradient id={`${id}-ring`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="var(--orb-a)" />
+            <stop offset="55%" stopColor="var(--orb-c)" />
+            <stop offset="100%" stopColor="var(--orb-d)" />
+          </linearGradient>
+        </defs>
+        <circle
+          cx="20"
+          cy="20"
+          r="17"
+          fill="none"
+          stroke="var(--orb-d)"
+          strokeOpacity="0.45"
+          strokeWidth="3"
+        />
+        <circle
+          cx="20"
+          cy="20"
+          r="17"
+          fill="none"
+          stroke={`url(#${id}-ring)`}
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeDasharray="72 107"
+          transform="rotate(-90 20 20)"
+        />
+      </svg>
+      <Orb className="size-[66%] saturate-150" state={state} />
+    </span>
+  );
+}
