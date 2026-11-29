@@ -1,0 +1,16 @@
+# Used only by backend/Dockerfile.railway, which builds from the repository root.
+# Keep the build small: only backend code and the provided data are needed.
+.git
+.github
+.claude
+.env
+.env.*
+frontend
+documents
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.venv
+backend/tests
+backend/evals
+backend/spikes

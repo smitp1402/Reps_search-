@@ -1,0 +1,34 @@
+# Image for Railway: the API and the loader, with the provided data inside the image.
+# Built from the repository root (Railway has no folder mounts like Docker Compose).
+# The service's start command picks the API or the loader.
+FROM python:3.13-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    DATA_DIR=/data
+
+COPY --from=ghcr.io/astral-sh/uv:0.11.3 /uv /usr/local/bin/uv
+
+WORKDIR /app
+
+COPY backend/pyproject.toml backend/uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project
+
+RUN useradd --create-home --uid 10001 appuser
+
+COPY backend/app ./app
+COPY backend/loader ./loader
+# The provided data, read-only for the app (owned by root).
+COPY data /data
+
+USER appuser
+
+ENV PATH="/app/.venv/bin:$PATH"
+
+EXPOSE 8000
+
+# SERVICE_ROLE=loader runs the one-time loader; anything else runs the API.
+# 0.0.0.0: Railway's public proxy reaches the app over IPv4.
+CMD ["sh", "-c", "if [ \"$SERVICE_ROLE\" = loader ]; then exec python -m loader.run; else exec uvicorn app.main:create_app --factory --host 0.0.0.0 --port ${PORT:-8000}; fi"]
