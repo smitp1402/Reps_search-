@@ -2,6 +2,8 @@
 
 A secure, multi-tenant search engine for sales representatives. A user asks in plain language and gets a short, streamed answer with exact citations, built only from what that user may see: the training of their assigned Plays and their own practice history. Nothing from another company, an unassigned Play or a colleague.
 
+**Live app:** https://frontend-production-fad1cb69.up.railway.app (hosted on Railway with the sample data; no install needed)
+
 **Demo video:** _link to be added_
 
 ## Contents
