@@ -90,7 +90,11 @@ services:
   api:
     build: ./backend
     image: reps-search-backend
-    environment: *backend-environment
+    environment:
+      <<: *backend-environment
+      # The API never gets the owner password: it uses only the limited account,
+      # so row-level security always applies to it.
+      POSTGRES_PASSWORD: ""
     volumes:
       # Only the original files (PDFs, thumbnails) that citations link to, read-only.
       - ./data/raw_assets:/data/raw_assets:ro

@@ -14,7 +14,7 @@ describe("addTurn", () => {
 
   it("stops an earlier turn that was still loading", () => {
     const turns = addTurn(addTurn([], "one"), "two");
-    expect(turns[0].answer.status).toBe("done");
+    expect(turns[0].answer.status).toBe("stopped");
   });
 
   it("drops the oldest turns past the limit", () => {

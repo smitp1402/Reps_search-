@@ -469,6 +469,49 @@ def test_bad_audio_is_refused_without_calling_the_model(world, files, status):
     assert stub.calls == []
 
 
+def test_a_far_too_big_upload_is_refused_before_it_is_read(world):
+    stub = StubTranscriber()
+    client = voice_client(world, stub, max_audio_bytes=1_000)
+
+    response = client.post(
+        "/api/transcribe",
+        files=upload(b"x" * 200_000),
+        headers=as_user(world, "aaron-veldra"),
+    )
+
+    assert response.status_code == 413
+    assert response.json()["success"] is False
+    assert stub.calls == []
+
+
+def test_the_browser_can_read_the_too_big_refusal(world):
+    client = voice_client(world, StubTranscriber(), max_audio_bytes=1_000)
+
+    response = client.post(
+        "/api/transcribe",
+        files=upload(b"x" * 200_000),
+        headers={**as_user(world, "aaron-veldra"), "Origin": FRONTEND_ORIGIN},
+    )
+
+    assert response.status_code == 413
+    assert response.headers["access-control-allow-origin"] == FRONTEND_ORIGIN
+
+
+def test_refused_uploads_count_toward_the_voice_limit(world):
+    stub = StubTranscriber()
+    client = voice_client(world, stub, rate_limit_per_minute=1)
+    headers = as_user(world, "aaron-veldra")
+
+    first = client.post(
+        "/api/transcribe", files=upload(kind="text/plain"), headers=headers
+    )
+    second = client.post("/api/transcribe", files=upload(), headers=headers)
+
+    assert first.status_code == 422
+    assert second.status_code == 429
+    assert stub.calls == []
+
+
 def test_voice_input_needs_a_known_user(world):
     stub = StubTranscriber()
     client = voice_client(world, stub)

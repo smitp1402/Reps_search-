@@ -31,7 +31,7 @@ describe("sessionFrom", () => {
   it("stores a turn that was still loading as stopped", () => {
     const session = sessionFrom("s1", 100, addTurn([], "Still loading"));
 
-    expect(session.turns[0].answer.status).toBe("done");
+    expect(session.turns[0].answer.status).toBe("stopped");
   });
 });
 
@@ -118,7 +118,7 @@ describe("parseSessions", () => {
 
     const [session] = parseSessions(JSON.stringify([loading]));
 
-    expect(session.turns[0].answer.status).toBe("done");
+    expect(session.turns[0].answer.status).toBe("stopped");
   });
 });
 

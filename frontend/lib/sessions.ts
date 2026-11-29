@@ -25,6 +25,7 @@ const STATUSES: readonly AnswerStatus[] = [
   "waiting",
   "streaming",
   "done",
+  "stopped",
   "error",
 ];
 

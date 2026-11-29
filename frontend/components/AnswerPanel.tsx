@@ -268,9 +268,11 @@ export function AnswerPanel({
           </div>
         )}
 
-        {answer.status === "done" && !answer.text && (
+        {answer.status === "stopped" && (
           <p className="text-sm text-muted">
-            The answer was stopped before any text arrived.
+            {answer.text
+              ? "Stopped before the answer was checked. Ask again for a checked answer."
+              : "The answer was stopped before any text arrived."}
           </p>
         )}
 

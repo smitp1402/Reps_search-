@@ -72,7 +72,10 @@ class OpenAIWriter:
         self._model = model
 
     def stream(self, instructions: str, user_text: str) -> Iterator[str]:
-        events = self._client.responses.create(
+        """Yields the text pieces. The HTTP stream is closed when this ends, also
+        when the reader stops early (for example the user left mid-answer), so the
+        model stops writing for nobody."""
+        stream = self._client.responses.create(
             model=self._model,
             instructions=instructions,
             input=user_text,
@@ -81,9 +84,10 @@ class OpenAIWriter:
             store=False,
             stream=True,
         )
-        for event in events:
-            if event.type == TEXT_DELTA_EVENT and event.delta:
-                yield event.delta
+        with stream as events:
+            for event in events:
+                if event.type == TEXT_DELTA_EVENT and event.delta:
+                    yield event.delta
 
 
 def make_writer(settings: Settings) -> Writer:

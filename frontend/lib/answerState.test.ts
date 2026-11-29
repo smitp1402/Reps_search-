@@ -104,12 +104,24 @@ describe("answerReducer", () => {
     expect(before).toEqual(snapshot);
   });
 
-  it("stop ends a running answer but leaves a finished one unchanged", () => {
+  it("stop marks a running answer as stopped, not as done", () => {
     const running = run([{ type: "token", text: "x" }]);
     const failed = answerReducer(running, { kind: "fail", message: "no" });
 
-    expect(answerReducer(running, { kind: "stop" }).status).toBe("done");
+    const stopped = answerReducer(running, { kind: "stop" });
+    expect(stopped.status).toBe("stopped");
+    expect(stopped.text).toBe("x");
+    expect(stopped.tier).toBeNull();
     expect(answerReducer(failed, { kind: "stop" }).status).toBe("error");
+  });
+
+  it("stop after done leaves the checked answer done", () => {
+    const finished = run([
+      { type: "token", text: "x" },
+      { type: "done", outcome: "answered", tier: "grounded" },
+    ]);
+
+    expect(answerReducer(finished, { kind: "stop" })).toBe(finished);
   });
 
   it("remembers which path produced the answer", () => {

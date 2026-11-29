@@ -44,6 +44,19 @@ def test_valid_settings_load(monkeypatch):
     assert load_settings().ai_mode == "fake"
 
 
+def test_app_start_exits_without_a_database_account(monkeypatch, capsys):
+    monkeypatch.setenv("AI_MODE", "fake")
+    monkeypatch.setenv("APP_DB_USER", "")
+    monkeypatch.setenv("APP_DB_PASSWORD", "")
+    monkeypatch.setenv("POSTGRES_PASSWORD", "")
+
+    with pytest.raises(SystemExit) as exit_info:
+        settings_or_exit()
+
+    assert exit_info.value.code == 1
+    assert "APP_DB_USER and APP_DB_PASSWORD" in capsys.readouterr().err
+
+
 def test_app_start_exits_with_message_instead_of_traceback(monkeypatch, capsys):
     monkeypatch.setenv("AI_MODE", "live")
     monkeypatch.setenv("OPENAI_API_KEY", "")

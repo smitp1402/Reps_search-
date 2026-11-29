@@ -9,7 +9,17 @@ import type {
   TraceEvent,
 } from "./types";
 
-export type AnswerStatus = "idle" | "waiting" | "streaming" | "done" | "error";
+/**
+ * "done": the stream finished and the backend ran its checks.
+ * "stopped": the user stopped it, or the connection ended first; the text was not checked.
+ */
+export type AnswerStatus =
+  | "idle"
+  | "waiting"
+  | "streaming"
+  | "done"
+  | "stopped"
+  | "error";
 
 export interface AnswerState {
   status: AnswerStatus;
@@ -77,7 +87,7 @@ export function answerReducer(
       return { ...state, status: "error", error: action.message };
     case "stop":
       return state.status === "waiting" || state.status === "streaming"
-        ? { ...state, status: "done" }
+        ? { ...state, status: "stopped" }
         : state;
     case "reset":
       return INITIAL_ANSWER;

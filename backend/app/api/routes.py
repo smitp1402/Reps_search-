@@ -182,6 +182,9 @@ def build_router(
         """Turn a spoken question into text. The audio is not stored."""
         if engine.transcriber is None:
             raise ServiceError(503, VOICE_OFF_MESSAGE)
+        # Count every upload, also the refused ones, before reading anything.
+        if not limiter.allow(f"voice:{scope.user_id}"):
+            raise TooManyRequestsError(RATE_LIMIT_MESSAGE)
         kind = (audio.content_type or "").split(";")[0].strip().lower()
         if kind not in AUDIO_FORMATS:
             raise InvalidQueryError(NOT_AUDIO_MESSAGE)
@@ -192,8 +195,6 @@ def build_router(
             raise ServiceError(
                 413, "The recording is too long. Please ask a shorter question."
             )
-        if not limiter.allow(f"voice:{scope.user_id}"):
-            raise TooManyRequestsError(RATE_LIMIT_MESSAGE)
         # The user's own product and Play names, so they are heard correctly.
         with engine.connect(scope.user_id) as connection:
             hints = clean_keywords(load_profile(connection, scope).known_terms)

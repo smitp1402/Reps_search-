@@ -127,8 +127,11 @@ export function Composer({
             )}
           </button>
         )}
+        {/* Separate keys: React must not turn the Stop button into the submit
+            button during the same click, or the browser also submits the form. */}
         {busy ? (
           <button
+            key="stop"
             type="button"
             onClick={onStop}
             aria-label="Stop the answer"
@@ -138,6 +141,7 @@ export function Composer({
           </button>
         ) : (
           <button
+            key="ask"
             type="submit"
             aria-label="Ask"
             disabled={listening || transcribing}

@@ -1,5 +1,6 @@
 """PostgreSQL connection and schema setup."""
 
+import logging
 from pathlib import Path
 
 import psycopg
@@ -23,6 +24,33 @@ def connect(settings: Settings) -> psycopg.Connection:
     return _open(
         settings, settings.postgres_user, settings.postgres_password.get_secret_value()
     )
+
+
+NO_API_ACCOUNT_MESSAGE = (
+    "The API has no database account. Set APP_DB_USER and APP_DB_PASSWORD "
+    "in the .env file (the limited account with row-level security)."
+)
+OWNER_ACCOUNT_WARNING = (
+    "Row-level security is off: the API uses the owner account of the tables. "
+    "Set APP_DB_USER and APP_DB_PASSWORD to switch it on."
+)
+
+logger = logging.getLogger(__name__)
+
+
+def check_api_account(settings: Settings) -> None:
+    """Check at start which database account the API will use.
+
+    The limited account is the normal case. Without it the API falls back to the
+    owner account, which row-level security does not limit, so say so loudly. With
+    neither, the API could not answer anything, so it does not start.
+    """
+    if settings.uses_app_role:
+        return
+    owner = settings.postgres_password
+    if owner is None or not owner.get_secret_value().strip():
+        raise ConfigurationError(NO_API_ACCOUNT_MESSAGE)
+    logger.warning(OWNER_ACCOUNT_WARNING)
 
 
 def connect_app(settings: Settings, user_id: str | None = None) -> psycopg.Connection:
