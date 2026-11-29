@@ -17,15 +17,37 @@ A secure, multi-tenant search engine for sales representatives. A user asks in p
 
 ## 1. Setup and run
 
-**You need:** Docker and an OpenAI API key.
+**1. Install**
+- [Docker Desktop](https://docs.docker.com/get-started/get-docker/) (includes Docker Compose; on Windows it sets up WSL 2). Start it before the next steps.
+- [Git](https://git-scm.com/downloads), and access to this repository.
+- An OpenAI API key from <https://platform.openai.com/api-keys>.
+
+No Docker account or login is needed: every image is public or built on your machine.
+
+**2. Get the code and create `.env`**
 
 ```bash
-cp .env.example .env
-# open .env and set OPENAI_API_KEY, POSTGRES_PASSWORD and APP_DB_PASSWORD
+git clone https://github.com/smitp1402/Reps_search-.git
+cd Reps_search-
+cp .env.example .env      # Windows PowerShell: copy .env.example .env
+```
+
+**If you received a `.env` file from the author:** save it in the project folder, next to `docker-compose.yml`, and name it exactly `.env` (some email apps drop the leading dot or add `.txt`). It replaces the copy from step 2; skip step 3 and go to step 4.
+
+**3. Otherwise, replace three values in `.env`**
+- `OPENAI_API_KEY=` → your own OpenAI key.
+- `POSTGRES_PASSWORD=change-me-local-only` → a password of your choice for the database owner.
+- `APP_DB_PASSWORD=change-me-too-local-only` → a different password of your choice for the API's limited account (row-level security).
+
+The two passwords are only used on your machine; choose them before the first start, because the database keeps them.
+
+**4. Start**
+
+```bash
 docker compose up --build
 ```
 
-Open <http://localhost:3000>, choose a company and a user, and ask.
+The first build takes a few minutes. Then open <http://localhost:3000>, choose a company and a user, and ask.
 
 **What starts:** PostgreSQL and Qdrant; a one-time loader that validates the provided files, cuts them into pieces, embeds and stores them (about 15 seconds); then the API and the frontend. On later starts the loader sees unchanged files and does nothing.
 
