@@ -400,9 +400,13 @@ class StubTranscriber:
     def __init__(self, text: str = "What is the eradication rate?") -> None:
         self.text = text
         self.calls: list[tuple[int, str, str]] = []
+        self.keywords: list[str] = []
 
-    def transcribe(self, audio: bytes, file_name: str, content_type: str) -> str:
+    def transcribe(
+        self, audio: bytes, file_name: str, content_type: str, keywords=()
+    ) -> str:
         self.calls.append((len(audio), file_name, content_type))
+        self.keywords = list(keywords)
         return self.text
 
 
@@ -486,7 +490,7 @@ def test_voice_input_without_a_transcriber_says_it_is_off(world):
 
 def test_a_failing_transcription_gives_a_safe_message(world):
     class Broken(StubTranscriber):
-        def transcribe(self, audio, file_name, content_type):
+        def transcribe(self, audio, file_name, content_type, keywords=()):
             raise RuntimeError("secret upstream detail")
 
     client = voice_client(world, Broken())
@@ -497,3 +501,16 @@ def test_a_failing_transcription_gives_a_safe_message(world):
 
     assert response.status_code == 502
     assert "secret" not in response.text
+
+
+def test_the_speech_model_gets_only_the_users_own_names_as_hints(world):
+    stub = StubTranscriber()
+    client = voice_client(world, stub)
+
+    client.post(
+        "/api/transcribe", files=upload(), headers=as_user(world, "daphne-kyberon")
+    )
+
+    hints = " ".join(stub.keywords).lower()
+    assert "gridmaster" in hints
+    assert "amproxin" not in hints and "sentilink" not in hints

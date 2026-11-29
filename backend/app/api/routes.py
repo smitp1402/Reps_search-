@@ -24,6 +24,8 @@ from app.core.query_rules import clean_query
 from app.core.schemas import ApiEnvelope, HealthData, SearchRequest, TranscriptData
 from app.db import live_settings
 from app.db.answer_feedback import FeedbackRequest, FeedbackSaved, save_feedback
+from app.db.user_data import load_profile
+from app.llm.transcriber import clean_keywords
 from app.pipeline.orchestrator import Engine, answer_events
 
 MISSING_USER_MESSAGE = "Select a user first."
@@ -192,9 +194,12 @@ def build_router(
             )
         if not limiter.allow(f"voice:{scope.user_id}"):
             raise TooManyRequestsError(RATE_LIMIT_MESSAGE)
+        # The user's own product and Play names, so they are heard correctly.
+        with engine.connect(scope.user_id) as connection:
+            hints = clean_keywords(load_profile(connection, scope).known_terms)
         try:
             text = engine.transcriber.transcribe(
-                data, f"question.{AUDIO_FORMATS[kind]}", kind
+                data, f"question.{AUDIO_FORMATS[kind]}", kind, hints
             )
         except Exception as error:
             logger.warning("transcription failed: %s", type(error).__name__)
