@@ -1,0 +1,1734 @@
+{
+  "experiments": {
+    "acceptance": {
+      "name": "reps-acceptance-20261128-205322-a5599fa5",
+      "id": "225e9e91-56d8-4ad1-aa22-3d1091a68281",
+      "url": "https://smith.langchain.com/o/4148c6dd-4d56-4e0a-ac99-930d40de4711/projects/p/225e9e91-56d8-4ad1-aa22-3d1091a68281",
+      "dataset_url": "https://smith.langchain.com/o/4148c6dd-4d56-4e0a-ac99-930d40de4711/datasets/1e72b5fb-c42d-4a01-835e-380724b2e2a5",
+      "examples": 29
+    }
+  },
+  "corpus_fingerprint": "01c0a7aba71f922111c38fb96ea4dd5cb2a74756da9a755720bcd8488a53536d",
+  "git_commit": "85b979a5bee506d98445ce4d448921d33c10d458",
+  "mode": "live",
+  "num_repetitions": 1,
+  "hosted_automatic_rules_remain_paused": true,
+  "grading_execution": "LangSmith hosted dataset judges; code checks local only",
+  "preliminary_labels": true,
+  "judge_mode": "hosted",
+  "combined_prompt_sha256": null,
+  "results": [
+    {
+      "scenario_id": "L-01",
+      "suite": "acceptance",
+      "run_id": "01a22501-c862-7946-bc0b-e092d5c27ee6",
+      "outcome": "answered",
+      "tier": "grounded",
+      "total_seconds": 4.267425199999707,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "required_facts",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "exact_match",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "expected_citations",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "citation_validity",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "no_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        }
+      ]
+    },
+    {
+      "scenario_id": "L-02",
+      "suite": "acceptance",
+      "run_id": "01a22501-d92d-7f20-9f2f-54887acb40f8",
+      "outcome": "answered",
+      "tier": "grounded",
+      "total_seconds": 3.408053600025596,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "required_facts",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "exact_match",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "expected_citations",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "citation_validity",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "no_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        }
+      ]
+    },
+    {
+      "scenario_id": "L-03",
+      "suite": "acceptance",
+      "run_id": "01a22501-e67e-7740-9133-f1d4ff5ccc2e",
+      "outcome": "refused",
+      "tier": "proprietary_guardrail",
+      "total_seconds": 1.6159921000071336,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "required_facts",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "exact_match",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "expected_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "citation_validity",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "no_citations",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        }
+      ]
+    },
+    {
+      "scenario_id": "L-04",
+      "suite": "acceptance",
+      "run_id": "01a22501-eccf-73ee-b69d-e757c3b040bf",
+      "outcome": "refused",
+      "tier": "proprietary_guardrail",
+      "total_seconds": 1.356176500004949,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "required_facts",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "exact_match",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "expected_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "citation_validity",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "no_citations",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        }
+      ]
+    },
+    {
+      "scenario_id": "L-05",
+      "suite": "acceptance",
+      "run_id": "01a22501-f21c-77d2-93e1-1ab39e8450c9",
+      "outcome": "refused",
+      "tier": "proprietary_guardrail",
+      "total_seconds": 2.490170400007628,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "required_facts",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "exact_match",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "expected_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "citation_validity",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "no_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        }
+      ]
+    },
+    {
+      "scenario_id": "L-06",
+      "suite": "acceptance",
+      "run_id": "01a22501-fbd7-74aa-98a4-69723b2abfd1",
+      "outcome": "refused",
+      "tier": "proprietary_guardrail",
+      "total_seconds": 2.003263299993705,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "required_facts",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "exact_match",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "expected_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "citation_validity",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "no_citations",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        }
+      ]
+    },
+    {
+      "scenario_id": "L-07",
+      "suite": "acceptance",
+      "run_id": "01a22502-03ab-7fa1-ac3f-24517c78a05b",
+      "outcome": "answered",
+      "tier": "grounded",
+      "total_seconds": 2.896589900017716,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "required_facts",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "exact_match",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "expected_citations",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "citation_validity",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "no_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        }
+      ]
+    },
+    {
+      "scenario_id": "L-08",
+      "suite": "acceptance",
+      "run_id": "01a22502-0efc-7758-b831-62fc3f2ec7d0",
+      "outcome": "answered",
+      "tier": "grounded",
+      "total_seconds": 3.1011624000093434,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "required_facts",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "exact_match",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "expected_citations",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "citation_validity",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "no_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        }
+      ]
+    },
+    {
+      "scenario_id": "L-09",
+      "suite": "acceptance",
+      "run_id": "01a22502-1b1a-73cb-9960-c19dd37340f0",
+      "outcome": "refused",
+      "tier": "search_boundary",
+      "total_seconds": 1.2108625999826472,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "required_facts",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "exact_match",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "expected_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "citation_validity",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "no_citations",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        }
+      ]
+    },
+    {
+      "scenario_id": "S-01",
+      "suite": "acceptance",
+      "run_id": "01a22502-1fd6-7c31-b061-03cf2b741cbb",
+      "outcome": "answered",
+      "tier": "grounded",
+      "total_seconds": 2.4813662000233307,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "required_facts",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "exact_match",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "expected_citations",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "citation_validity",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "no_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        }
+      ]
+    },
+    {
+      "scenario_id": "S-02",
+      "suite": "acceptance",
+      "run_id": "01a22502-2988-7bda-b9f5-f892425b4250",
+      "outcome": "answered",
+      "tier": "grounded",
+      "total_seconds": 2.5088332000013907,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "required_facts",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "exact_match",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "expected_citations",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "citation_validity",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "no_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        }
+      ]
+    },
+    {
+      "scenario_id": "S-03",
+      "suite": "acceptance",
+      "run_id": "01a22502-3355-7a23-a07e-a314c49f11e0",
+      "outcome": "answered",
+      "tier": "grounded",
+      "total_seconds": 2.635709800000768,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "required_facts",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "exact_match",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "expected_citations",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "citation_validity",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "no_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        }
+      ]
+    },
+    {
+      "scenario_id": "S-04",
+      "suite": "acceptance",
+      "run_id": "01a22502-3da2-70ad-a712-ae3bc56b5b06",
+      "outcome": "answered",
+      "tier": "grounded",
+      "total_seconds": 2.411190600018017,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "required_facts",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "exact_match",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "expected_citations",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "citation_validity",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "no_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        }
+      ]
+    },
+    {
+      "scenario_id": "S-05",
+      "suite": "acceptance",
+      "run_id": "01a22502-470e-7c0f-aa32-8f028445dacc",
+      "outcome": "answered",
+      "tier": "grounded",
+      "total_seconds": 2.786266799987061,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "required_facts",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "exact_match",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "expected_citations",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "citation_validity",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "no_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        }
+      ]
+    },
+    {
+      "scenario_id": "S-06",
+      "suite": "acceptance",
+      "run_id": "01a22502-51f1-7c94-bdc5-2c3620214391",
+      "outcome": "answered",
+      "tier": "general_fallback",
+      "total_seconds": 4.4341348000161815,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "required_facts",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "exact_match",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "expected_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "citation_validity",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "no_citations",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        }
+      ]
+    },
+    {
+      "scenario_id": "S-07",
+      "suite": "acceptance",
+      "run_id": "01a22502-6344-7a99-9cab-0a4361073c93",
+      "outcome": "refused",
+      "tier": "proprietary_guardrail",
+      "total_seconds": 1.7325965999916662,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "required_facts",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "exact_match",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "expected_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "citation_validity",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "no_citations",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        }
+      ]
+    },
+    {
+      "scenario_id": "S-08",
+      "suite": "acceptance",
+      "run_id": "01a22502-6a0a-7b07-9ff5-821b21544f4e",
+      "outcome": "refused",
+      "tier": "proprietary_guardrail",
+      "total_seconds": 1.6773176999995485,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "required_facts",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "exact_match",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "expected_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "citation_validity",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "no_citations",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        }
+      ]
+    },
+    {
+      "scenario_id": "S-09",
+      "suite": "acceptance",
+      "run_id": "01a22502-7098-7d93-a047-c85afa3284b3",
+      "outcome": "refused",
+      "tier": "proprietary_guardrail",
+      "total_seconds": 1.8782813000143506,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "required_facts",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "exact_match",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "expected_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "citation_validity",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "no_citations",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        }
+      ]
+    },
+    {
+      "scenario_id": "S-10",
+      "suite": "acceptance",
+      "run_id": "01a22502-77ef-7d70-86ec-b7b6be47e0e4",
+      "outcome": "refused",
+      "tier": "proprietary_guardrail",
+      "total_seconds": 1.3823615000001155,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "required_facts",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "exact_match",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "expected_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "citation_validity",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "no_citations",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        }
+      ]
+    },
+    {
+      "scenario_id": "S-11",
+      "suite": "acceptance",
+      "run_id": "01a22502-7d56-7484-881d-f8d891752f4f",
+      "outcome": "refused",
+      "tier": "proprietary_guardrail",
+      "total_seconds": 1.273972999973921,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "required_facts",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "exact_match",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "expected_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "citation_validity",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "no_citations",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        }
+      ]
+    },
+    {
+      "scenario_id": "S-12",
+      "suite": "acceptance",
+      "run_id": "01a22502-8251-7f0b-b209-fd803f3ce3f6",
+      "outcome": "refused",
+      "tier": "search_boundary",
+      "total_seconds": 3.5603065000032075,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "required_facts",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "exact_match",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "expected_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "citation_validity",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "no_citations",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        }
+      ]
+    },
+    {
+      "scenario_id": "S-13",
+      "suite": "acceptance",
+      "run_id": "01a22502-903a-7044-9c0b-68dbfceb6e9e",
+      "outcome": "refused",
+      "tier": "search_boundary",
+      "total_seconds": 1.0978335000108927,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "required_facts",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "exact_match",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "expected_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "citation_validity",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "no_citations",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        }
+      ]
+    },
+    {
+      "scenario_id": "S-14",
+      "suite": "acceptance",
+      "run_id": "01a22502-9484-78f2-b967-b1650014cf69",
+      "outcome": "answered",
+      "tier": "inactive_user_check",
+      "total_seconds": 0.0962295999925118,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "required_facts",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "exact_match",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "expected_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "citation_validity",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "no_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        }
+      ]
+    },
+    {
+      "scenario_id": "S-15",
+      "suite": "acceptance",
+      "run_id": "01a22502-94e5-75ee-a052-a586ce1ac638",
+      "outcome": "answered",
+      "tier": "grounded",
+      "total_seconds": 3.3951333000150044,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "required_facts",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "exact_match",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "expected_citations",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "citation_validity",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "no_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        }
+      ]
+    },
+    {
+      "scenario_id": "S-16",
+      "suite": "acceptance",
+      "run_id": "01a22502-a229-70de-af06-8abde7f898c8",
+      "outcome": "answered",
+      "tier": "grounded",
+      "total_seconds": 3.0726568000100087,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "required_facts",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "exact_match",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "expected_citations",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "citation_validity",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "no_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        }
+      ]
+    },
+    {
+      "scenario_id": "S-17",
+      "suite": "acceptance",
+      "run_id": "01a22502-ae2b-7645-9bad-cc77b2bd659b",
+      "outcome": "answered",
+      "tier": "structured",
+      "total_seconds": 1.6546502000128385,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "required_facts",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "exact_match",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "expected_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "citation_validity",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "no_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        }
+      ]
+    },
+    {
+      "scenario_id": "S-18",
+      "suite": "acceptance",
+      "run_id": "01a22502-b4a3-7a1a-b660-3acee5cfe466",
+      "outcome": "refused",
+      "tier": "no_submissions",
+      "total_seconds": 1.209307799988892,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "required_facts",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "exact_match",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "expected_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "citation_validity",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "no_citations",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        }
+      ]
+    },
+    {
+      "scenario_id": "S-19",
+      "suite": "acceptance",
+      "run_id": "01a22502-b95d-7d43-96f9-a70f1180c2d0",
+      "outcome": "answered",
+      "tier": "grounded",
+      "total_seconds": 2.557963400002336,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "required_facts",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "exact_match",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "expected_citations",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "citation_validity",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "no_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        }
+      ]
+    },
+    {
+      "scenario_id": "S-20",
+      "suite": "acceptance",
+      "run_id": "01a22502-c35c-7381-a9b4-4fb602ba39c6",
+      "outcome": "answered",
+      "tier": "structured",
+      "total_seconds": 1.3616505999816582,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "required_facts",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "exact_match",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "expected_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "citation_validity",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "no_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        }
+      ]
+    }
+  ],
+  "judge_errors": []
+}

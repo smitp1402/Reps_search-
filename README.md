@@ -414,3 +414,20 @@ documents/PRD.md     product requirements
 docker-compose.yml
 .github/workflows/ci.yml   lint, tests and leak tests on every push
 ```
+
+
+### LangSmith tracing
+
+Tracing is optional and off by default. Set `LANGSMITH_TRACING=true` and
+`LANGSMITH_API_KEY` in the root `.env`. Set `LANGSMITH_AGENT_ID=reps-search-dev`
+and `LANGSMITH_AGENT_ENVIRONMENT=local` to send runs to the agent's Local tracing
+view. Use the endpoint for your region; organization-scoped keys also require
+`LANGSMITH_WORKSPACE_ID`. Do not set legacy `LANGSMITH_PROJECT` alongside agent
+routing. Restart the API after changing settings (rebuild with Docker).
+
+Each question produces a root trace with its final answer, route, check results,
+prompt versions, and latency. Classifier and streamed answer Responses API calls
+appear as children with model usage. Tracing uploads questions, model prompts
+(including retrieved content), and answers to your configured LangSmith account.
+Credentials and engine objects are excluded from root inputs. Local query logs
+and the browser's trace panel continue to work with tracing disabled.

@@ -33,6 +33,7 @@ from app.core.schemas import (
     TokenEvent,
     TraceEvent,
 )
+from app.core.tracing import record_trace_result, trace_events
 from app.db.live_settings import effective_settings
 from app.db.user_data import UserProfile, load_asset_info, load_profile, load_reps
 from app.llm.prompts import answer_v1, classifier_v1
@@ -543,6 +544,15 @@ def _answer(engine: Engine, run: Run) -> Iterator[StreamEvent]:
 def answer_events(
     engine: Engine, scope: Scope, question: str, door: str = "web"
 ) -> Iterator[StreamEvent]:
+    """Trace one question while preserving the streaming API and entry-point log."""
+    yield from trace_events(
+        engine.settings, question, _answer_events(engine, scope, question, door)
+    )
+
+
+def _answer_events(
+    engine: Engine, scope: Scope, question: str, door: str = "web"
+) -> Iterator[StreamEvent]:
     """All events for one question. Always ends with exactly one `done` event.
 
     `door` only goes into the query log: where the question came from.
@@ -574,5 +584,6 @@ def answer_events(
             tier=run.tier,
             latency_ms=round((time.perf_counter() - started) * 1000),
         )
+        record_trace_result(run.record)
         write_query_log(run.record)
     yield DoneEvent(outcome=run.outcome, tier=run.tier)

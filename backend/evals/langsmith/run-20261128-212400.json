@@ -1,0 +1,1432 @@
+{
+  "experiments": {
+    "retrieval": {
+      "name": "reps-retrieval-20261128-212400-dd2bf723",
+      "id": "110e670d-3427-45c4-82fd-e44a95e5db05",
+      "url": "https://smith.langchain.com/o/4148c6dd-4d56-4e0a-ac99-930d40de4711/projects/p/110e670d-3427-45c4-82fd-e44a95e5db05",
+      "dataset_url": "https://smith.langchain.com/o/4148c6dd-4d56-4e0a-ac99-930d40de4711/datasets/56387cbd-c5fa-4a53-b2cc-dc832080c705",
+      "examples": 32
+    }
+  },
+  "corpus_fingerprint": "01c0a7aba71f922111c38fb96ea4dd5cb2a74756da9a755720bcd8488a53536d",
+  "git_commit": "85b979a5bee506d98445ce4d448921d33c10d458",
+  "mode": "live",
+  "num_repetitions": 1,
+  "hosted_automatic_rules_remain_paused": true,
+  "grading_execution": "LangSmith hosted dataset judges; code checks local only",
+  "preliminary_labels": true,
+  "judge_mode": "hosted",
+  "combined_prompt_sha256": null,
+  "results": [
+    {
+      "scenario_id": "M01",
+      "suite": "retrieval",
+      "run_id": "01a2251d-d688-771f-a1ef-14dc45211011",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 1.6382151000143494,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "M02",
+      "suite": "retrieval",
+      "run_id": "01a2251d-dd08-718a-89b8-f7b6094f55b4",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.42062700001406483,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "M03",
+      "suite": "retrieval",
+      "run_id": "01a2251d-dead-74f8-8a12-e466b337089d",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.4122936000057962,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "M04",
+      "suite": "retrieval",
+      "run_id": "01a2251d-e04a-7edf-aebc-ba435f62126d",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.2898638999904506,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "Q01",
+      "suite": "retrieval",
+      "run_id": "01a2251d-e16d-7f22-a3a5-b05fa91242a2",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.3254673999908846,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "Q02",
+      "suite": "retrieval",
+      "run_id": "01a2251d-e2b3-7fd1-aece-83b6ad8e8134",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.33590759997605346,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "Q03",
+      "suite": "retrieval",
+      "run_id": "01a2251d-e404-7118-ac38-62d7ea5b0d45",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.2956312999885995,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "Q04",
+      "suite": "retrieval",
+      "run_id": "01a2251d-e52c-7e41-9139-acd728bfc5a7",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.34988090000115335,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "Q05",
+      "suite": "retrieval",
+      "run_id": "01a2251d-e68b-767a-bc2a-7000366ae1b4",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.540848200005712,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "Q06",
+      "suite": "retrieval",
+      "run_id": "01a2251d-e8a9-7c56-a04d-1477893e0b70",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.2782359999837354,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "Q07",
+      "suite": "retrieval",
+      "run_id": "01a2251d-e9c0-7ab8-89c6-2cf0a4033397",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.3400751000153832,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "Q08",
+      "suite": "retrieval",
+      "run_id": "01a2251d-eb14-7fc3-ba3d-8689d9baad85",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.253831000009086,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "Q09",
+      "suite": "retrieval",
+      "run_id": "01a2251d-ec13-75f7-bc0c-acb957ea283a",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.33829149999655783,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "Q10",
+      "suite": "retrieval",
+      "run_id": "01a2251d-ed67-71c5-bcb1-00ec452ed5d6",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.32012869999744,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "Q11",
+      "suite": "retrieval",
+      "run_id": "01a2251d-eea8-7ebf-a545-95778b8c06ff",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.3682097000128124,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "Q12",
+      "suite": "retrieval",
+      "run_id": "01a2251d-f018-7c70-a930-977d8ad0a9b5",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.3581154999847058,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "Q13",
+      "suite": "retrieval",
+      "run_id": "01a2251d-f17f-7265-bf12-d8cb8acc1181",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.28438110000570305,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "Q14",
+      "suite": "retrieval",
+      "run_id": "01a2251d-f29c-7836-a2d2-88e3dba56e6b",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.3563220000069123,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "Q15",
+      "suite": "retrieval",
+      "run_id": "01a2251d-f401-7fb3-8da8-6ca5a60561d1",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.3207119999860879,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "Q16",
+      "suite": "retrieval",
+      "run_id": "01a2251d-f543-71e8-b59c-3bef004db016",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.277310600009514,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "Q17",
+      "suite": "retrieval",
+      "run_id": "01a2251d-f659-791e-9022-1c5c60f9fb19",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.441448900004616,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "Q18",
+      "suite": "retrieval",
+      "run_id": "01a2251d-f813-7c37-b941-f032cc4e2ba8",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.2660598999937065,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "Q19",
+      "suite": "retrieval",
+      "run_id": "01a2251d-f91d-7943-b6f5-99dfc3a50e59",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.3454234000237193,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "Q20",
+      "suite": "retrieval",
+      "run_id": "01a2251d-fa78-7238-af50-1a387c37bd47",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.24641190000693314,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "U01",
+      "suite": "retrieval",
+      "run_id": "01a2251d-fb6f-7311-ad2f-0caeb68ed72b",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.27573490000213496,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "U02",
+      "suite": "retrieval",
+      "run_id": "01a2251d-fc83-7385-9d1d-145c510ab651",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.24767700000666082,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "U03",
+      "suite": "retrieval",
+      "run_id": "01a2251d-fd7b-7a5f-ab56-b2f241a18833",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.2553296000114642,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "U04",
+      "suite": "retrieval",
+      "run_id": "01a2251d-fe7b-7c82-aa59-9c48b97d3a58",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.21724269998958334,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "U05",
+      "suite": "retrieval",
+      "run_id": "01a2251d-ff55-70d4-8161-22816a7ee814",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.22349770000437275,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "U06",
+      "suite": "retrieval",
+      "run_id": "01a2251e-0035-7f58-b16c-a8e294ac0b93",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.2824366000131704,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "U07",
+      "suite": "retrieval",
+      "run_id": "01a2251e-0151-73d1-abe3-6d242e731118",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 3.6957251999992877,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    },
+    {
+      "scenario_id": "U08",
+      "suite": "retrieval",
+      "run_id": "01a2251e-0fc2-749f-b95e-33090b55b348",
+      "outcome": "answered",
+      "tier": "retrieval_only",
+      "total_seconds": 0.35145670000929385,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "hit_rate_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "precision_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "recall_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "mrr_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "ndcg_at_5",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        }
+      ]
+    }
+  ],
+  "judge_errors": [],
+  "judge_calls": 0
+}

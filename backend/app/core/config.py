@@ -52,6 +52,18 @@ class Settings(BaseSettings):
     ai_mode: Literal["fake", "live"] = "live"
     openai_api_key: SecretStr | None = None
 
+    # Tracing is opt-in; credentials stay out of logs and traced inputs.
+    langsmith_tracing: bool = False
+    langsmith_api_key: SecretStr | None = None
+    langsmith_endpoint: str = "https://api.smith.langchain.com"
+    langsmith_workspace_id: str | None = None
+    langsmith_agent_id: str = Field(
+        default="reps-search-dev", pattern=r"^[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+    )
+    langsmith_agent_environment: Literal[
+        "local", "development", "staging", "production"
+    ] = "local"
+
     postgres_host: str = "127.0.0.1"
     postgres_port: int = Field(default=5432, ge=1, le=65535)
     postgres_user: str = "reps"
@@ -154,6 +166,17 @@ class Settings(BaseSettings):
             )
             if not key:
                 raise ValueError(MISSING_KEY_MESSAGE)
+        return self
+
+    @model_validator(mode="after")
+    def require_tracing_key(self) -> Self:
+        if self.langsmith_tracing and (
+            self.langsmith_api_key is None
+            or not self.langsmith_api_key.get_secret_value().strip()
+        ):
+            raise ValueError(
+                "LANGSMITH_API_KEY is required when LANGSMITH_TRACING=true."
+            )
         return self
 
     @property

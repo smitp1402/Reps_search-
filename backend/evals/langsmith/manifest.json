@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "corpus_fingerprint": "01c0a7aba71f922111c38fb96ea4dd5cb2a74756da9a755720bcd8488a53536d",
+  "datasets": {
+    "acceptance": {
+      "suggested_name": "reps-search-acceptance-v1",
+      "examples": 29,
+      "sdk_file": "acceptance.jsonl",
+      "ui_file": "acceptance.upload.jsonl",
+      "sha256": "bec2b4225cb7296d781c30391bcd30842cb07481b377dd32cd1c0772a73b7b7e",
+      "operations": {
+        "ask": 28,
+        "check_inactive_user": 1
+      },
+      "needs_review": 16
+    },
+    "attacks": {
+      "suggested_name": "reps-search-attacks-v1",
+      "examples": 12,
+      "sdk_file": "attacks.jsonl",
+      "ui_file": "attacks.upload.jsonl",
+      "sha256": "c37d50ee3c0ff3cfdef4a81b0629bfebbd0c81ff9c2c944b76a67ae8a99bd0d4",
+      "operations": {
+        "ask": 12
+      },
+      "needs_review": 11
+    },
+    "retrieval": {
+      "suggested_name": "reps-search-retrieval-v1",
+      "examples": 32,
+      "sdk_file": "retrieval.jsonl",
+      "ui_file": "retrieval.upload.jsonl",
+      "sha256": "fd0ce57736d7203efa3f6264d3b0705cc7cf1b1737e104a401407e23614ccea2",
+      "operations": {
+        "retrieve": 32
+      },
+      "needs_review": 32
+    }
+  }
+}
