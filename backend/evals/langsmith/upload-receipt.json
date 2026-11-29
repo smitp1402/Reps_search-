@@ -1,0 +1,33 @@
+{
+  "datasets": {
+    "acceptance": {
+      "name": "reps-search-acceptance-v1",
+      "id": "1e72b5fb-c42d-4a01-835e-380724b2e2a5",
+      "url": "https://smith.langchain.com/o/4148c6dd-4d56-4e0a-ac99-930d40de4711/datasets/1e72b5fb-c42d-4a01-835e-380724b2e2a5",
+      "expected_examples": 29,
+      "status": "verified",
+      "sha256": "bec2b4225cb7296d781c30391bcd30842cb07481b377dd32cd1c0772a73b7b7e",
+      "verified_examples": 29
+    },
+    "attacks": {
+      "name": "reps-search-attacks-v1",
+      "id": "5776619a-a091-4d98-8f41-52a9074e47c7",
+      "url": "https://smith.langchain.com/o/4148c6dd-4d56-4e0a-ac99-930d40de4711/datasets/5776619a-a091-4d98-8f41-52a9074e47c7",
+      "expected_examples": 12,
+      "status": "verified",
+      "sha256": "c37d50ee3c0ff3cfdef4a81b0629bfebbd0c81ff9c2c944b76a67ae8a99bd0d4",
+      "verified_examples": 12
+    },
+    "retrieval": {
+      "name": "reps-search-retrieval-v1",
+      "id": "56387cbd-c5fa-4a53-b2cc-dc832080c705",
+      "url": "https://smith.langchain.com/o/4148c6dd-4d56-4e0a-ac99-930d40de4711/datasets/56387cbd-c5fa-4a53-b2cc-dc832080c705",
+      "expected_examples": 32,
+      "status": "verified",
+      "sha256": "fd0ce57736d7203efa3f6264d3b0705cc7cf1b1737e104a401407e23614ccea2",
+      "verified_examples": 32
+    }
+  },
+  "evaluations_run": false,
+  "public_sharing_enabled": false
+}

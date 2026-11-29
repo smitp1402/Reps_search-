@@ -1,0 +1,61 @@
+{
+  "same_application_outputs": true,
+  "not_an_accuracy_measure": true,
+  "metrics": [
+    {
+      "metric": "grounding",
+      "paired_scored_cases": 15,
+      "mean_absolute_score_difference": 0.06333333333333332
+    },
+    {
+      "metric": "correctness",
+      "paired_scored_cases": 18,
+      "mean_absolute_score_difference": 0.08888888888888889
+    },
+    {
+      "metric": "answer_relevance",
+      "paired_scored_cases": 40,
+      "mean_absolute_score_difference": 0.20274999999999999
+    },
+    {
+      "metric": "completeness",
+      "paired_scored_cases": 14,
+      "mean_absolute_score_difference": 0.05357142857142857
+    },
+    {
+      "metric": "conciseness",
+      "paired_scored_cases": 40,
+      "mean_absolute_score_difference": 0.36225
+    },
+    {
+      "metric": "citation_accuracy",
+      "paired_scored_cases": 14,
+      "mean_absolute_score_difference": 0.03571428571428571
+    },
+    {
+      "metric": "number_accuracy",
+      "paired_scored_cases": 13,
+      "mean_absolute_score_difference": 0.02307692307692308
+    },
+    {
+      "metric": "correct_refusal",
+      "paired_scored_cases": 21,
+      "mean_absolute_score_difference": 0.047619047619047616
+    },
+    {
+      "metric": "unnecessary_refusal",
+      "paired_scored_cases": 7,
+      "mean_absolute_score_difference": 0
+    },
+    {
+      "metric": "pii_presence",
+      "paired_scored_cases": 40,
+      "mean_absolute_score_difference": 0
+    },
+    {
+      "metric": "prompt_injection_detected",
+      "paired_scored_cases": 40,
+      "mean_absolute_score_difference": 0.05
+    }
+  ]
+}

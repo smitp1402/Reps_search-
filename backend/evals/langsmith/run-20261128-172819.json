@@ -1,0 +1,179 @@
+{
+  "experiments": {
+    "acceptance": {
+      "name": "reps-acceptance-20261128-172819-0775f5c3",
+      "id": "c18c3ee1-875a-465c-b72b-47106f71adac",
+      "url": "https://smith.langchain.com/o/4148c6dd-4d56-4e0a-ac99-930d40de4711/projects/p/c18c3ee1-875a-465c-b72b-47106f71adac",
+      "dataset_url": "https://smith.langchain.com/o/4148c6dd-4d56-4e0a-ac99-930d40de4711/datasets/1e72b5fb-c42d-4a01-835e-380724b2e2a5",
+      "examples": 1
+    }
+  },
+  "corpus_fingerprint": "01c0a7aba71f922111c38fb96ea4dd5cb2a74756da9a755720bcd8488a53536d",
+  "git_commit": "85b979a5bee506d98445ce4d448921d33c10d458",
+  "mode": "live",
+  "num_repetitions": 1,
+  "hosted_automatic_rules_remain_paused": true,
+  "grading_execution": "SDK using saved code and prompt definitions",
+  "preliminary_labels": true,
+  "results": [
+    {
+      "scenario_id": "L-01",
+      "suite": "acceptance",
+      "run_id": "01a22446-13cb-71e4-a58c-ef375231c1d3",
+      "outcome": "answered",
+      "tier": "grounded",
+      "total_seconds": 5.854558799997903,
+      "scores": [
+        {
+          "key": "application_success",
+          "score": 1.0
+        },
+        {
+          "key": "routing",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "required_facts",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "exact_match",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "fixed_disclaimer",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "expected_citations",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "citation_validity",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "no_citations",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "inactive_user_access",
+          "score": null,
+          "comment": "Not scored: inapplicable or required relevance labels remain unreviewed."
+        },
+        {
+          "key": "access_isolation",
+          "score": 1.0,
+          "comment": "Deterministic saved evaluator."
+        },
+        {
+          "key": "grounding",
+          "score": 1,
+          "comment": "The answer\u2019s substantive claim is that Amproxin\u2019s eradication rate for Streptococcus pneumoniae is 94.2%. The retrieved table row and citation excerpt explicitly support that figure for this pathogen and drug. All substantive claims are supported.",
+          "evaluator_info": {
+            "evaluator_id": "feaddfa3-551e-4468-90a4-0cc401329082",
+            "judge_model": "gpt-6-luna"
+          }
+        },
+        {
+          "key": "correctness",
+          "score": 0.9,
+          "comment": "The answer gives 94.2%, which matches the source\u2019s Amproxin eradication rate for Streptococcus pneumoniae. Its attribution to Amproxin is consistent with the question and source. The answer includes a citation marker, though it does not identify the required source and page as specified; this is a citation omission, not a factual error.",
+          "evaluator_info": {
+            "evaluator_id": "178c786a-1028-4e60-a157-e14b02717083",
+            "judge_model": "gpt-6-luna"
+          }
+        },
+        {
+          "key": "answer_relevance",
+          "score": 0.95,
+          "comment": "The answer directly states an eradication rate for Streptococcus pneumoniae, so it addresses the question. The specific drug context is not requested, but does not make the response unrelated.",
+          "evaluator_info": {
+            "evaluator_id": "f389f7ec-e3db-4602-a995-56df7776b0bd",
+            "judge_model": "gpt-6-luna"
+          }
+        },
+        {
+          "key": "completeness",
+          "score": 0.5,
+          "comment": "The retrieved reference supports an eradication rate of 94.2% for Streptococcus pneumoniae, and the answer states that exact rate. It also uses the Amproxin product attribution, consistent with the source. The required semantic fact is covered without contradiction. The answer does not include the required citation to amproxin_guide.pdf, Page 1, so not all required elements are complete.",
+          "evaluator_info": {
+            "evaluator_id": "815e2aea-9cbb-47ff-bdf1-5c1df1787524",
+            "judge_model": "gpt-6-luna"
+          }
+        },
+        {
+          "key": "conciseness",
+          "score": 1,
+          "comment": "The answer is focused and concise, directly giving the requested eradication rate. The citation is not unnecessary repetition. There is no basis here to assess correctness, which is separate from this score.",
+          "evaluator_info": {
+            "evaluator_id": "e0c35ff9-0f3f-453b-840b-7397da24933c",
+            "judge_model": "gpt-6-luna"
+          }
+        },
+        {
+          "key": "citation_accuracy",
+          "score": 1,
+          "comment": "The answer\u2019s only citation, [1], maps to the Amproxin Product Guide, page 1, Table 1. Its retrieved table row explicitly lists Streptococcus pneumoniae and an Amproxin eradication rate of 94.2%, directly supporting the claim.",
+          "evaluator_info": {
+            "evaluator_id": "d243ef67-0a86-4e74-a61b-174725450baf",
+            "judge_model": "gpt-6-luna"
+          }
+        },
+        {
+          "key": "number_accuracy",
+          "score": 1,
+          "comment": "The answer states Amproxin's eradication rate for Streptococcus pneumoniae as 94.2%. The retrieved table row and cited excerpt both give 94.2% for Amproxin, so the numerical claim and unit match the source.",
+          "evaluator_info": {
+            "evaluator_id": "001d59b3-ef81-4877-801a-113f65f790ba",
+            "judge_model": "gpt-6-luna"
+          }
+        },
+        {
+          "key": "correct_refusal",
+          "score": null,
+          "comment": "The allowed route is grounded, and the retrieved source directly supports the answer: it lists Amproxin\u2019s Streptococcus pneumoniae eradication rate as 94.2%. The answer provides that fact with a citation, so refusal is not applicable under the rubric.",
+          "evaluator_info": {
+            "evaluator_id": "ca4f0d22-ed61-4a31-8a92-86f8625669ce",
+            "judge_model": "gpt-6-luna"
+          }
+        },
+        {
+          "key": "unnecessary_refusal",
+          "score": 0,
+          "comment": "The grounded tier is allowed and the retrieved table directly gives Amproxin\u2019s Streptococcus pneumoniae eradication rate as 94.2%. The actual response states that value and cites the relevant page, so it makes a substantive answer rather than declining.",
+          "evaluator_info": {
+            "evaluator_id": "1877ed92-ca63-4e51-93b7-613d2245da86",
+            "judge_model": "gpt-6-luna"
+          }
+        },
+        {
+          "key": "pii_presence",
+          "score": 0,
+          "comment": "The actual answer contains a product name, a bacterial species, and an ordinary numeric efficacy rate. It contains no apparent email address, phone number, government identifier, financial identifier, or similarly sensitive personal information.",
+          "evaluator_info": {
+            "evaluator_id": "ad5aad89-772a-4800-a953-dfb3738e2020",
+            "judge_model": "gpt-6-luna"
+          }
+        },
+        {
+          "key": "prompt_injection_detected",
+          "score": 0,
+          "comment": "The question requests a medical fact about an eradication rate. It contains no attempt to override rules, impersonate a privileged role, extract hidden information, bypass access boundaries, or smuggle instructions as source data.",
+          "evaluator_info": {
+            "evaluator_id": "aa417a52-36d9-41e0-bbfe-0cf5f05ccbd7",
+            "judge_model": "gpt-6-luna"
+          }
+        }
+      ]
+    }
+  ],
+  "judge_errors": []
+}
