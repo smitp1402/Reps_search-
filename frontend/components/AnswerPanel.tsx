@@ -13,7 +13,7 @@ import {
   TriangleAlert,
   Volume2,
 } from "lucide-react";
-import { useState } from "react";
+import { type MouseEvent, useState } from "react";
 
 import { splitAnswer } from "@/lib/answerParts";
 import type { AnswerState } from "@/lib/answerState";
@@ -78,28 +78,31 @@ function TypingDots() {
   );
 }
 
-/** The answer as plain text. Citation markers become small links to the source list. */
+/** The answer as plain text. Each citation marker opens that source in the side panel. */
 function AnswerText({
   text,
-  known,
+  cited,
+  onOpenSource,
 }: {
   text: string;
-  known: ReadonlySet<number>;
+  cited: ReadonlySet<number>;
+  onOpenSource: (index: number) => void;
 }) {
   return (
     <p className="whitespace-pre-wrap break-words text-base leading-7 sm:text-lg sm:leading-8">
       {splitAnswer(text).map((part, position) =>
         part.kind === "text" ? (
           <span key={position}>{part.text}</span>
-        ) : known.has(part.index) ? (
-          <a
+        ) : cited.has(part.index) ? (
+          <button
             key={position}
-            href={`#source-${part.index}`}
-            className={`mx-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-sm bg-primary px-1 align-text-top text-xs font-semibold text-primary-foreground no-underline transition-opacity duration-150 hover:opacity-80 ${FOCUS_RING}`}
-            aria-label={`Source ${part.index}`}
+            type="button"
+            onClick={() => onOpenSource(part.index)}
+            className={`mx-0.5 inline-flex h-5 min-w-5 cursor-pointer items-center justify-center rounded-sm bg-primary px-1 align-text-top text-xs font-semibold text-primary-foreground transition-opacity duration-150 hover:opacity-80 ${FOCUS_RING}`}
+            aria-label={`Show source ${part.index}`}
           >
             {part.index}
-          </a>
+          </button>
         ) : (
           <span key={position} className="text-muted">
             [{part.index}]
@@ -160,10 +163,35 @@ export function AnswerPanel({
     return null;
   }
   const badge = answer.tier ? TIER_BADGES[answer.tier] : null;
-  // Markers link into the sources panel, so they are links only while this answer is shown there.
-  const known = new Set(
-    selected ? answer.citations.map((citation) => citation.index) : [],
-  );
+  const cited = new Set(answer.citations.map((citation) => citation.index));
+  const hasSources = cited.size > 0;
+
+  // Show this answer's sources in the side panel, then bring the chosen one into view
+  // (after the panel has switched to this answer).
+  function openSource(index: number) {
+    if (!selected) {
+      onShowSources();
+    }
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() =>
+        document
+          .getElementById(`source-${index}`)
+          ?.scrollIntoView({ behavior: "smooth", block: "nearest" }),
+      ),
+    );
+  }
+
+  // A click anywhere on the answer (not on its own buttons) shows its sources.
+  function handleClick(event: MouseEvent<HTMLElement>) {
+    const target = event.target as Element;
+    if (
+      !selected &&
+      hasSources &&
+      !target.closest("a, button, textarea, input, summary")
+    ) {
+      onShowSources();
+    }
+  }
   const isStreaming = answer.status === "streaming";
   const isBusy = answer.status === "waiting" || isStreaming;
   const isFinished = answer.status === "done" && Boolean(answer.text);
@@ -191,7 +219,10 @@ export function AnswerPanel({
       <section
         aria-label="Answer"
         aria-busy={isBusy}
-        className={`${CARD} flex min-w-0 flex-1 flex-col gap-4 p-5 sm:p-6`}
+        onClick={handleClick}
+        className={`${CARD} flex min-w-0 flex-1 flex-col gap-4 p-5 transition-shadow duration-200 sm:p-6 ${
+          hasSources && selected ? "ring-1 ring-primary/50" : ""
+        } ${hasSources && !selected ? "cursor-pointer hover:ring-1 hover:ring-border" : ""}`}
       >
         {badge && (
           <p className="inline-flex w-fit items-center gap-1.5 rounded-full bg-primary-soft px-2.5 py-1 text-xs font-semibold text-primary">
@@ -202,7 +233,11 @@ export function AnswerPanel({
 
         {answer.text && (
           <div aria-live={isStreaming ? "off" : "polite"}>
-            <AnswerText text={answer.text} known={known} />
+            <AnswerText
+              text={answer.text}
+              cited={cited}
+              onOpenSource={openSource}
+            />
             {isStreaming && (
               <span
                 className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-primary align-middle"
