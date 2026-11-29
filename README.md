@@ -43,14 +43,19 @@ Open <http://localhost:3000>, choose a company and a user, and ask.
 **Tests** (need [uv](https://docs.astral.sh/uv/) and `docker compose up -d postgres qdrant`)
 
 ```bash
-uv run --directory backend pytest                 # 646 tests: unit, integration, leak tests
-npm --prefix frontend ci && npm --prefix frontend test   # 97 tests
+uv run --directory backend pytest                 # 662 tests: unit, integration, leak tests
+npm --prefix frontend ci && npm --prefix frontend test   # 98 tests
 # with the real models (needs the key and loaded data):
 uv run --directory backend python -m evals.run_golden                     # 29 scenarios
 uv run --directory backend python -m evals.run_golden --file attacks.json # 12 attacks
 ```
 
 GitHub Actions runs the backend and frontend tests on every push to `main` and every pull request.
+
+**Test and review reports**
+- [Test report](documents/TEST_REPORT.md): where each test runs, the 29 scenarios, the 12 attacks, the retrieval test and its findings.
+- [Code review report](documents/REVIEW_REPORT.md): a full review of the build (security, backend, frontend) on 2026-11-29. No Critical or High findings and no data-leak path; 5 of the 11 Medium findings and one Stop-button bug were fixed and checked again; the rest are listed as open.
+- [Project plan](documents/PROJECT_PLAN.md): the original plan with requirements, architecture and phases (written before the build, 2026-11-26).
 
 ## 2. Tech stack and architecture trade-offs
 
