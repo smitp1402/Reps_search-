@@ -17,7 +17,8 @@ import { type MouseEvent, useState } from "react";
 
 import { splitAnswer } from "@/lib/answerParts";
 import type { AnswerState } from "@/lib/answerState";
-import type { Tier } from "@/lib/types";
+import { nextActivity } from "@/lib/liveSteps";
+import type { Tier, TraceEvent } from "@/lib/types";
 import { CARD, FOCUS_RING, SOFT_BUTTON } from "@/lib/ui";
 
 import { FeedbackBar } from "./FeedbackBar";
@@ -59,21 +60,41 @@ const TIER_BADGES: Record<Tier, { label: string; icon: typeof BookOpenCheck }> =
 
 const ICON_BUTTON = `inline-flex size-9 items-center justify-center rounded-lg text-muted transition-colors duration-150 hover:bg-surface-soft hover:text-foreground active:opacity-80 ${FOCUS_RING}`;
 
-/** Three dots that bounce one after the other while the answer is being prepared. */
-function TypingDots() {
+/**
+ * While the answer is prepared: the real steps of the pipeline as they happen (done
+ * steps with a tick, then what it is doing now), like a live "thinking" view.
+ */
+function LiveSteps({ trace }: { trace: TraceEvent[] }) {
   return (
     <div
       role="status"
-      aria-label="Searching your materials"
-      className={`${CARD} flex w-fit items-center gap-1.5 rounded-full px-5 py-4`}
+      aria-live="polite"
+      className={`${CARD} flex min-w-0 max-w-xl flex-col gap-2 rounded-2xl px-5 py-4`}
     >
-      {[0, 1, 2].map((dot) => (
-        <span
-          key={dot}
-          className="size-2 animate-dot-bounce rounded-full bg-muted"
-          style={{ animationDelay: `${dot * 160}ms` }}
-        />
+      {trace.map((step, position) => (
+        <p
+          key={position}
+          className="flex animate-fade-up items-start gap-2 text-sm text-muted"
+        >
+          <Check
+            className="mt-0.5 size-4 shrink-0 text-success"
+            aria-hidden="true"
+          />
+          <span className="break-words">{step.detail}</span>
+        </p>
       ))}
+      <p className="flex items-center gap-2 text-sm font-medium">
+        <span className="flex items-center gap-1" aria-hidden="true">
+          {[0, 1, 2].map((dot) => (
+            <span
+              key={dot}
+              className="size-1.5 animate-dot-bounce rounded-full bg-primary"
+              style={{ animationDelay: `${dot * 160}ms` }}
+            />
+          ))}
+        </span>
+        <span className="animate-pulse">{nextActivity(trace)}</span>
+      </p>
     </div>
   );
 }
@@ -206,9 +227,9 @@ export function AnswerPanel({
 
   if (answer.status === "waiting") {
     return (
-      <div className="flex animate-fade-up items-center gap-3">
+      <div className="flex animate-fade-up items-start gap-3">
         <RepOrb className="hidden size-9 sm:inline-flex" state="thinking" />
-        <TypingDots />
+        <LiveSteps trace={answer.trace} />
       </div>
     );
   }
