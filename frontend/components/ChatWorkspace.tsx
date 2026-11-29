@@ -8,6 +8,7 @@ import { ApiError, getMe, isAbortError, streamSearch } from "@/lib/api";
 import { firstName } from "@/lib/people";
 import type { SelectedUser } from "@/lib/session";
 import { starterQuestions, suggestedQuestions } from "@/lib/starters";
+import { useVoiceInput } from "@/lib/useVoiceInput";
 import {
   type ChatSession,
   clearOpenSession,
@@ -181,6 +182,9 @@ export function ChatWorkspace({ user }: ChatWorkspaceProps) {
     setQuery("");
     void runSearch(cleaned);
   }
+
+  // A spoken question is searched as soon as it is turned into text.
+  const speechInput = useVoiceInput(user.id, submit);
 
   function handleStop() {
     controllerRef.current?.abort();
@@ -362,6 +366,7 @@ export function ChatWorkspace({ user }: ChatWorkspaceProps) {
               hint={scopeLine}
               maxLength={MAX_QUERY_CHARS + 1}
               inputRef={inputRef}
+              voice={speechInput}
             />
           </div>
         </main>

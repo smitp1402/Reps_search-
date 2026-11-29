@@ -5,6 +5,7 @@ from qdrant_client import QdrantClient
 from app.core.config import Settings
 from app.db.connection import connect_app
 from app.llm.clients import make_classifier, make_writer
+from app.llm.transcriber import make_transcriber
 from app.pipeline.orchestrator import Engine
 from loader.embed import make_embedder
 
@@ -20,4 +21,5 @@ def build_engine(settings: Settings) -> Engine:
         embedder=make_embedder(settings),
         classifier=make_classifier(settings),
         writer=make_writer(settings),
+        transcriber=make_transcriber(settings),
     )

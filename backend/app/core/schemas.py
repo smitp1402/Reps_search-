@@ -26,6 +26,12 @@ class SearchRequest(FrozenModel):
     query: str
 
 
+class TranscriptData(FrozenModel):
+    """The text of a spoken question."""
+
+    text: str
+
+
 class DependencyStatus(FrozenModel):
     postgres: Literal["up", "down"]
     qdrant: Literal["up", "down"]

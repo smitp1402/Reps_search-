@@ -44,6 +44,7 @@ services:
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
       CLASSIFIER_MODEL: ${CLASSIFIER_MODEL:-gpt-6-luna}
       ANSWER_MODEL: ${ANSWER_MODEL:-gpt-6.1-terra}
+      TRANSCRIBE_MODEL: ${TRANSCRIBE_MODEL:-gpt-transcribe}
       NAME_CHECK_MODE: ${NAME_CHECK_MODE:-block}
       NUMBER_CHECK_MODE: ${NUMBER_CHECK_MODE:-block}
       CITATION_CHECK_MODE: ${CITATION_CHECK_MODE:-block}

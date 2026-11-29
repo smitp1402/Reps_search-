@@ -104,6 +104,24 @@ export async function getAssetUrl(
   return URL.createObjectURL(await response.blob());
 }
 
+/** Turns a recorded question into text on the server. The audio is not stored. */
+export async function transcribeSpeech(
+  audio: Blob,
+  userId: string,
+  signal?: AbortSignal,
+): Promise<string> {
+  const form = new FormData();
+  form.append("audio", audio, "question");
+  const response = await request("/api/transcribe", {
+    method: "POST",
+    headers: { [USER_HEADER]: userId },
+    body: form,
+    signal,
+  });
+  const body = (await response.json()) as ApiEnvelope<{ text: string }>;
+  return body.data?.text ?? "";
+}
+
 /** Saves a vote and/or correction on an answer. Throws ApiError with a safe message. */
 export async function sendFeedback(
   body: FeedbackBody,

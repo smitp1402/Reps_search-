@@ -1,9 +1,10 @@
 """HTTP routes: health, selection lists, the search stream and citation files."""
 
+import logging
 from collections.abc import Iterator
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header
+from fastapi import APIRouter, Depends, Header, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 
 from app.access import directory
@@ -14,11 +15,13 @@ from app.core.config import Settings
 from app.core.dependencies_check import DependencyChecker
 from app.core.errors import (
     AccessError,
+    InvalidQueryError,
     NotFoundError,
+    ServiceError,
     TooManyRequestsError,
 )
 from app.core.query_rules import clean_query
-from app.core.schemas import ApiEnvelope, HealthData, SearchRequest
+from app.core.schemas import ApiEnvelope, HealthData, SearchRequest, TranscriptData
 from app.db import live_settings
 from app.db.answer_feedback import FeedbackRequest, FeedbackSaved, save_feedback
 from app.pipeline.orchestrator import Engine, answer_events
@@ -27,7 +30,23 @@ MISSING_USER_MESSAGE = "Select a user first."
 UNKNOWN_USER_MESSAGE = "This user does not exist or is not active."
 RATE_LIMIT_MESSAGE = "Too many searches. Please wait a minute and try again."
 FILE_NOT_FOUND_MESSAGE = "This file is not available."
+logger = logging.getLogger(__name__)
+
 ADMIN_SETTINGS_OFF = "The admin settings are switched off."
+VOICE_OFF_MESSAGE = "Voice input is not available. Please type your question."
+VOICE_FAILED_MESSAGE = (
+    "Your speech could not be turned into text. Please try again or type."
+)
+NO_AUDIO_MESSAGE = "No audio was received."
+NOT_AUDIO_MESSAGE = "The upload is not audio."
+# Accepted by the transcription model; the browser records one of these.
+AUDIO_FORMATS = {
+    "audio/webm": "webm",
+    "audio/ogg": "ogg",
+    "audio/mp4": "m4a",
+    "audio/mpeg": "mp3",
+    "audio/wav": "wav",
+}
 
 
 def build_router(
@@ -155,6 +174,37 @@ def build_router(
         with engine.connect(scope.user_id) as connection:
             save_feedback(connection, scope, body)
         return ApiEnvelope(success=True, data=FeedbackSaved(saved=True))
+
+    @router.post("/transcribe")
+    def transcribe(audio: UploadFile, scope: current) -> ApiEnvelope[TranscriptData]:
+        """Turn a spoken question into text. The audio is not stored."""
+        if engine.transcriber is None:
+            raise ServiceError(503, VOICE_OFF_MESSAGE)
+        kind = (audio.content_type or "").split(";")[0].strip().lower()
+        if kind not in AUDIO_FORMATS:
+            raise InvalidQueryError(NOT_AUDIO_MESSAGE)
+        data = audio.file.read(settings.max_audio_bytes + 1)
+        if not data:
+            raise InvalidQueryError(NO_AUDIO_MESSAGE)
+        if len(data) > settings.max_audio_bytes:
+            raise ServiceError(
+                413, "The recording is too long. Please ask a shorter question."
+            )
+        if not limiter.allow(f"voice:{scope.user_id}"):
+            raise TooManyRequestsError(RATE_LIMIT_MESSAGE)
+        try:
+            text = engine.transcriber.transcribe(
+                data, f"question.{AUDIO_FORMATS[kind]}", kind
+            )
+        except Exception as error:
+            logger.warning("transcription failed: %s", type(error).__name__)
+            raise ServiceError(502, VOICE_FAILED_MESSAGE) from error
+        return ApiEnvelope(
+            success=True,
+            data=TranscriptData(
+                text=" ".join(text.split())[: settings.max_query_chars]
+            ),
+        )
 
     @router.post("/search")
     def search(body: SearchRequest, scope: current) -> StreamingResponse:

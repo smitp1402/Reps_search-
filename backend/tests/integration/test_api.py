@@ -1,6 +1,7 @@
 """The HTTP surface: health, selection lists, the search stream, files, input checks."""
 
 import json
+from dataclasses import replace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -390,3 +391,109 @@ def test_feedback_needs_a_known_user(world, client):
         ).status_code
         == 403
     )
+
+
+# --- voice input: speech to text ---
+
+
+class StubTranscriber:
+    def __init__(self, text: str = "What is the eradication rate?") -> None:
+        self.text = text
+        self.calls: list[tuple[int, str, str]] = []
+
+    def transcribe(self, audio: bytes, file_name: str, content_type: str) -> str:
+        self.calls.append((len(audio), file_name, content_type))
+        return self.text
+
+
+def voice_client(world, transcriber=None, **settings):
+    engine = make_engine(
+        world,
+        ScriptedClassifier(classified()),
+        frontend_origin=FRONTEND_ORIGIN,
+        **settings,
+    )
+    engine = replace(engine, transcriber=transcriber)
+    return TestClient(create_app(engine.settings, all_up, engine))
+
+
+def upload(audio: bytes = b"x" * 2000, kind: str = "audio/webm;codecs=opus"):
+    return {"audio": ("speech.webm", audio, kind)}
+
+
+def test_speech_becomes_text_for_a_known_user(world):
+    stub = StubTranscriber("  What is the eradication rate?  ")
+    client = voice_client(world, stub)
+
+    response = client.post(
+        "/api/transcribe", files=upload(), headers=as_user(world, "aaron-veldra")
+    )
+
+    assert response.status_code == 200
+    assert response.json()["data"] == {"text": "What is the eradication rate?"}
+    assert stub.calls == [(2000, "question.webm", "audio/webm")]
+
+
+def test_long_speech_text_is_cut_to_the_question_limit(world):
+    client = voice_client(world, StubTranscriber("word " * 200), max_query_chars=80)
+
+    response = client.post(
+        "/api/transcribe", files=upload(), headers=as_user(world, "aaron-veldra")
+    )
+
+    assert len(response.json()["data"]["text"]) <= 80
+
+
+@pytest.mark.parametrize(
+    ("files", "status"),
+    [
+        (upload(b""), 422),
+        (upload(b"x" * 2000, "text/plain"), 422),
+        (upload(b"x" * 1_000_001), 413),
+    ],
+)
+def test_bad_audio_is_refused_without_calling_the_model(world, files, status):
+    stub = StubTranscriber()
+    client = voice_client(world, stub, max_audio_bytes=1_000_000)
+
+    response = client.post(
+        "/api/transcribe", files=files, headers=as_user(world, "aaron-veldra")
+    )
+
+    assert response.status_code == status
+    assert response.json()["success"] is False
+    assert stub.calls == []
+
+
+def test_voice_input_needs_a_known_user(world):
+    stub = StubTranscriber()
+    client = voice_client(world, stub)
+
+    assert client.post("/api/transcribe", files=upload()).status_code == 401
+    assert stub.calls == []
+
+
+def test_voice_input_without_a_transcriber_says_it_is_off(world):
+    client = voice_client(world, None)
+
+    response = client.post(
+        "/api/transcribe", files=upload(), headers=as_user(world, "aaron-veldra")
+    )
+
+    assert response.status_code == 503
+    assert "voice" in response.json()["error"].lower()
+
+
+def test_a_failing_transcription_gives_a_safe_message(world):
+    class Broken(StubTranscriber):
+        def transcribe(self, audio, file_name, content_type):
+            raise RuntimeError("secret upstream detail")
+
+    client = voice_client(world, Broken())
+
+    response = client.post(
+        "/api/transcribe", files=upload(), headers=as_user(world, "aaron-veldra")
+    )
+
+    assert response.status_code == 502
+    assert "secret" not in response.text

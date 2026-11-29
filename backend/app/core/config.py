@@ -71,6 +71,11 @@ class Settings(BaseSettings):
     answer_model: str = "gpt-6.1-terra"
     classifier_timeout_seconds: float = Field(default=10, gt=0, le=120)
     answer_timeout_seconds: float = Field(default=30, gt=0, le=300)
+    # Speech to text for spoken questions. whisper-1 shuts down on 2027-02-26.
+    transcribe_model: str = "gpt-transcribe"
+    transcribe_timeout_seconds: float = Field(default=30, gt=0, le=120)
+    # About 5 minutes of compressed speech; a question takes seconds.
+    max_audio_bytes: int = Field(default=5_000_000, ge=1000, le=25_000_000)
     embedding_dimensions: int = Field(default=1536, ge=8, le=4096)
 
     # Folder with database/, assets/ and raw_assets/.

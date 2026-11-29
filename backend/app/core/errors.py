@@ -30,6 +30,14 @@ class NotFoundError(Exception):
     """The thing asked for does not exist, or this user may not see it."""
 
 
+class ServiceError(Exception):
+    """A part of the system cannot do this now. The message is safe to show."""
+
+    def __init__(self, status_code: int, message: str) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+
+
 class TooManyRequestsError(Exception):
     """The user sent too many searches in a short time."""
 
@@ -64,6 +72,10 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(NotFoundError)
     async def handle_not_found(_request: Request, error: NotFoundError) -> JSONResponse:
         return envelope_response(404, str(error))
+
+    @app.exception_handler(ServiceError)
+    async def handle_service(_request: Request, error: ServiceError) -> JSONResponse:
+        return envelope_response(error.status_code, str(error))
 
     @app.exception_handler(TooManyRequestsError)
     async def handle_too_many(

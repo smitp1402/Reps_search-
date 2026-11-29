@@ -36,6 +36,7 @@ from app.core.schemas import (
 from app.db.live_settings import effective_settings
 from app.db.user_data import UserProfile, load_asset_info, load_profile, load_reps
 from app.llm.prompts import answer_v1, classifier_v1
+from app.llm.transcriber import Transcriber
 from app.pipeline import structured
 from app.pipeline.answer import SentinelGuard, Writer, sources_block, texts_of
 from app.pipeline.checks import (
@@ -74,6 +75,7 @@ class Engine:
     embedder: Embedder
     classifier: Classifier
     writer: Writer
+    transcriber: Transcriber | None = None  # speech to text; None = voice input off
 
 
 @dataclass(slots=True)
