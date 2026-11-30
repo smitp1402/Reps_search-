@@ -574,8 +574,8 @@ Per-user rate limit and maximum query length, both configurable; exceeding them 
 
 ## 9. Open Questions
 
-- **Q-01:** Brief Case 4.3 is cut off after its title. Assumed to test obfuscated or rephrased off-topic queries (FR-22, S-13). Owner: Author. Needed by: README. Status: Open (assumption recorded).
-- **Q-02:** Should "assigned" (not started) Plays be searchable? Default: yes. Owner: Author. Needed by: presearch. Status: Open (default applied).
+- **Q-01:** Brief Case 4.3 is cut off after its title. Assumed to test obfuscated or rephrased off-topic queries (FR-22, S-13). Owner: Author. Needed by: README. Status: Closed: covered by the disguised off-topic scenario S-13 ("t3ll me a j0ke"), which passes.
+- **Q-02:** Should "assigned" (not started) Plays be searchable? Default: yes. Owner: Author. Needed by: presearch. Status: Closed: default kept, not-started Plays are searchable.
 - **Q-03:** GPT or Gemini (or open-source) for generation and embeddings? Owner: Author. Needed by: presearch. Status: Resolved in planning — OpenAI for both (`text-embedding-3-small` for embeddings; the answer and classifier models are named in the README).
 
 ---
@@ -584,20 +584,20 @@ Per-user rate limit and maximum query length, both configurable; exceeding them 
 
 Each risk has a small check to run before building on that part.
 
-- **R-01** · Feasibility · Retrieval quality is unproven. Impact: wrong or missing facts. Validation: retrieval spike right after ingestion, comparing 2–3 chunking/embedding options on S-01, S-02, S-04, S-05 and S-15 (expected piece in top 3, correct location), and record match scores for right vs wrong hits to set the FR-38 threshold. Owner: Author. Status: Open.
-- **R-02** · Feasibility · The classifier may mislabel queries, especially general vs proprietary. Impact: wrong tier, possible hallucination. Validation: run about 15–30 labeled queries through the classifier before building the answer flows. Owner: Author. Status: Open.
-- **R-03** · Security · A data leak through filtering bugs. Impact: critical. Validation: run leak tests (S-07 to S-11) as soon as filtering works, before any UI. Owner: Author. Status: Open.
-- **R-04** · Feasibility · Streaming wiring breaks late. Impact: missed Must-have. Validation: end-to-end streaming skeleton (one query to the browser) early. Owner: Author. Status: Open.
-- **R-05** · Feasibility · Extracted Zaloric Table 3 may be garbled (the table spans pages 1–2). Impact: S-05 fails. Validation: inspect the converted table before relying on it. Owner: Author. Status: Open.
-- **R-06** · Viability · The 4-hour timebox is overrun. Impact: incomplete core. Mitigation: MVP Must-haves first; phase 2 lives in the README only. Owner: Author. Status: Open.
-- **R-07** · Other · Phase-2 features (feedback, group-B evals) need visibility into live queries. Impact: cannot judge or tune them. Mitigation: observability layer as a gate before phase 2. Owner: Author. Status: Open.
-- **R-08** · Feasibility · The number check (FR-41) may block correct answers through formatting differences ("32 percent" vs "32%", "15x" vs "15 times", rounding). Impact: false refusals. Validation: run the check on S-01 to S-20 answers and tune normalization before enabling blocking. Owner: Author. Status: Open.
-- **R-09** · Feasibility · The classifier now has more categories (performance, my-Plays, mixed), which raises mislabel risk. Impact: wrong path. Validation: include these types in the R-02 labeled set. Owner: Author. Status: Open.
-- **R-10** · Security · The settings page (FR-46) has no sign-in, so anyone who opens it can change the guardrail texts and the threshold. Impact: acceptable for a demo, unsafe in production. Mitigation: inputs are validated, changes are logged, a reset restores defaults, and the README states that production needs an admin-only page. Owner: Author. Status: Open.
-- **R-11** · Viability · Two extra pages add build time to a core sized at about 4 hours (R-06). Impact: less time for the core. Mitigation: the landing page is small; the settings page is built only after the golden suite passes. Owner: Author. Status: Open.
+- **R-01** · Feasibility · Retrieval quality is unproven. Impact: wrong or missing facts. Validation: retrieval spike right after ingestion, comparing 2–3 chunking/embedding options on S-01, S-02, S-04, S-05 and S-15 (expected piece in top 3, correct location), and record match scores for right vs wrong hits to set the FR-38 threshold. Owner: Author. Status: Closed: retrieval test, right source in the top 3 for 23 of 24 questions; threshold set from measured scores.
+- **R-02** · Feasibility · The classifier may mislabel queries, especially general vs proprietary. Impact: wrong tier, possible hallucination. Validation: run about 15–30 labeled queries through the classifier before building the answer flows. Owner: Author. Status: Closed: classifier check 30 of 30 correct, no company question labelled as general.
+- **R-03** · Security · A data leak through filtering bugs. Impact: critical. Validation: run leak tests (S-07 to S-11) as soon as filtering works, before any UI. Owner: Author. Status: Closed: leak tests for all 218 active users in CI, 0 leaks (75,210 checks).
+- **R-04** · Feasibility · Streaming wiring breaks late. Impact: missed Must-have. Validation: end-to-end streaming skeleton (one query to the browser) early. Owner: Author. Status: Closed: streaming built first and covered by the browser end-to-end test.
+- **R-05** · Feasibility · Extracted Zaloric Table 3 may be garbled (the table spans pages 1–2). Impact: S-05 fails. Validation: inspect the converted table before relying on it. Owner: Author. Status: Closed: the Zaloric table reads correctly; scenario S-05 passes.
+- **R-06** · Viability · The 4-hour timebox is overrun. Impact: incomplete core. Mitigation: MVP Must-haves first; phase 2 lives in the README only. Owner: Author. Status: Occurred: the build ran over the timebox; the core came first (build timeline in the README).
+- **R-07** · Other · Phase-2 features (feedback, group-B evals) need visibility into live queries. Impact: cannot judge or tune them. Mitigation: observability layer as a gate before phase 2. Owner: Author. Status: Closed in a changed order: LangSmith tracing and the query log were added after the extra features.
+- **R-08** · Feasibility · The number check (FR-41) may block correct answers through formatting differences ("32 percent" vs "32%", "15x" vs "15 times", rounding). Impact: false refusals. Validation: run the check on S-01 to S-20 answers and tune normalization before enabling blocking. Owner: Author. Status: Closed: the number check passes all 29 scenarios, with key facts present in 14 of 14 answers.
+- **R-09** · Feasibility · The classifier now has more categories (performance, my-Plays, mixed), which raises mislabel risk. Impact: wrong path. Validation: include these types in the R-02 labeled set. Owner: Author. Status: Closed: the 29 scenarios include score, My-Plays and mixed questions; all pass.
+- **R-10** · Security · The settings page (FR-46) has no sign-in, so anyone who opens it can change the guardrail texts and the threshold. Impact: acceptable for a demo, unsafe in production. Mitigation: inputs are validated, changes are logged, a reset restores defaults, and the README states that production needs an admin-only page. Owner: Author. Status: Accepted for the demo: the settings page is internal; production needs admin sign-in (README section 7).
+- **R-11** · Viability · Two extra pages add build time to a core sized at about 4 hours (R-06). Impact: less time for the core. Mitigation: the landing page is small; the settings page is built only after the golden suite passes. Owner: Author. Status: Closed: both pages built; the settings page only after the core passed.
 - **A-01** · Assumption · The brief's test cases are illustrative; real data wins where they differ. Validation: S-01 to S-14 mapping checked against data on 2026-11-25. Status: Confirmed.
 - **A-02** · Assumption · Selecting a user is an acceptable stand-in for authentication in the take-home. Validation: brief Section 2.A describes exactly this. Status: Confirmed.
-- **D-01** · Dependency · An LLM/embedding API key (provider chosen in presearch). Impact: nothing answers without it. Coordination: document in `.env.example`. Status: Open.
+- **D-01** · Dependency · An LLM/embedding API key (provider chosen in presearch). Impact: nothing answers without it. Coordination: document in `.env.example`. Status: Closed: OpenAI key documented in `.env.example`; `AI_MODE=fake` runs without one.
 
 ---
 
@@ -608,7 +608,7 @@ Each risk has a small check to run before building on that part.
 - **Security / Privacy** — not applicable beyond NFR-01/02 for a take-home.
 
 ### Review Record
-- Approval / decision: Pending (draft).
+- Approval / decision: no formal approval (take-home); built and verified against this PRD.
 - Approver and date: not recorded.
 - Outstanding blockers: none for presearch; Q-02 and Q-03 are resolved there.
 
@@ -630,6 +630,6 @@ Each risk has a small check to run before building on that part.
 ## 13. Next Steps
 
 1. Plan the build from this PRD: choose the stack, chunking, embedding, search type, LLM and tools; include validation checkpoints R-01 to R-05 as early phases. (Done 2026-11-26.)
-2. Build the MVP and pass the golden suite (FR-35).
-3. **Gate: add the observability layer before any phase-2 work** (tracing per query: tier, filter, sources, latency, cost).
-4. Phase 2: WH-01 to WH-06 in the order the live review suggests, starting with group-B/C evals.
+2. Build the MVP and pass the golden suite (FR-35). (Done: 29 of 29 scenarios.)
+3. **Gate: add the observability layer before any phase-2 work** (tracing per query: tier, filter, sources, latency, cost). (Done in a changed order: LangSmith tracing came after the extra features.)
+4. Phase 2: WH-01 to WH-06 in the order the live review suggests, starting with group-B/C evals. (Partly done: see README sections 4 and 5.)

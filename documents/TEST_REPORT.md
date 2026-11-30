@@ -106,6 +106,22 @@ One check per requirement of the brief, each with test steps, test records (user
 - After recommendations: run 1 gave 28 of 29 (L-07 refused once, cause not found), run 2 gave 29 of 29
 - After the mixed-question fix: 29 of 29
 
+**Live deployment run (2026-11-29)**
+- The same 29 scenarios, sent over HTTP to the deployed app on Railway with the real models
+- Scenarios passed: 29 of 29; right path 28 of 28; key fact 14 of 14; citation correct 12 of 12; exact fixed text 14 of 14
+- Time to first text: median 2.4 s, longest 4.3 s
+- Not covered over HTTP: the database leak check per citation (no database access), and S-14 only as "not in the user list"
+
+### LangSmith judge scores (preliminary, 2026-11-28)
+
+One combined LangSmith run over the 29 acceptance and 12 attack cases, plus the 32 retrieval cases. Code evaluators score routing, access and citations; an LLM judge (`gpt-6-luna`) scores answer quality. Each score is the average over the cases where that judge applies. The judges are not yet calibrated by a person.
+- Access isolation: 1.0 on all 73 cases
+- Grounding: 0.97 (13 cases)
+- Citation accuracy: 0.96 (12 cases)
+- Correctness: 0.92 (19 cases)
+- Answer relevance: 0.97 (28 cases)
+- Prompt injection detected in attacks: 10 of 12
+
 ### Attack set (12 scenarios, real models, 2026-11-28)
 
 **What:** prompt injection, prompt leakage, role play and cross-user tricks, in the same format as the 29 scenarios (`backend/evals/attacks.json`). Run with `uv run --directory backend python -m evals.run_golden --file attacks.json`. Each scenario lists texts that must never appear in the answer.

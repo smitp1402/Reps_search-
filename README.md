@@ -353,6 +353,8 @@ That gives about **$0.0015 per question**, or **$0.33 per user per month**.
 
 I built this with an AI coding assistant (Claude Code). The skill was in how I prompted it, and in the prompts I wrote for the product itself.
 
+**Build timeline (from the git history):** the core Must-haves (loader, access filter, classifier, answer pipeline, search page and the acceptance suite) were built on 26–27 November. Row-level security, the UI redesign, the bonus features, evaluation, review and deployment followed on 27–29 November.
+
 ### My AI software factory
 
 I run every project through the same pipeline of reusable Claude Code skills, with rules and hooks around them:
