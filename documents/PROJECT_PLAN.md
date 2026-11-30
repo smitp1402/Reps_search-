@@ -1,9 +1,9 @@
 # Reps Knowledge-to-Action Search — Project Plan
 
-> Generated from PRD review on 2026-11-26 | PRD version: 0.3 | Plan status: Draft (decisions reviewed one by one with the author; no external approval) | Technical owner: Author (take-home candidate)
-> Planning depth: Standard (raised from Lean at the author's request) | Last revised: 2026-11-26
+> Generated from PRD review on 2026-11-26 | PRD version: 0.3 | Plan status: Draft (planning snapshot; the README describes the final build) | Technical owner: Author (take-home candidate)
+> Planning depth: Standard | Last revised: 2026-11-26
 
-Format note: this plan uses short labeled blocks instead of wide tables (author's formatting rule). All section headings and phase field names from the plan template are kept. Every technical decision, with options, evidence and trade-off, is in the author's decision log (kept private, D-01 to D-30); this plan refers to them by ID.
+Each technical decision has an ID (D-01 to D-31); its options, evidence and trade-off are kept in a private decision log. The README summarizes the main choices, the rejected alternatives and the trade-offs.
 
 Evidence labels used here: **Measured** (script run on the provided files), **Verified** (official docs, 2026-11-26), **Assumed** (not yet checked).
 
@@ -299,7 +299,7 @@ Greenfield — no existing code. Constraints from the brief: Python with Flask o
 
 ### Architecture Decisions (ADRs)
 
-Full records are in the author's decision log (kept private). Status is Accepted unless noted.
+Full records are in the private decision log; the README summarizes them. Status is Accepted unless noted.
 
 - D-01 provider OpenAI · D-02 structure-aware chunking, A vs B (To confirm in spike) · D-03 full text always indexed · D-04 no fixed size, no overlap, size guard · D-05 chunk metadata and IDs
 - D-06 `text-embedding-3-small` · D-07 vector search by default, hybrid tested (To confirm in spike), no reranker · D-08 raw files on disk · D-09 content edge cases · D-10 retrieval spike
@@ -348,7 +348,7 @@ In: Phases 1 to 9 (all 32 Must-haves plus the Should-haves that sit naturally in
 Spike results set chunking, search type and the threshold before the pipeline is built. Golden-suite failures drive fixes in Phase 8. After the core, the observability layer comes before any bonus work, so live queries can become new eval cases.
 
 ### Deployment Strategy
-- **Hosting platform / service:** local Docker Compose only; no cloud hosting (D-30).
+- **Hosting platform / service:** local Docker Compose only; no cloud hosting (D-30). Changed after this plan: a live demo copy also runs on Railway.
 - **Environment and region:** one local environment; data leaves only to the OpenAI API.
 - **CI/CD system:** GitHub Actions for tests on push (Should-have, Phase 10); no deployment pipeline.
 - **Build / start commands:** `docker compose up --build` (not yet tested; first proven in Phase 1). Services: `postgres`, `qdrant`, `loader` (runs once), `api`, `frontend`.

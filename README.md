@@ -292,9 +292,9 @@ Measured average: **$0.0007 per question**. The test answers are short, so the p
 - **Per evaluation run:** about 64 API calls and $0.02 for the 29 scenarios.
 - **Loading the content:** about 345 pieces embedded once; well under $0.01.
 - **Actual spend (OpenAI usage page, 2026-11-29):** **$0.70** for November, the whole build so far.
-- **Tokens:** 2,700,897 from 23 to 29 November, the whole development and testing period; 60.7% of prompt input served from the cache. _Input and output split: to be filled._
+- **Tokens:** 2,700,897 from 23 to 29 November, the whole development and testing period; 60.7% of prompt input served from the cache. The input and output split was not recorded.
 - **API calls:** 1,946 Responses requests in the same period (classifier, answers, evaluations and LLM judges).
-- **Observability:** LangSmith Developer plan, free (1 seat, up to 5,000 traces per month); _actual usage to be filled from the LangSmith page_.
+- **Observability:** LangSmith Developer plan, free (1 seat, up to 5,000 traces per month); actual trace usage was not recorded.
 
 ### Production projection (per month)
 

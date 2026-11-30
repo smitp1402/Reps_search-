@@ -37,7 +37,7 @@ Defined in `.github/workflows/ci.yml`. No OpenAI key is used; a database test th
 - Refusal accuracy and classifier checks (numbers below; not re-run since the UI changes)
 - Not in CI because they need the OpenAI key and cost money per run
 
-**Manual and browser (author's demo checklist, kept private)**
+**Manual and browser checks**
 
 One check per requirement of the brief, each with test steps, test records (user, input, output, pass or fail) and a demo script. Run in the browser, through the API and with the real AI models; some records come from the automatic tests.
 - **Section 2, The Task:** choosing company and user, natural-language search, scoped search, grounded answers, general fallback, off-topic, no results from another company
@@ -140,7 +140,7 @@ One check per requirement of the brief, each with test steps, test records (user
 
 Date: 2026-11-26 · Stage: after content loading, before the answer pipeline exists
 
-This report covers the search step only: does the engine find the right source for a question? It does not judge written answers, because the answer step is not built yet.
+This part is the first search experiment, run before the answer step was built. It checks only whether the engine finds the right source for a question. Written answers are covered in Part 2.
 
 ### Key points
 

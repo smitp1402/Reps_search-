@@ -2,13 +2,11 @@
 
 > Reviewed on 2026-11-29 against PROJECT_PLAN.md (plan dated 2026-11-26, PRD v0.3)
 
-Short blocks instead of wide tables (author's format rule).
-
 ## Review Scope & Evidence
 
 - **Mode / risk:** Full review of the whole build. Risk **high**: multi-tenant data (5 companies, 218 users), per-user practice history, an AI that sees retrieved content, and no real sign-in (header identity, accepted by design).
 - **Branch / SHA:** `main` at `b1ac976`, pushed; working tree clean before this report. No PR (direct-to-main workflow).
-- **Inputs:** PROJECT_PLAN.md, TEST_REPORT.md, README.md, the author's private build log, decision log and manual demo checklist, source and tests under `backend/` and `frontend/`, `docker-compose.yml`, `.github/workflows/ci.yml`.
+- **Inputs:** PROJECT_PLAN.md, TEST_REPORT.md, README.md, private build notes, decision log and manual check records, source and tests under `backend/` and `frontend/`, `docker-compose.yml`, `.github/workflows/ci.yml`.
 - **How:** three read-only reviewers in parallel (security, backend correctness, frontend), then the main findings re-checked by hand in the code (marked "confirmed" below). One reviewer claim was checked and found wrong (see SEC-004).
 - **Checks run now:** see Quality Gate Evidence.
 - **Constraints / unknowns:** no dependency audit (`npm audit`, `pip-audit`) was run; the loader and `schema.sql` were only partly read; no runtime load test; no browser accessibility tool run. Static review cannot prove runtime behaviour.

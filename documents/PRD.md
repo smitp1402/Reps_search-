@@ -1,13 +1,13 @@
 # Reps Knowledge-to-Action Search — Product Requirements Document
 
 > Generated on 2026-11-25
-> Status: Draft (sections reviewed step by step with the author; no external approval)
+> Status: Draft, reviewed section by section (planning snapshot; the README describes the final build)
 > Product owner: Author (take-home candidate)
 > Version: 0.3
 > Scope: New product (take-home challenge, ~4h core timebox)
 > Source brief: `Reps_Takehome_2026.pdf` (8 pages; Case 4.3 is cut off in the source)
 
-Format note: requirements use one labeled block per item instead of wide tables (author's formatting rule). Each block keeps the fields presearch needs: ID, priority (MoSCoW), user type and source (`User` = from the brief or the author; `Suggested` = AI-proposed and accepted in review).
+Each requirement is one labeled block with: ID, priority (MoSCoW), user type and source (`User` = from the brief or the author; `Suggested` = AI-proposed and accepted in review).
 
 ---
 
@@ -621,8 +621,8 @@ Each risk has a small check to run before building on that part.
 
 ## 12. Change Log
 
-- **0.1 / 2026-11-25** — FR-01 to FR-35, NFR-01 to NFR-09, WH-01 to WH-08, S-01 to S-14, USF-01 to USF-09 — initial draft built step by step with the author — Review needed: Yes (author).
-- **0.2 / 2026-11-25** — Added FR-36 to FR-44, NFR-10, S-15 to S-20, USF-10, AC-32 to AC-43, R-08, R-09; updated FR-14, FR-35, WH-01, WH-02, R-01 — gaps and extras found in PRD review, each approved one by one by the author — Review needed: No.
+- **0.1 / 2026-11-25** — FR-01 to FR-35, NFR-01 to NFR-09, WH-01 to WH-08, S-01 to S-14, USF-01 to USF-09 — initial draft — Review needed: Yes.
+- **0.2 / 2026-11-25** — Added FR-36 to FR-44, NFR-10, S-15 to S-20, USF-10, AC-32 to AC-43, R-08, R-09; updated FR-14, FR-35, WH-01, WH-02, R-01 — gaps and extras found in PRD review, each approved — Review needed: No.
 - **0.3 / 2026-11-26** — Added FR-45 (landing page), FR-46 (settings page), FR-47 (brief cases run literally, L-01 to L-09), FR-48 (loader accepts schema and real file shapes, flashcards), FR-49 (inactive Plays not searchable), FR-50 (PostgreSQL row-level security), USF-11, AC-44 to AC-53, R-10, R-11; Q-03 resolved (OpenAI) — pages requested by the author during presearch; literal brief cases approved by the author after a re-read of the brief; technical decisions are summarized in the README — Review needed: No.
 
 ---
