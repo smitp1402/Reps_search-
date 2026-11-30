@@ -4,7 +4,15 @@ A secure, multi-tenant search engine for sales representatives. A user asks in p
 
 **Live app:** https://frontend-production-fad1cb69.up.railway.app (hosted on Railway with the sample data; no install needed)
 
-**Demo video:** _link to be added_
+**Demo videos**
+
+Overall approach and system architecture:
+- [Part 1](https://www.loom.com/share/d3e3e6e3fe844407ae64cf4ef33af3c0)
+- [Part 2](https://www.loom.com/share/f77ea79dd0a842aab04da669cb31ace4)
+
+Feature walkthrough:
+- [Part 1](https://www.loom.com/share/2a25cf6756b443fdb127450088f108fe)
+- [Part 2](https://www.loom.com/share/f8bb7b3184514d32ac5677bf7fc351a9)
 
 ## Contents
 

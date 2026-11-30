@@ -804,7 +804,7 @@ uv run --directory backend python -m evals.run_golden
 
 **Deliverables:**
 - [x] README: run steps, component reasoning and rejected alternatives (from the decision log), production changes, brief-case list with reasons, scorecard, 1–2 AI-usage notes, bonus approaches, real time spent
-- [ ] Walkthrough video in the repo
+- [x] Walkthrough video (Loom links in the README)
 
 **Key Tasks:**
 1. Write the README from the decision log.

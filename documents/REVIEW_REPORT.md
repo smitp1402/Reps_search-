@@ -31,7 +31,7 @@
 - **FR-14 to FR-22, FR-36, FR-38 to FR-43 (query paths):** Pass · 29/29 scenarios, classifier 30/30, refusal sets 23/23 and 24/24. Edge gap in mixed questions with no scores (CODE-005).
 - **FR-23 to FR-29, FR-37, FR-41, FR-42, FR-44 to FR-46 (answer and UI):** Pass · Needs Runtime Testing for the stop/abort case (FE-003).
 - **FR-30 to FR-33, FR-35, FR-47 (delivery):** Pass · CI green at `b1ac976`; README rewritten.
-- **FR-34 (demo video):** Missing · README still says "link to be added".
+- **FR-34 (demo video):** Missing at review time · since added: four Loom videos linked at the top of the README.
 
 ### Non-Functional Requirements
 
