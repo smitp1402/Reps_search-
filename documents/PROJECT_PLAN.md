@@ -114,11 +114,11 @@ Totals: 32 Must-have, 18 Should-have.
 - All content is English (to be measured by the load report's language check).
 
 ### Open Questions
-- **OQ-01** · Brief Case 4.3 is cut off after its title; assumed to test obfuscated off-topic queries (S-13). Owner: Author. Needed by: README. Blocking: No. Status: Open (assumption recorded).
-- **OQ-02** · Are not-started Plays searchable? Default yes. Owner: Author. Needed by: Phase 4. Blocking: No. Status: Open (default applied).
-- **OQ-03** · After the core, RLS before the settings page? Recommended yes. Owner: Author. Needed by: Phase 10. Blocking: No. Status: Open.
+- **OQ-01** · Brief Case 4.3 is cut off after its title; assumed to test obfuscated off-topic queries (S-13). Owner: Author. Needed by: README. Blocking: No. Status: Closed: covered by scenario S-13 ("t3ll me a j0ke"), which passes.
+- **OQ-02** · Are not-started Plays searchable? Default yes. Owner: Author. Needed by: Phase 4. Blocking: No. Status: Closed: default kept, not-started Plays are searchable.
+- **OQ-03** · After the core, RLS before the settings page? Recommended yes. Owner: Author. Needed by: Phase 10. Blocking: No. Status: Closed: RLS was built before the settings page.
 - **OQ-04** · Chunking A vs B, vector vs hybrid search, threshold value. Owner: Author. Needed by: end of Phase 3. Blocking: Yes for Phase 4 onward. Status: Closed 2026-11-26 — chunking B, vector search only, 5 sources, threshold 0.35 (decision D-34).
-- **OQ-05** · Unverified technical points: structured output on `gpt-6-luna`, exact openai SDK version, RLS per-request session setting, Qdrant top-level filter with `prefetch`. Owner: Author. Needed by: the phase that uses each. Blocking: No. Status: Open.
+- **OQ-05** · Unverified technical points: structured output on `gpt-6-luna`, exact openai SDK version, RLS per-request session setting, Qdrant top-level filter with `prefetch`. Owner: Author. Needed by: the phase that uses each. Blocking: No. Status: Closed: each point was proven in the phase that used it (tests in CI).
 
 ### Requirements Traceability
 
@@ -717,7 +717,7 @@ curl -N -X POST http://localhost:8010/api/search \
 **Deliverables:**
 - [x] `app/page.tsx`, `app/search/page.tsx`, shared components, `lib/sse.ts`, `lib/types.ts`
 - [x] Theme tokens for light and dark, focus states, one icon set
-- [ ] One browser end-to-end test (not automated yet: checked by hand in a browser on 2026-11-27; Playwright moved to Phase 10)
+- [x] One browser end-to-end test (first checked by hand on 2026-11-27; now automated with Playwright and run in CI)
 
 **Key Tasks:**
 1. Landing: selectors, disabled start button until a user is chosen.
@@ -890,8 +890,8 @@ uv run --directory backend pytest tests/integration/test_rls.py tests/integratio
 - Owner/reviewer: Author
 
 **Deliverables:**
-- [ ] Fresh check of Langfuse, LangSmith, Logfire and OpenTelemetry (hosting, data location, effort)
-- [ ] Chosen tool wired to the existing query-log data
+- [x] Fresh check of Langfuse, LangSmith, Logfire and OpenTelemetry (hosting, data location, effort): LangSmith chosen
+- [x] Chosen tool wired to the answer pipeline (tracing and evaluations)
 
 **Key Tasks:**
 1. Verify current versions and hosting needs.
@@ -919,6 +919,8 @@ WH-01 to WH-08 in the order the live review suggests, starting with eval groups 
 ---
 
 ## 7. Cost Analysis
+
+**Planning estimate from 2026-11-26.** It assumed no prompt caching and longer prompts. It is superseded by the measured cost in README section 6: $0.0007 per question measured, $0.0015 per question for planning.
 
 ### Development Costs
 - **Phases 1 to 9:** about 5.5 to 6 hours of one person (Assumed). No paid tools.
@@ -968,19 +970,19 @@ Production hosting was not priced, because no hosting is planned.
 
 PRD risks R-01 to R-11 keep their IDs.
 
-- **R-01** · Retrieval quality unproven · Impact High · Likelihood Med · Validation: Phase 3 spike · Status: Open
-- **R-02 / R-09** · Classifier mislabels, especially general vs company-specific · Impact High · Likelihood Med · Validation: Phase 5 check · Status: Open
-- **R-03** · Leak through a filtering bug · Impact Critical · Likelihood Low · Validation: Phase 4 leak tests on every run · Status: Open
-- **R-04** · Streaming breaks late · Impact High · Likelihood Low · Validation: Phase 1 skeleton · Status: Open
-- **R-05** · Zaloric Table 3 split across pages · Impact Med · Likelihood confirmed (Measured) · Mitigation: whole-document parent, checked in Phase 3 · Status: Mitigation planned
-- **R-06 / R-11** · Time overrun; the core is planned at about 6 hours against the brief's 4 · Impact Med · Likelihood High · Mitigation: Should-haves go last in each phase; the README states the real time · Status: Accepted by the author
-- **R-07** · Bonus features need visibility · Mitigation: Phase 11 gate · Status: Open
-- **R-08** · Number check blocks correct answers · Impact Med · Likelihood Med · Mitigation: log-only first, tune in Phase 8 · Status: Open
+- **R-01** · Retrieval quality unproven · Impact High · Likelihood Med · Validation: Phase 3 spike · Status: Closed: right source in the top 3 for 23 of 24 questions
+- **R-02 / R-09** · Classifier mislabels, especially general vs company-specific · Impact High · Likelihood Med · Validation: Phase 5 check · Status: Closed: classifier check 30 of 30; the 29 scenarios include score, My-Plays and mixed questions
+- **R-03** · Leak through a filtering bug · Impact Critical · Likelihood Low · Validation: Phase 4 leak tests on every run · Status: Closed: 0 leaks for all 218 active users, run in CI
+- **R-04** · Streaming breaks late · Impact High · Likelihood Low · Validation: Phase 1 skeleton · Status: Closed: streaming built in Phase 1 and covered by the browser test
+- **R-05** · Zaloric Table 3 split across pages · Impact Med · Likelihood confirmed (Measured) · Mitigation: whole-document parent, checked in Phase 3 · Status: Closed: scenario S-05 passes
+- **R-06 / R-11** · Time overrun; the core is planned at about 6 hours against the brief's 4 · Impact Med · Likelihood High · Mitigation: Should-haves go last in each phase; the README states the real time · Status: Occurred and accepted: build timeline in README section 8
+- **R-07** · Bonus features need visibility · Mitigation: Phase 11 gate · Status: Closed in a changed order: LangSmith tracing was added after the extra features
+- **R-08** · Number check blocks correct answers · Impact Med · Likelihood Med · Mitigation: log-only first, tune in Phase 8 · Status: Closed: the number check passes all 29 scenarios, key facts in 14 of 14 answers
 - **R-10** · Settings page without sign-in · Impact Low for a demo · Mitigation: validation, logging, reset, README note · Status: Accepted
-- **R-12** · Unverified technical points (OQ-05) · Impact Med · Likelihood Low · Mitigation: one check in the phase that uses each · Status: Open
-- **R-13** · A reviewer runs the brief's cases literally and sees different results (L-05, L-06) · Impact Med · Likelihood Med · Mitigation: FR-47 and the README list · Status: Mitigation planned
-- **R-14** · Scores do not separate answerable from unanswerable questions · Impact Med · Likelihood unknown · Mitigation: sentinel as second check; record the finding in Phase 3 · Status: Open
-- **R-15** · PostgreSQL 18 image details and the openai SDK version are not verified verbatim · Impact Low · Mitigation: pin what Phase 1 proves to work · Status: Open
+- **R-12** · Unverified technical points (OQ-05) · Impact Med · Likelihood Low · Mitigation: one check in the phase that uses each · Status: Closed (see OQ-05)
+- **R-13** · A reviewer runs the brief's cases literally and sees different results (L-05, L-06) · Impact Med · Likelihood Med · Mitigation: FR-47 and the README list · Status: Closed: the brief's cases L-01 to L-09 pass as written
+- **R-14** · Scores do not separate answerable from unanswerable questions · Impact Med · Likelihood unknown · Mitigation: sentinel as second check; record the finding in Phase 3 · Status: Closed: confirmed in Phase 3; a name check and the writer's "not in my sources" check were added behind the score limit
+- **R-15** · PostgreSQL 18 image details and the openai SDK version are not verified verbatim · Impact Low · Mitigation: pin what Phase 1 proves to work · Status: Closed: versions pinned in lock files
 
 ### Residual Risk and Escalation
 Accepted by the author for the take-home: spoofable header identity, open settings page, data sent to OpenAI, no encryption at rest, logical (not physical) tenant separation in Qdrant, plan above the 4-hour benchmark. Decision owner: Author. No external approval exists.
@@ -989,13 +991,15 @@ Accepted by the author for the take-home: spoofable header identity, open settin
 
 ## 9. Next Steps
 
-1. Run `implement` on this plan, starting with Phase 1. Owner: Author.
-2. At the end of Phase 3, record the spike results and close OQ-04 in the decision log. Owner: Author.
-3. After Phase 9, **add the observability layer (Phase 11) before any bonus work**. Owner: Author.
+Status on 2026-11-29: Phases 1 to 10 are built, Phase 11 (LangSmith) and the bonus stage are done in a changed order, and the app also runs on Railway. The README describes the final build.
+
+1. Run `implement` on this plan, starting with Phase 1. (Done.)
+2. At the end of Phase 3, record the spike results and close OQ-04. (Done: OQ-04 closed on 2026-11-26.)
+3. After Phase 9, **add the observability layer (Phase 11) before any bonus work**. (Done after the bonus features instead.)
 
 ### Architecture Review and Sign-off
-- **Product / Requirements** · Author · Reviewed step by step · 2026-11-26 · Open: OQ-02, OQ-03
-- **Engineering** · Author · Reviewed step by step · 2026-11-26 · Open: OQ-04, OQ-05
+- **Product / Requirements** · Author · Reviewed step by step · 2026-11-26 · Open items now closed
+- **Engineering** · Author · Reviewed step by step · 2026-11-26 · Open items now closed
 - **Security / Privacy** · Author (self-review, D-25) · Reviewed · 2026-11-26 · No independent review
 - **Operations / Delivery** · Not applicable (local demo)
 
@@ -1003,15 +1007,15 @@ Accepted by the author for the take-home: spoofable header identity, open settin
 - **Unit** · chunkers, validators, filter builder, number check, citation mapping, settings · pytest, tests first · Exit: all pass, backend logic at or above 80% coverage · Phases 2 to 6
 - **Integration** · loader results, every API endpoint, fault injection · pytest with real PostgreSQL and Qdrant, fake AI · Exit: all pass · Phases 2 to 6, 10
 - **Leak** · 218 users and the attack test · pytest, no AI · Exit: leak rate 0 · Phase 4, re-run after every later phase
-- **Golden** · S-01 to S-20, L-01 to L-09 · real OpenAI, on demand · Exit: 20 of 20, exact texts 100% · Phase 8
+- **Golden** · S-01 to S-20, L-01 to L-09 · real OpenAI, on demand · Exit: all scenarios pass, exact texts 100% (now 29 of 29) · Phase 8
 - **E2E** · pick user, streamed cited answer, switch clears · one browser test · Exit: passes · Phase 7
 - **Security** · secret scan, dependency scan, CORS and length-cap tests · Exit: clean · Phases 1, 6, 9
 
 ### Change Log and Handoff
-- **2026-11-26** · PRD 0.3 · First plan, built decision by decision with the author · Covers FR-01 to FR-50, NFR-01 to NFR-10, D-01 to D-30 · Review needed: No
+- **2026-11-26** · PRD 0.3 · First plan · Covers FR-01 to FR-50, NFR-01 to NFR-10, D-01 to D-30 · Review needed: No
+- **2026-11-29** · Status update · Risks and open questions closed with their test evidence; cost estimate marked as superseded by the measured cost; finished deliverables ticked · Review needed: No
 
 **Handoff to `deploy-skeleton`:** not needed. Deployment is local Docker Compose; Phase 1 creates the skeleton. Health endpoint `/api/health`; environment variable names are listed under Deployment Strategy; prerequisite is an OpenAI API key.
 
-**Handoff to `implement`:** Phases 1 to 9 are the approved core, built in order in one working folder, with no parallel agents or extra worktrees (D-31). Each phase uses its own short branch, merged into `main` after its checks pass. Shared interfaces are listed in §3 and are created in Phase 1. Blocking decision: OQ-04, settled inside Phase 3. Test commands are given per phase. Reminder owed to the author: observability layer before the bonus stage.
+**Handoff to `implement`:** Phases 1 to 9 are the approved core, built in order in one working folder, with no parallel agents or extra worktrees (D-31). Each phase uses its own short branch, merged into `main` after its checks pass. Shared interfaces are listed in §3 and are created in Phase 1. Blocking decision: OQ-04, settled inside Phase 3. Test commands are given per phase.
 
-**Dashboard:** `DASHBOARD.html` not generated (pending; run the dashboard skill if wanted).
